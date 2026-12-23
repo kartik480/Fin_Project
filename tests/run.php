@@ -32,6 +32,39 @@ $d = Analyzer::analyse($x = (function () use ($lines, $r) { $f = tempnam(sys_get
 ok('newest-first statement is put in order', !$d['breaks'] && $x['rows'][0]['date'] === '2026-04-01');
 $dc = Statement::csv("Txn Date,Description,Amount,Dr/Cr,Balance\n01-Apr-2026,A,100.00,CR,100.00\n02-Apr-2026,B,40.00,DR,60.00\n03-Apr-2026,C,x,DR,60.00\n");
 ok('amount with Dr/Cr column', $dc['rows'][1]['debit'] === 4000 && $dc['skipped'] === [4]);
+// Payment patterns. Each line: date, description, amount (minus = paid out). The balance is worked out.
+$pattern = function (string $lines, int $open = 2000000) {
+    $csv = "Date,Description,Debit,Credit,Balance\n"; $b = $open;
+    foreach (explode("\n", trim($lines)) as $l) { [$d, $t, $m] = array_map('trim', explode('|', $l)); $m = Money::parse($m); $b += $m; $csv .= "$d,$t," . ($m < 0 ? Money::dec(-$m) : '') . ',' . ($m > 0 ? Money::dec($m) : '') . ',' . Money::dec($b) . "\n"; }
+    return array_column(Rules::check(Analyzer::analyse(Statement::csv($csv))), null, 'code');
+};
+$usual = "01/04/2026|NEFT ACME TOOLS SALARY|42000\n05/04/2026|RENT RAVI|-30000\n01/05/2026|NEFT ACME TOOLS SALARY|42000\n05/05/2026|RENT RAVI|-30000\n01/06/2026|NEFT ACME TOOLS SALARY|43500\n05/06/2026|RENT RAVI|-30000";
+ok('an ordinary salary account raises no pattern', $pattern($usual) === [] && !array_filter(Rules::check($a), fn($f) => $f[1] === 'warning'));
+$x = $pattern("$usual\n06/06/2026|HOSPITAL|-60000\n07/06/2026|RAVI|1000");
+ok('balance below zero gives its lowest row', array_keys($x) === ['NEGATIVE_BALANCE'] && str_contains($x['NEGATIVE_BALANCE'][5], '2 transaction(s) end below zero. Lowest: −2,500.00 at transaction 7'));
+$x = $pattern("$usual\n07/06/2026|CASH DEPOSIT BRANCH|900000"); ok('large share of cash is found', str_contains($x['CASH_DEPOSITS'][5] ?? '', '87% of all credits. Transactions 7.'));
+$cash = fn(string $m, int $n) => isset($pattern("$usual\n01/06/2026|NEFT SHOP|900000\n" . implode("\n", array_map(fn($i) => "1$i/06/2026|CASH DEP|$m", range(1, $n))))['CASH_DEPOSITS']);
+ok('three deposits just under 50,000 are found; two, or lower ones, are not', $cash('49000', 3) && $cash('45000', 3) && !$cash('49000', 2) && !$cash('44999.99', 3) && !$cash('50000', 3));
+$trip = fn(string $t) => $pattern("$usual\n$t", 100000000)['ROUND_TRIP'] ?? null;
+$x = $trip("10/06/2026|RTGS KIRAN TRADERS|-950000\n11/06/2026|RTGS KIRAN TRADERS|950000");
+ok('money that leaves and returns is found, without naming anyone', str_contains($x[5], 'Transactions 7 and 8, 9,50,000.00, a name in common') && $x[3] === 'medium' && !str_contains(json_encode($x), 'KIRAN'));
+ok('round trip limits hold', $trip("10/06/2026|AAAA|-50000\n13/06/2026|BBBB|50500")[3] === 'low' && !$trip("10/06/2026|AAAA|-50000\n13/06/2026|BBBB|50501") && !$trip("10/06/2026|AAAA|-50000\n14/06/2026|BBBB|50000") && !$trip("10/06/2026|AAAA|-49999\n10/06/2026|BBBB|49999"));
+ok('refunds, sweeps and paying on received money are not round trips', !$trip("10/06/2026|SHOP|-60000\n11/06/2026|REFUND SHOP|60000") && !$trip("10/06/2026|SWEEP OUT|-60000\n11/06/2026|SWEEP IN|60000") && !$trip("10/06/2026|KIRAN|60000\n11/06/2026|HOSPITAL|-60000") && $trip("10/06/2026|KIRAN|60000\n11/06/2026|KIRAN|-60000"));
+$x = $pattern("$usual\n25/06/2026|NEFT MEENA|300000\n28/06/2026|IMPS OTHER|-290000")['SUDDEN_CREDIT'];
+ok('sudden credit says it came late and left again', $x[2] === 'medium' && str_contains($x[5], 'Transaction 7, 3,00,000.00, in the last 10 days, mostly paid out again within 7 days'));
+ok('salary, loans and credits near the usual balance are not sudden', !isset($pattern("$usual\n25/06/2026|LOAN DISBURSED|300000")['SUDDEN_CREDIT']) && !isset($pattern("$usual\n25/06/2026|NEFT MEENA|60000")['SUDDEN_CREDIT']));
+$x = $pattern(str_replace('SALARY|43500', 'SALARY|92000', $usual));
+ok('salary jump is found', array_keys($x) === ['PAY_CHANGED'] && str_contains($x['PAY_CHANGED'][5], 'ransaction 5 is 92,000.00, usual 42,000.00') && !isset($pattern(str_replace('SALARY|43500', 'SALARY|62999', $usual))['PAY_CHANGED']));
+ok('new salary sender is found', str_contains($pattern(str_replace("01/06/2026|NEFT ACME TOOLS", "01/06/2026|NEFT ZENITH", $usual))['PAY_CHANGED'][5] ?? '', 'name changes at transaction 5') && !str_contains(json_encode($pattern(str_replace("01/06/2026|NEFT ACME TOOLS", "01/06/2026|NEFT ZENITH", $usual))), 'ZENITH'));
+$x = $pattern("01/01/2026|RENT RAVI|-300\n$usual"); ok('salary that starts late is found', str_contains($x['PAY_CHANGED'][5] ?? '', '90 days after the statement starts, at transaction 2'));
+$back = fn(int $n) => $pattern("$usual\n10/06/2026|CHQ RETURN CHARGES GST|-590\n" . implode("\n", array_map(fn($i) => "1$i/06/2026|NACH RETURN SAMPLE FINANCE|-1", range(1, $n))))['RETURNED_PAYMENT'];
+ok('three returns are frequent, and the fee is not a return', $back(2)[4] === '2 returned payment(s)' && $back(2)[2] === 'medium' && $back(3)[2] === 'high');
+ok('misspelt or missing descriptions are found', str_contains($pattern("$usual\n08/06/2026|NEFT ACME SALRY|100\n09/06/2026|000123|100")['UNUSUAL_NARRATION'][5] ?? '', 'no words: transactions 8; a common word is misspelt: transactions 7'));
+ok('short forms, plurals and customer notes are not mistakes', !isset($pattern("$usual\n08/06/2026|TRANSF PAYMENTS INTERES|100\n09/06/2026|UPI/RAVI/SALRY|100")['UNUSUAL_NARRATION']));
+$x = $pattern("01/04/2026|RAVI|100\n02/04/2026|RAVI|100"); ok('a short statement says which patterns were not checked', $x['PATTERNS_NOT_CHECKED'][1] === 'not_checked' && str_contains($x['PATTERNS_NOT_CHECKED'][5], '30 days') && str_contains($x['PATTERNS_NOT_CHECKED'][5], '3 salary credits'));
+$said = ''; foreach ([$pattern("01/01/2026|X|1\n$usual\n06/06/2026|CASH DEP|900000\n07/06/2026|Y|-900000\n08/06/2026|YZ|900000\n09/06/2026|NACH RTN|-1\n10/06/2026|12|-1000000"), $pattern(str_replace('SALARY|43500', 'SALARY|92000', $usual))] as $x) foreach ($x as $f) if ($f[1] === 'warning') { $said .= $f['code'] . ' '; if (!str_contains($f[6], 'Recommended: ') || strlen($f[6]) > 500 || $f[0] !== 'fraud_indicators') $said = 'bad '; }
+ok('every pattern says what a person should do', !str_contains($said, 'bad') && count(array_unique(explode(' ', trim($said)))) === 7);
+
 // Scans and photos. Tesseract's own table is made here from a sample's word places, so these run without Tesseract.
 $bb = Statement::run([Statement::tool('pdftotext'), '-bbox', '-enc', 'UTF-8', "$S/clean.pdf", '-'])[1];
 $tsv = function (array $change = [], array $conf = []) use ($bb): array { // $change: read text => misread text; $conf: text => confidence

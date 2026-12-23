@@ -12,6 +12,6 @@ if (!is_file($configFile)) {
 }
 $GLOBALS['config'] = require $configFile;
 
-foreach (['helpers', 'Db', 'Totp', 'Auth', 'Money', 'Xlsx', 'Scan', 'Statement', 'Analyzer', 'Income', 'Forensics', 'Vault', 'Verification', 'ReportPdf'] as $f) {
+foreach (['helpers', 'Db', 'Totp', 'Auth', 'Money', 'Xlsx', 'Scan', 'Statement', 'Analyzer', 'Rules', 'Income', 'Forensics', 'Vault', 'Verification', 'ReportPdf'] as $f) {
     require_once __DIR__ . "/$f.php";
 }

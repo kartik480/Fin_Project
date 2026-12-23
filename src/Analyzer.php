@@ -5,7 +5,7 @@ declare(strict_types=1);
 final class Analyzer
 {
     private const CATEGORY = [ // first match wins; side limits a rule to credits or debits
-        ['cheque_return', null, '/\b(chq|cheque|ecs|nach|ach)\b.*\b(ret|return|returned|bounce|dishonou?r|unpaid)|\brtn\b.*\b(chq|nach)/i'],
+        ['cheque_return', null, '/\b(chq|cheque|ecs|nach|ach)\b.*\b(ret|rtn|return|returned|bounce|dishonou?r|unpaid)|\brtn\b.*\b(chq|nach)/i'],
         ['refund', 'credit', '/refund|reversal|\brev\b|cashback/i'],
         ['loan_credit', 'credit', '/loan|disburs/i'],
         ['salary', 'credit', '/salary|\bsal\b|payroll|wages/i'],
@@ -87,7 +87,7 @@ final class Analyzer
     }
 
     /** Average of end-of-day balances over every calendar day in the period. */
-    private static function averageDaily(array $rows): int
+    public static function averageDaily(array $rows): int
     {
         $end = [];
         foreach ($rows as $r) $end[$r['date']] = $r['balance'];

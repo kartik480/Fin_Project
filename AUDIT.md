@@ -15,7 +15,7 @@ What works does real work: no made-up results, random scores or fake provider re
 
 | Test | Result | How to repeat |
 |---|---|---|
-| Automated tests | 155 passed, 0 failed; 157 after defect 17 was fixed, 166 with the PDF report, 179 with scans, 182 with the accuracy tool, 196 after pilot block 1, 201 after block 2 | `php tests/run.php` |
+| Automated tests | 155 passed, 0 failed; 157 after defect 17 was fixed, 166 with the PDF report, 179 with scans, 182 with the accuracy tool, 196 after pilot block 1, 201 after block 2, 218 with the payment patterns | `php tests/run.php` |
 | Altered copies | 26 of 27 caught | `php tests/audit.php` |
 | Untouched originals | 2 of 2 with no false alarm | same |
 | Broken or unsupported files | 7 of 7 refused with a reason | same |
@@ -73,7 +73,7 @@ Before the fixes, 146 automated tests passed and 1 failed, and 7 of the 27 alter
 | Digital signature: changed after signing | FULLY IMPLEMENTED AND TESTED | Tests with invented certificates |
 | Digital signature: trusted signer | NOT IMPLEMENTED | Always "signer not confirmed" |
 | Repeat file and earlier-file comparison | FULLY IMPLEMENTED AND TESTED | Automated tests |
-| Fraud indicators | PARTIALLY IMPLEMENTED | A few fixed rules; no circular-payment or mule-account checks |
+| Fraud indicators | PARTIALLY IMPLEMENTED | Fixed rules, listed in FRAUD-RULES.md. Limits not yet measured on real statements; no mule-account checks |
 | Salary comparison | PARTIALLY IMPLEMENTED | Compares with credits only; not saved, no check code |
 | Confidence labels | PARTIALLY IMPLEMENTED | Fixed low, medium or high per rule; not random, but not measured |
 | Risk score | NOT IMPLEMENTED | Always "not checked" |

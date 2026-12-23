@@ -11,7 +11,9 @@ Status words: **Done** = works and has tests. **Partly** = some of it works. **B
 
 > **Update, 23 December 2026:** tasks 1 to 7 are done, with one exception. In task 6 the app has its own limited login, but the open MySQL port and the empty `root` password were left, because another project (`yeedi_studio`) uses the same server. Tests then: 196 passed, 0 failed.
 >
-> Task 8 (block 2) is done as well: the accuracy tool now measures bank, last 4 account digits, IFSC, each row's date, amounts, balance and description, and scan confidence. IFSC and confidence are read from the saved findings, so the `ifsc` database column planned below was not needed. Tests now: 201 passed, 0 failed. No real statement has been measured yet. The rest of this file shows the state before those fixes.
+> Task 8 (block 2) is done as well: the accuracy tool now measures bank, last 4 account digits, IFSC, each row's date, amounts, balance and description, and scan confidence. IFSC and confidence are read from the saved findings, so the `ifsc` database column planned below was not needed. Tests then: 201 passed, 0 failed.
+>
+> Task 11 is built: see `FRAUD-RULES.md`. Its limits are chosen by judgement and its false alarms are not measured, so it is **not complete** until it has run on real files. Tests now: 218 passed, 0 failed. No real statement has been measured yet. The rest of this file shows the state before those fixes.
 
 ## A. Architecture and technology
 

@@ -152,9 +152,9 @@ final class Verification
         if ($earlier) $f[] = ['code' => 'REPEAT_FILE', 'fraud_indicators', 'warning', 'medium', 'high', 'Same file submitted before', "Matches {$earlier['reference']} (customer reference {$earlier['customer_ref']}).", 'It may be a repeat upload, or one statement used for two customers.'];
         if ($compared) $f[] = $compared;
         foreach (array_slice($a['duplicates'], 0, 10) as [$x, $y]) $f[] = ['code' => 'DUPLICATE_ROW', 'fraud_indicators', 'warning', 'low', 'medium', 'Possible duplicate transaction', 'Transactions ' . ($x + 1) . ' and ' . ($y + 1) . ' have the same date, amount and description.', 'Two equal payments on one day can be real.', $rows[$y]['page']];
-        $ret = $a['summary']['categories']['cheque_return']['count'] ?? 0;
-        if ($ret) $f[] = ['code' => 'RETURNED_PAYMENT', 'fraud_indicators', 'warning', 'medium', 'medium', "$ret returned payment(s)", 'The description mentions a returned cheque or mandate.', 'This is a repayment signal, not a fraud signal by itself.'];
-        if (count($f) === $before) $f[] = ['code' => 'NO_INDICATORS', 'fraud_indicators', 'passed', 'none', 'low', 'No indicators from the current rules', 'Checked repeat files, future dates, duplicate rows and returned payments.', 'Few rules exist today. Absence of a flag is not proof.'];
+        $patterns = Rules::check($a); $f = [...$f, ...array_filter($patterns, fn($x) => $x[1] === 'warning')];
+        if (count($f) === $before) $f[] = ['code' => 'NO_INDICATORS', 'fraud_indicators', 'passed', 'none', 'low', 'No indicators from the current rules', 'Checked repeat files, future dates, duplicate rows, returned payments, negative balance, cash, round trips, sudden credits, salary changes and descriptions.', 'The limits are not yet measured on real statements. Absence of a flag is not proof.'];
+        $f = [...$f, ...array_filter($patterns, fn($x) => $x[1] === 'not_checked')];
 
         foreach (['identity_consistency' => 'Identity', 'account_ownership' => 'Account ownership', 'source_authentication' => 'Source login', 'official_confirmation' => 'Bank confirmation', 'risk_assessment' => 'Risk score'] as $d => $label)
             $f[] = ['code' => 'NOT_CHECKED', $d, 'not_checked', 'none', 'high', "$label not checked", 'No authorised provider is connected.', 'This needs a contract with a permitted provider.'];

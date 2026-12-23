@@ -26,7 +26,7 @@ const TARGETS = [
     'refused'        => 5.0,    // genuine files that could not be read, at most
 ];
 // These warnings describe reading quality or the customer's payments. They do not count as catching an alteration.
-const NOT_ALARM = ['ROWS_UNREAD', 'COLUMNS_INFERRED', 'SCAN_AMOUNT_UNSURE', 'RETURNED_PAYMENT', 'REPEAT_FILE'];
+const NOT_ALARM = ['ROWS_UNREAD', 'COLUMNS_INFERRED', 'SCAN_AMOUNT_UNSURE', 'REPEAT_FILE', ...Rules::CODES];
 // These depend on reading correctly, so a misread file does not count as caught when they are the only signs.
 const ARITHMETIC = ['BALANCE_BREAK', 'BALANCE_BREAK_MORE', 'CLOSING_MISMATCH', 'TOTALS_MISMATCH', 'DATES_OUT_OF_ORDER', 'DUPLICATE_ROW', 'FUTURE_DATE'];
 const SUMS = ['BALANCE_BREAK', 'BALANCE_BREAK_MORE', 'CLOSING_MISMATCH', 'TOTALS_MISMATCH'];

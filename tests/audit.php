@@ -16,7 +16,8 @@ foreach (json_decode(file_get_contents("$D/manifest.json"), true) as $c) {
         foreach ($f as $x) if (in_array($x['result'], ['failed', 'warning'], true)) $codes[$x['reason_code']] = true;
         $codes = array_keys($codes); $final = Verification::finalStatus($f);
     } catch (Throwable $x) { $codes = ['ERROR: ' . $x->getMessage()]; $final = 'refused'; $v = ['status' => '-']; }
-    $flag = (bool)$codes; $want = !array_diff($c['expect'], $codes) && $flag === (bool)$c['expect'];
+    // A payment pattern is not a sign of editing, so it cannot make an altered file count as caught. An original must have no flag at all.
+    $flag = (bool)($c['altered'] ? array_diff($codes, Rules::CODES) : $codes); $want = !array_diff($c['expect'], $codes) && $flag === (bool)$c['expect'];
     $t[$c['altered'] ? ($flag ? 'caught' : 'missed') : ($flag ? 'false alarm' : 'clean')]++;
     if (!$want) $bad++;
     printf("%-5s %-38s %-24s %-15s %s\n", $want ? 'ok' : 'FAIL', $c['file'], $final, $v['status'], implode(' ', $codes) ?: 'nothing flagged' . ($c['altered'] ? ' (' . $c['note'] . ')' : ''));

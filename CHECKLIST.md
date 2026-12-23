@@ -25,11 +25,13 @@ Plan agreed on 23 December 2026: keep PHP and MySQL for the pilot, India only. T
 ## 3. Fraud rules
 
 - [x] Repeat file, future dates, duplicate rows, returned payments, difference from an earlier file
-- [ ] Salary that starts just before the application, or changes sender
-- [ ] Large credits just before the statement ends
-- [ ] Money that leaves and returns between the same parties
-- [ ] Cash deposits out of pattern, and round amounts out of pattern
-- [ ] Average balance raised for a few days
+- [x] Salary that starts late, jumps or changes sender
+- [x] Large credits just before the statement ends
+- [x] Money that leaves and returns within 3 days
+- [x] Cash deposits out of pattern, balance below zero, unusual descriptions
+- [x] Balance raised for a few days: credits mostly paid out again within 7 days
+- [ ] Round amounts out of pattern; unusual outgoing transfers
+- [ ] Owner: set the limits in `src/Rules.php` with the lender
 - [ ] **Proof:** each rule has a test and a measured false-alarm rate on genuine files
 
 ## 4. Secure server
