@@ -17,7 +17,7 @@ final class Income
             $paise = Money::parse(str_replace(',', '', Money::rupees($t['credit'])));
             if (!$paise || $paise < 0) continue;
             $why = $t['category'] === 'salary' ? 'Description mentions salary'
-                : ($words && in_array($t['category'], ['other_credit', 'upi_no_merchant_in'], true) && preg_match('/(?<![a-z0-9])' . $words[0] . '(?![a-z0-9])/i', $t['narration']) ? "Description contains “{$words[0]}”" : null);
+                : ($words && in_array($t['category'], ['other_credit', 'likely_salary', 'upi_no_merchant_in'], true) && preg_match('/(?<![a-z0-9])' . $words[0] . '(?![a-z0-9])/i', $t['narration']) ? "Description contains “{$words[0]}”" : null);
             if (!$why) continue;
             $rows[] = ['seq' => (int)$t['seq'], 'date' => $t['txn_date'], 'amount' => $paise, 'why' => $why];
             $m = substr($t['txn_date'], 0, 7); $months[$m] = ($months[$m] ?? 0) + $paise;

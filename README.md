@@ -5,7 +5,7 @@ Bank statement verification. Plain PHP 8.1+ and MySQL 8 or MariaDB 10.4+. No fra
 ## Start it on Windows with XAMPP
 
 1. Start **MySQL** in the XAMPP control panel.
-2. For PDF statements, install Poppler for Windows and note the folder that holds `pdftotext.exe`. CSV and Excel (.xlsx) work without it.
+2. For PDF statements, install Poppler for Windows and note the folder that holds `pdftotext.exe`. CSV and Excel (.xlsx, or .xls that is really text) work without it.
 3. Open a terminal in this folder and run:
 
 ```

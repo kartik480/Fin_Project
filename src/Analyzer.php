@@ -40,12 +40,13 @@ final class Analyzer
         $rows = $s['rows']; $n = count($rows);
         $cr = $dr = 0; $cat = []; $months = []; $seen = []; $dups = []; $breaks = []; $neg = 0;
         $prev = $s['opening'];
+        foreach ($rows as &$r) { $r['channel'] = self::channel($r['narration']); $r['category'] = self::category($r); }
+        unset($r);
+        $rows = self::likely($rows);
         foreach ($rows as $i => &$r) {
             $r['expected'] = $prev === null ? null : $prev - $r['debit'] + $r['credit'];
             if ($r['expected'] !== null && $r['expected'] !== $r['balance']) $breaks[] = $i;
             $prev = $r['balance']; // continue from the printed figure, so one fault is reported once
-            $r['channel'] = self::channel($r['narration']);
-            $r['category'] = self::category($r);
             $cr += $r['credit']; $dr += $r['debit'];
             $cat[$r['category']] ??= ['count' => 0, 'credit' => 0, 'debit' => 0];
             $cat[$r['category']]['count']++; $cat[$r['category']]['credit'] += $r['credit']; $cat[$r['category']]['debit'] += $r['debit'];
@@ -53,7 +54,7 @@ final class Analyzer
             $months[$mo] ??= ['credit' => 0, 'debit' => 0];
             $months[$mo]['credit'] += $r['credit']; $months[$mo]['debit'] += $r['debit'];
             if ($r['balance'] < 0) $neg++;
-            $k = "{$r['date']}|{$r['debit']}|{$r['credit']}|" . strtolower($r['narration']);
+            $k = "{$r['date']}|{$r['debit']}|{$r['credit']}|" . strtolower($r['narration']) . '|' . ($r['ref'] ?? '');
             if (isset($seen[$k])) $dups[] = [$seen[$k], $i]; else $seen[$k] = $i;
         }
         unset($r);
@@ -86,6 +87,29 @@ final class Analyzer
                 'categories' => $cat, 'months' => $months, 'figures' => Figures::of($rows, $opening),
             ],
         ];
+    }
+
+    /** Marks regular payments as likely salary or likely EMI when the bank's text does not name them. The regularity is the reason, so both stay a guess. */
+    private static function likely(array $rows): array
+    {
+        $pay = $emi = [];
+        foreach ($rows as $i => $r) {
+            $who = implode(' ', Rules::words($r['narration'])); $m = substr($r['date'], 0, 7);
+            if ($who === '') continue;
+            if ($r['category'] === 'other_credit' && !in_array($r['channel'], ['UPI', 'Cash', 'Cheque'], true) && !preg_match('/\brent\b|pension|dividend|matur/i', $r['narration'])) $pay[$who][] = $i;
+            if (in_array($r['category'], ['other_debit', 'subscription'], true) && preg_match(Figures::MANDATE, $r['narration']) && preg_match('/\bfin(?:ance|serv|corp)|\bhfl\b|\bhousing\b|\blending\b/i', $r['narration']) && !preg_match('/mutual|insur|\blife\b|\bsip\b/i', $r['narration'])) $emi[$who][$m][] = $i;
+        }
+        foreach ($emi as $months) if (count($months) >= 2) foreach (array_merge(...array_values($months)) as $i) $rows[$i]['category'] = 'likely_emi';
+        if (in_array('salary', array_column($rows, 'category'), true)) return $rows;
+        // shortcut: 3 payments, 24 to 37 days apart, within 25% of the middle one; tune these on real statements
+        $best = 0; $list = [];
+        foreach ($pay as $in) {
+            $sum = array_map(fn($i) => $rows[$i]['credit'], $in); sort($sum); $mid = $sum[intdiv(count($sum), 2)];
+            $gaps = array_map(fn($a, $b) => (int)round(abs(strtotime($rows[$b]['date']) - strtotime($rows[$a]['date'])) / 86400), array_slice($in, 0, -1), array_slice($in, 1));
+            if (count($in) >= 3 && min($gaps) >= 24 && max($gaps) <= 37 && ($mid - $sum[0]) * 4 <= $mid && (end($sum) - $mid) * 4 <= $mid && $mid > $best) [$best, $list] = [$mid, $in];
+        }
+        foreach ($list as $i) $rows[$i]['category'] = 'likely_salary';
+        return $rows;
     }
 
     /** Average of end-of-day balances over every calendar day in the period. */

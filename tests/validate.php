@@ -125,7 +125,7 @@ foreach ($cases as $n => $c) {
         foreach (['bank_shown' => (string)$v['bank_name'], 'account_last4' => substr((string)$v['account_mask'], -4), 'ifsc_shown' => $ifsc] as $k => $x) if ($c[$k] !== '') $r['named_right'][$k] = $c[$k] === $x;
         $p = json_decode($v['summary_json'], true)['printed_period'] ?? [$v['period_from'], $v['period_to']];
         foreach (['period_from', 'period_to'] as $i => $k) if ($c[$k] !== '') $r['named_right'][$k] = Statement::date($c[$k]) === $p[$i];
-        foreach (['salary_rows' => 'salary', 'emi_rows' => 'emi'] as $k => $x) if ($c[$k] !== '') $r['named_right'][$k] = ($c[$k] === 'none' ? '' : $c[$k]) === implode(' ', array_column(array_filter($tx, fn($t) => $t['category'] === $x), 'seq'));
+        foreach (['salary_rows' => ['salary', 'likely_salary'], 'emi_rows' => ['emi', 'likely_emi']] as $k => $x) if ($c[$k] !== '') $r['named_right'][$k] = ($c[$k] === 'none' ? '' : $c[$k]) === implode(' ', array_column(array_filter($tx, fn($t) => in_array($t['category'], $x, true)), 'seq'));
         if (preg_match('/Lowest confidence (\d+)%, average (\d+)%/', $said['SCAN_READ'] ?? '', $x)) $r['scan_confidence'] = ['lowest' => (int)$x[1], 'average' => (int)$x[2]];
         $signs = array_values(array_unique(array_column(array_filter($f, fn($x) => in_array($x['result'], ['failed', 'warning'], true)), 'reason_code')));
         $r['signs'] = $signs; $alarm = array_diff($signs, NOT_ALARM);

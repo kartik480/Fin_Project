@@ -84,18 +84,18 @@
                         "high": 100
                     },
                     "salary_rows": {
-                        "k": 6,
+                        "k": 7,
                         "n": 7,
-                        "rate": 85.71428571428571,
-                        "low": 48.686549668097015,
-                        "high": 97.43210440510252
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "emi_rows": {
-                        "k": 0,
+                        "k": 7,
                         "n": 7,
-                        "rate": 0,
-                        "low": 0,
-                        "high": 35.433884297520656
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "transactions": {
                         "k": 7,
@@ -154,15 +154,15 @@
                         "high": 100
                     },
                     "narration": {
-                        "k": 120,
+                        "k": 300,
                         "n": 312,
-                        "rate": 38.46153846153847,
-                        "low": 33.23457287214242,
-                        "high": 43.96919002672842
+                        "rate": 96.15384615384616,
+                        "low": 93.39854823335367,
+                        "high": 97.78640017116304
                     }
                 },
                 "seconds_typical": 0.71,
-                "seconds_slowest_5_percent": 4.94
+                "seconds_slowest_5_percent": 5.38
             },
             "cases": [
                 {
@@ -174,7 +174,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.67,
+                    "seconds": 0.79,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -191,7 +191,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -200,7 +200,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -208,10 +208,10 @@
                     "signs": [],
                     "result": "clean",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "HDFC-SCAN",
@@ -222,7 +222,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 4.11,
+                    "seconds": 5.38,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -239,7 +239,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 57
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -248,7 +248,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": {
                         "lowest": 33,
@@ -262,7 +262,7 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 15,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -276,7 +276,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.49,
+                    "seconds": 1.84,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -293,7 +293,7 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 21
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -302,7 +302,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": {
                         "lowest": 48,
@@ -313,7 +313,7 @@
                     "signs": [],
                     "result": "clean",
                     "checks": {
-                        "right": 15,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -327,7 +327,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.51,
+                    "seconds": 1.89,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -344,7 +344,7 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 21
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -353,7 +353,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": {
                         "lowest": 33,
@@ -366,7 +366,7 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 15,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -380,7 +380,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.44,
+                    "seconds": 1.77,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -397,7 +397,7 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 21
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -405,8 +405,8 @@
                         "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
-                        "emi_rows": false
+                        "salary_rows": true,
+                        "emi_rows": true
                     },
                     "scan_confidence": {
                         "lowest": 62,
@@ -419,7 +419,7 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 14,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -433,7 +433,7 @@
                     "type": null,
                     "outcome": "refused",
                     "message": "16 of 17 transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank\u2019s website, or a sharper, straight picture.",
-                    "seconds": 1.44,
+                    "seconds": 1.69,
                     "pages": null,
                     "figures": [],
                     "figures_right": null,
@@ -454,7 +454,7 @@
                     "id": "HDFC-XLSX",
                     "bank": "HDFC Bank",
                     "kind": "genuine",
-                    "sha256": "18cf441ad5915ee9e2ae693a2e96573eb0e92165132501e55fe5190c1abee864",
+                    "sha256": "888b3e7e0609ca3b72bd8e886b5d5145fd8d1f5a224c1e5caccda52962a40cca",
                     "format": "XLSX",
                     "type": "xlsx",
                     "outcome": "read",
@@ -485,7 +485,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -495,10 +495,10 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 16,
+                        "right": 17,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "HDFC-CSV",
@@ -535,7 +535,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -545,10 +545,10 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 16,
+                        "right": 17,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "HDFC-ALT-AMOUNT",
@@ -559,7 +559,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.57,
+                    "seconds": 0.67,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -576,7 +576,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -585,7 +585,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -598,7 +598,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
                     "pass": true
@@ -612,7 +612,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.56,
+                    "seconds": 0.7,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -629,7 +629,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -638,7 +638,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -651,7 +651,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
                     "pass": true
@@ -665,7 +665,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.6,
+                    "seconds": 0.64,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -682,7 +682,7 @@
                         "date": 59,
                         "amounts": 59,
                         "balance": 59,
-                        "narration": 0
+                        "narration": 59
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -691,7 +691,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -703,7 +703,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
                     "pass": true
@@ -717,7 +717,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.66,
+                    "seconds": 0.71,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -734,7 +734,7 @@
                         "date": 60,
                         "amounts": 59,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -743,7 +743,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -756,7 +756,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 12,
+                        "right": 14,
                         "of": 17
                     },
                     "pass": true
@@ -787,7 +787,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -796,7 +796,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -807,7 +807,7 @@
                     ],
                     "result": "missed",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
                     "pass": false
@@ -821,7 +821,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 4.94,
+                    "seconds": 4.73,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -838,7 +838,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 57
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -847,7 +847,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": {
                         "lowest": 33,
@@ -862,7 +862,7 @@
                     ],
                     "result": "missed",
                     "checks": {
-                        "right": 15,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -876,7 +876,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.78,
+                    "seconds": 0.65,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -893,7 +893,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -902,7 +902,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -913,7 +913,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
                     "pass": true
@@ -927,7 +927,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.79,
+                    "seconds": 1.72,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -944,7 +944,7 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 21
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -953,7 +953,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": {
                         "lowest": 22,
@@ -969,7 +969,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 15,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": true
@@ -983,7 +983,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.77,
+                    "seconds": 1.72,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -1000,7 +1000,7 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 21
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -1009,7 +1009,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": {
                         "lowest": 22,
@@ -1025,7 +1025,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 15,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": true
@@ -1065,7 +1065,7 @@
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": true,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
                     "adds_up_right": true,
@@ -1076,7 +1076,7 @@
                     ],
                     "result": "missed",
                     "checks": {
-                        "right": 16,
+                        "right": 17,
                         "of": 17
                     },
                     "pass": false
@@ -1088,32 +1088,32 @@
                 "genuine": 10,
                 "altered": 9,
                 "figures_right": {
-                    "k": 7,
-                    "n": 7,
+                    "k": 8,
+                    "n": 8,
                     "rate": 100,
-                    "low": 64.56611570247934,
-                    "high": 100
+                    "low": 67.55843804891231,
+                    "high": 99.99999999999999
                 },
                 "rows_right": {
-                    "k": 348,
-                    "n": 348,
+                    "k": 408,
+                    "n": 408,
                     "rate": 100,
-                    "low": 98.90814502889936,
+                    "low": 99.06721419108706,
                     "high": 100
                 },
                 "reconciled": {
-                    "k": 16,
-                    "n": 16,
+                    "k": 17,
+                    "n": 17,
                     "rate": 100,
-                    "low": 80.638658172728,
+                    "low": 81.56763396284354,
                     "high": 100
                 },
                 "false_alarms": {
                     "k": 0,
-                    "n": 7,
+                    "n": 8,
                     "rate": 0,
                     "low": 0,
-                    "high": 35.433884297520656
+                    "high": 32.44156195108769
                 },
                 "caught": {
                     "k": 4,
@@ -1123,128 +1123,128 @@
                     "high": 73.33526542559703
                 },
                 "refused": {
-                    "k": 3,
+                    "k": 2,
                     "n": 10,
-                    "rate": 30,
-                    "low": 10.778928748621183,
-                    "high": 60.322678002043475
+                    "rate": 20,
+                    "low": 5.668094798069332,
+                    "high": 50.98431532792765
                 },
                 "fields": {
                     "bank_shown": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "account_last4": {
-                        "k": 5,
-                        "n": 7,
-                        "rate": 71.42857142857143,
-                        "low": 35.892909014821264,
-                        "high": 91.77828342909845
+                        "k": 8,
+                        "n": 8,
+                        "rate": 100,
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "ifsc_shown": {
-                        "k": 4,
-                        "n": 7,
-                        "rate": 57.14285714285714,
-                        "low": 25.04542304090258,
-                        "high": 84.17830777373732
+                        "k": 8,
+                        "n": 8,
+                        "rate": 100,
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "period_from": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "period_to": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "salary_rows": {
-                        "k": 0,
-                        "n": 7,
-                        "rate": 0,
-                        "low": 0,
-                        "high": 35.433884297520656
+                        "k": 8,
+                        "n": 8,
+                        "rate": 100,
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "emi_rows": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "transactions": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "opening": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "closing": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "debits": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "credits": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 8,
+                        "n": 8,
                         "rate": 100,
-                        "low": 64.56611570247934,
-                        "high": 100
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
                     },
                     "date": {
-                        "k": 348,
-                        "n": 348,
+                        "k": 408,
+                        "n": 408,
                         "rate": 100,
-                        "low": 98.90814502889936,
+                        "low": 99.06721419108706,
                         "high": 100
                     },
                     "amounts": {
-                        "k": 348,
-                        "n": 348,
+                        "k": 408,
+                        "n": 408,
                         "rate": 100,
-                        "low": 98.90814502889936,
+                        "low": 99.06721419108706,
                         "high": 100
                     },
                     "balance": {
-                        "k": 348,
-                        "n": 348,
+                        "k": 408,
+                        "n": 408,
                         "rate": 100,
-                        "low": 98.90814502889936,
+                        "low": 99.06721419108706,
                         "high": 100
                     },
                     "narration": {
-                        "k": 120,
-                        "n": 348,
-                        "rate": 34.48275862068966,
-                        "low": 29.682671460282236,
-                        "high": 39.621697323852445
+                        "k": 405,
+                        "n": 408,
+                        "rate": 99.26470588235294,
+                        "low": 97.86071396383632,
+                        "high": 99.74962943032297
                     }
                 },
-                "seconds_typical": 0.72,
-                "seconds_slowest_5_percent": 5.31
+                "seconds_typical": 0.74,
+                "seconds_slowest_5_percent": 5.7
             },
             "cases": [
                 {
@@ -1256,7 +1256,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.67,
+                    "seconds": 0.81,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1273,7 +1273,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -1281,7 +1281,7 @@
                         "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": null,
@@ -1290,10 +1290,10 @@
                     "signs": [],
                     "result": "clean",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "SBI-SCAN",
@@ -1304,7 +1304,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 4.42,
+                    "seconds": 5.7,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1321,15 +1321,15 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 58
                     },
                     "named_right": {
                         "bank_shown": true,
                         "account_last4": true,
-                        "ifsc_shown": false,
+                        "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": {
@@ -1343,7 +1343,7 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 14,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -1357,7 +1357,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.56,
+                    "seconds": 2.08,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -1374,15 +1374,15 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 24
                     },
                     "named_right": {
                         "bank_shown": true,
                         "account_last4": true,
-                        "ifsc_shown": false,
+                        "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": {
@@ -1394,10 +1394,10 @@
                     "signs": [],
                     "result": "clean",
                     "checks": {
-                        "right": 14,
+                        "right": 17,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "SBI-JPG",
@@ -1408,7 +1408,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.56,
+                    "seconds": 1.9,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -1425,15 +1425,15 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 23
                     },
                     "named_right": {
                         "bank_shown": true,
                         "account_last4": true,
-                        "ifsc_shown": false,
+                        "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": {
@@ -1447,7 +1447,7 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 14,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -1461,7 +1461,7 @@
                     "type": null,
                     "outcome": "refused",
                     "message": "6 of 28 transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank\u2019s website, or a sharper, straight picture.",
-                    "seconds": 1.49,
+                    "seconds": 1.87,
                     "pages": null,
                     "figures": [],
                     "figures_right": null,
@@ -1487,7 +1487,7 @@
                     "type": null,
                     "outcome": "refused",
                     "message": "No transactions could be read from this file. Its layout is not supported yet.",
-                    "seconds": 1.34,
+                    "seconds": 1.62,
                     "pages": null,
                     "figures": [],
                     "figures_right": null,
@@ -1508,7 +1508,7 @@
                     "id": "SBI-XLSX",
                     "bank": "State Bank of India",
                     "kind": "genuine",
-                    "sha256": "74793f057df477661af398e1b44c767bb5c39d09b34b50d1e85d970e8ffd71a6",
+                    "sha256": "732e337c3d5b747d263c9e85bff1c7906eae61ff33682d7a2e39014a67447044",
                     "format": "XLSX",
                     "type": "xlsx",
                     "outcome": "read",
@@ -1534,11 +1534,11 @@
                     },
                     "named_right": {
                         "bank_shown": true,
-                        "account_last4": false,
+                        "account_last4": true,
                         "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": null,
@@ -1549,10 +1549,10 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "SBI-CSV",
@@ -1584,11 +1584,11 @@
                     },
                     "named_right": {
                         "bank_shown": true,
-                        "account_last4": false,
+                        "account_last4": true,
                         "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": null,
@@ -1599,10 +1599,10 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "SBI-PDF-DATE-2-LINES",
@@ -1613,7 +1613,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.56,
+                    "seconds": 0.74,
                     "pages": 3,
                     "figures": {
                         "transactions": true,
@@ -1630,7 +1630,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -1638,7 +1638,7 @@
                         "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": null,
@@ -1649,10 +1649,10 @@
                     ],
                     "result": "clean",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "SBI-XLS-TEXT",
@@ -1660,37 +1660,11 @@
                     "kind": "genuine",
                     "sha256": "6823952a3e89af4df32e7b66180bc3376658457a63c30d8e3ed7d3d9ab23be94",
                     "format": "XLS",
-                    "type": null,
-                    "outcome": "refused",
-                    "message": "Upload a PDF, CSV, Excel (.xlsx), JPG or PNG statement.",
-                    "seconds": 0,
-                    "pages": null,
-                    "figures": [],
-                    "figures_right": null,
-                    "rows_expected": null,
-                    "rows_right": null,
-                    "rows_extra": null,
-                    "fields_right": [],
-                    "named_right": [],
-                    "scan_confidence": null,
-                    "adds_up_right": null,
-                    "alarm": null,
-                    "signs": [],
-                    "result": "refused",
-                    "checks": null,
-                    "pass": false
-                },
-                {
-                    "id": "SBI-ALT-AMOUNT",
-                    "bank": "State Bank of India",
-                    "kind": "altered",
-                    "sha256": "6ef58faeb0732c8a2fdedd2c0b1829682652dfa4b2d904a40c73744507891782",
-                    "format": "PDF",
-                    "type": "pdf",
+                    "type": "csv",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.59,
-                    "pages": 2,
+                    "seconds": 0.02,
+                    "pages": 1,
                     "figures": {
                         "transactions": true,
                         "opening": true,
@@ -1706,7 +1680,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -1714,58 +1688,7 @@
                         "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
-                        "emi_rows": true
-                    },
-                    "scan_confidence": null,
-                    "adds_up_right": true,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK",
-                        "SAME_ROWS_OTHER_CUSTOMER"
-                    ],
-                    "result": "caught",
-                    "checks": {
-                        "right": 15,
-                        "of": 17
-                    },
-                    "pass": true
-                },
-                {
-                    "id": "SBI-ALT-ROW-GONE",
-                    "bank": "State Bank of India",
-                    "kind": "altered",
-                    "sha256": "be8c9a4aadefcb6f155bac609ebe1efc8f64ef86e2145d9facd9e7cce749f16a",
-                    "format": "PDF",
-                    "type": "pdf",
-                    "outcome": "read",
-                    "message": "",
-                    "seconds": 0.66,
-                    "pages": 2,
-                    "figures": {
-                        "transactions": true,
-                        "opening": true,
-                        "closing": true,
-                        "debits": true,
-                        "credits": true
-                    },
-                    "figures_right": true,
-                    "rows_expected": 59,
-                    "rows_right": 59,
-                    "rows_extra": 0,
-                    "fields_right": {
-                        "date": 59,
-                        "amounts": 59,
-                        "balance": 59,
-                        "narration": 0
-                    },
-                    "named_right": {
-                        "bank_shown": true,
-                        "account_last4": true,
-                        "ifsc_shown": true,
-                        "period_from": true,
-                        "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": null,
@@ -1774,70 +1697,18 @@
                     "signs": [
                         "SAME_ROWS_OTHER_CUSTOMER"
                     ],
-                    "result": "missed",
+                    "result": "clean",
                     "checks": {
-                        "right": 15,
-                        "of": 17
-                    },
-                    "pass": false
-                },
-                {
-                    "id": "SBI-ALT-WHITE-BOX",
-                    "bank": "State Bank of India",
-                    "kind": "altered",
-                    "sha256": "63033523f6abd470283560ade4ac75d2088bab2c25874fcb56df3d2a8f5320ca",
-                    "format": "PDF",
-                    "type": "pdf",
-                    "outcome": "read",
-                    "message": "",
-                    "seconds": 0.72,
-                    "pages": 2,
-                    "figures": {
-                        "transactions": true,
-                        "opening": true,
-                        "closing": true,
-                        "debits": false,
-                        "credits": false
-                    },
-                    "figures_right": false,
-                    "rows_expected": 60,
-                    "rows_right": 59,
-                    "rows_extra": 1,
-                    "fields_right": {
-                        "date": 60,
-                        "amounts": 59,
-                        "balance": 60,
-                        "narration": 0
-                    },
-                    "named_right": {
-                        "bank_shown": true,
-                        "account_last4": true,
-                        "ifsc_shown": true,
-                        "period_from": true,
-                        "period_to": true,
-                        "salary_rows": false,
-                        "emi_rows": true
-                    },
-                    "scan_confidence": null,
-                    "adds_up_right": true,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK",
-                        "TEXT_OVERLAP",
-                        "SAME_ROWS_OTHER_CUSTOMER"
-                    ],
-                    "result": "caught",
-                    "checks": {
-                        "right": 12,
+                        "right": 17,
                         "of": 17
                     },
                     "pass": true
                 },
                 {
-                    "id": "SBI-ALT-REBUILT",
+                    "id": "SBI-ALT-AMOUNT",
                     "bank": "State Bank of India",
                     "kind": "altered",
-                    "sha256": "0b9601c598f1542bce5134bedcb94e3cd9b97fa2764e774c2f987296144d3665",
+                    "sha256": "6ef58faeb0732c8a2fdedd2c0b1829682652dfa4b2d904a40c73744507891782",
                     "format": "PDF",
                     "type": "pdf",
                     "outcome": "read",
@@ -1859,7 +1730,160 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": true,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "SAME_ROWS_OTHER_CUSTOMER"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "SBI-ALT-ROW-GONE",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "be8c9a4aadefcb6f155bac609ebe1efc8f64ef86e2145d9facd9e7cce749f16a",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.71,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 59,
+                    "rows_right": 59,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 59,
+                        "amounts": 59,
+                        "balance": 59,
+                        "narration": 59
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": true,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [
+                        "SAME_ROWS_OTHER_CUSTOMER"
+                    ],
+                    "result": "missed",
+                    "checks": {
+                        "right": 17,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-ALT-WHITE-BOX",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "63033523f6abd470283560ade4ac75d2088bab2c25874fcb56df3d2a8f5320ca",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.68,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": false,
+                        "credits": false
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 59,
+                    "rows_extra": 1,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 59,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": true,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "TEXT_OVERLAP",
+                        "SAME_ROWS_OTHER_CUSTOMER"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 14,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "SBI-ALT-REBUILT",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "0b9601c598f1542bce5134bedcb94e3cd9b97fa2764e774c2f987296144d3665",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.69,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -1878,7 +1902,7 @@
                     ],
                     "result": "missed",
                     "checks": {
-                        "right": 15,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -1892,7 +1916,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 5.31,
+                    "seconds": 5.15,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1909,12 +1933,12 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 58
                     },
                     "named_right": {
                         "bank_shown": true,
                         "account_last4": true,
-                        "ifsc_shown": false,
+                        "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": false,
@@ -1931,7 +1955,7 @@
                     ],
                     "result": "missed",
                     "checks": {
-                        "right": 14,
+                        "right": 15,
                         "of": 17
                     },
                     "pass": false
@@ -1945,7 +1969,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.8,
+                    "seconds": 0.7,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1962,7 +1986,7 @@
                         "date": 60,
                         "amounts": 60,
                         "balance": 60,
-                        "narration": 0
+                        "narration": 60
                     },
                     "named_right": {
                         "bank_shown": true,
@@ -1970,7 +1994,7 @@
                         "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
-                        "salary_rows": false,
+                        "salary_rows": true,
                         "emi_rows": true
                     },
                     "scan_confidence": null,
@@ -1982,7 +2006,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 15,
+                        "right": 17,
                         "of": 17
                     },
                     "pass": true
@@ -1996,7 +2020,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.74,
+                    "seconds": 1.79,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2013,12 +2037,12 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 23
                     },
                     "named_right": {
                         "bank_shown": true,
                         "account_last4": true,
-                        "ifsc_shown": false,
+                        "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": false,
@@ -2036,7 +2060,7 @@
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 14,
+                        "right": 15,
                         "of": 17
                     },
                     "pass": true
@@ -2050,7 +2074,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.88,
+                    "seconds": 1.77,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2067,12 +2091,12 @@
                         "date": 24,
                         "amounts": 24,
                         "balance": 24,
-                        "narration": 0
+                        "narration": 23
                     },
                     "named_right": {
                         "bank_shown": true,
                         "account_last4": true,
-                        "ifsc_shown": false,
+                        "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
                         "salary_rows": false,
@@ -2090,7 +2114,7 @@
                     ],
                     "result": "missed",
                     "checks": {
-                        "right": 14,
+                        "right": 15,
                         "of": 17
                     },
                     "pass": false
@@ -2125,7 +2149,7 @@
                     },
                     "named_right": {
                         "bank_shown": true,
-                        "account_last4": false,
+                        "account_last4": true,
                         "ifsc_shown": true,
                         "period_from": true,
                         "period_to": true,
@@ -2140,7 +2164,7 @@
                     ],
                     "result": "missed",
                     "checks": {
-                        "right": 15,
+                        "right": 16,
                         "of": 17
                     },
                     "pass": false
@@ -2307,8 +2331,8 @@
                         "high": 99.8093552389143
                     }
                 },
-                "seconds_typical": 0.59,
-                "seconds_slowest_5_percent": 4.14
+                "seconds_typical": 0.66,
+                "seconds_slowest_5_percent": 4.6
             },
             "cases": [
                 {
@@ -2320,7 +2344,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.57,
+                    "seconds": 0.81,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2368,7 +2392,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 3.49,
+                    "seconds": 4.6,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2422,7 +2446,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.23,
+                    "seconds": 1.69,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2473,7 +2497,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.31,
+                    "seconds": 1.58,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2526,7 +2550,7 @@
                     "type": null,
                     "outcome": "refused",
                     "message": "10 of 29 transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank\u2019s website, or a sharper, straight picture.",
-                    "seconds": 1.29,
+                    "seconds": 1.61,
                     "pages": null,
                     "figures": [],
                     "figures_right": null,
@@ -2552,7 +2576,7 @@
                     "type": null,
                     "outcome": "refused",
                     "message": "No transactions could be read from this file. Its layout is not supported yet.",
-                    "seconds": 1.11,
+                    "seconds": 1.48,
                     "pages": null,
                     "figures": [],
                     "figures_right": null,
@@ -2573,12 +2597,12 @@
                     "id": "ICICI-XLSX",
                     "bank": "ICICI Bank",
                     "kind": "genuine",
-                    "sha256": "869d86fc09cb3b657f216132d685aa9a0377b6f99d978faa3472d004934258e2",
+                    "sha256": "4276e43f782cf9c1d39b8e8606d665f7c5ef5e38f1084edd6b570e61e8b64780",
                     "format": "XLSX",
                     "type": "xlsx",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.02,
+                    "seconds": 0.03,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2678,7 +2702,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.58,
+                    "seconds": 0.62,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2731,7 +2755,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.59,
+                    "seconds": 0.63,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2783,7 +2807,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.59,
+                    "seconds": 0.65,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2834,7 +2858,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.58,
+                    "seconds": 0.66,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2887,7 +2911,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.68,
+                    "seconds": 0.66,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2938,7 +2962,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 4.14,
+                    "seconds": 4.15,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2993,7 +3017,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.63,
+                    "seconds": 0.62,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -3044,7 +3068,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.51,
+                    "seconds": 1.47,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -3100,7 +3124,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.72,
+                    "seconds": 1.46,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -3201,9 +3225,9 @@
         }
     },
     "facts": {
-        "Run at": "23 Dec 2026, 17:44 IST",
+        "Run at": "23 Dec 2026, 18:01 IST",
         "Files used": "INVENTED FILES. Not evidence about real statements.",
-        "Program code (SHA-256)": "aa297a7edd275b6bb8b7805dca13fb32e7d0ab156f064b60a65cce00841306c8",
+        "Program code (SHA-256)": "04368876bb26f4a8249f066611f0d9a0abe779ccb0f737247965bd1cb1126cf7",
         "System": "Windows, PHP 8.2.12, Poppler 26.09.0, Tesseract 5.5.6.20261219"
     },
     "duplicates": [
@@ -3212,7 +3236,7 @@
             "what": "First upload",
             "signs": [],
             "pass": true,
-            "seconds": 0.76
+            "seconds": 0.71
         },
         {
             "id": "HDFC-DUP-1",
@@ -3221,7 +3245,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.63
+            "seconds": 0.6
         },
         {
             "id": "HDFC-DUP-2",
@@ -3230,7 +3254,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.65
+            "seconds": 0.63
         },
         {
             "id": "HDFC-DUP-3",
@@ -3240,7 +3264,7 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 0.67
+            "seconds": 0.63
         },
         {
             "id": "HDFC-DUP-4",
@@ -3249,7 +3273,7 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 0.62
+            "seconds": 0.61
         },
         {
             "id": "HDFC-DUP-5",
@@ -3258,7 +3282,7 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 4.45
+            "seconds": 4.67
         },
         {
             "id": "SBI-DUP-0",
@@ -3274,7 +3298,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.65
+            "seconds": 0.66
         },
         {
             "id": "SBI-DUP-2",
@@ -3283,7 +3307,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.68
+            "seconds": 0.72
         },
         {
             "id": "SBI-DUP-3",
@@ -3293,7 +3317,7 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 0.74
+            "seconds": 0.7
         },
         {
             "id": "SBI-DUP-4",
@@ -3302,7 +3326,7 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 0.74
+            "seconds": 0.64
         },
         {
             "id": "SBI-DUP-5",
@@ -3311,14 +3335,14 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 4.81
+            "seconds": 4.88
         },
         {
             "id": "ICICI-DUP-0",
             "what": "First upload",
             "signs": [],
             "pass": true,
-            "seconds": 0.64
+            "seconds": 0.65
         },
         {
             "id": "ICICI-DUP-1",
@@ -3327,7 +3351,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.63
+            "seconds": 0.61
         },
         {
             "id": "ICICI-DUP-2",
@@ -3336,7 +3360,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.63
+            "seconds": 0.64
         },
         {
             "id": "ICICI-DUP-3",
@@ -3346,7 +3370,7 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 0.64
+            "seconds": 0.65
         },
         {
             "id": "ICICI-DUP-4",
@@ -3355,7 +3379,7 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 0.63
+            "seconds": 0.6
         },
         {
             "id": "ICICI-DUP-5",
@@ -3364,7 +3388,7 @@
                 "SAME_ROWS_OTHER_CUSTOMER"
             ],
             "pass": true,
-            "seconds": 3.8
+            "seconds": 4.14
         }
     ]
 }

@@ -44,7 +44,7 @@ final class Rules
         if (self::days($start, $end) < 30) $skipped[] = 'sudden credits need 30 days';
         $big = [];
         foreach ($rows as $i => $r) {
-            if ($r['credit'] < self::LARGE || in_array($r['category'], ['salary', 'refund', 'interest', 'loan_credit', 'cheque_return'], true) || self::days($start, $r['date']) < 30) continue;
+            if ($r['credit'] < self::LARGE || in_array($r['category'], ['salary', 'likely_salary', 'refund', 'interest', 'loan_credit', 'cheque_return'], true) || self::days($start, $r['date']) < 30) continue;
             if ($r['credit'] < 3 * max(0, Analyzer::averageDaily(array_slice($rows, 0, $i)))) continue;
             $out = array_sum(array_map(fn($x) => $x['date'] >= $r['date'] && self::days($r['date'], $x['date']) <= 7 ? $x['debit'] : 0, array_slice($rows, $i + 1)));
             $big[$i] = [self::days($r['date'], $end) <= 10, $out * 10 >= $r['credit'] * 8];
@@ -90,7 +90,7 @@ final class Rules
     /** [first row, second row, whether a name matches]. Money that comes in and leaves again is ordinary, so that direction needs the same name. */
     private static function roundTrips(array $rows): array
     {
-        $large = array_filter($rows, fn($r) => $r['debit'] + $r['credit'] >= self::LARGE && !in_array($r['category'], ['refund', 'cheque_return', 'salary', 'emi'], true) && !preg_match('/sweep|\bfd\b|fixed dep|term dep/i', $r['narration']));
+        $large = array_filter($rows, fn($r) => $r['debit'] + $r['credit'] >= self::LARGE && !in_array($r['category'], ['refund', 'cheque_return', 'salary', 'likely_salary', 'emi', 'likely_emi'], true) && !preg_match('/sweep|\bfd\b|fixed dep|term dep/i', $r['narration']));
         $used = $out = [];
         foreach ($large as $i => $x) foreach ($large as $j => $y) {
             if ($j <= $i || isset($used[$i]) || isset($used[$j]) || ($x['debit'] > 0) === ($y['debit'] > 0)) continue;
@@ -103,7 +103,7 @@ final class Rules
     }
 
     /** Words that may name a party: 4 letters or more, no digits, no banking terms. */
-    private static function words(string $s): array
+    public static function words(string $s): array
     {
         return array_values(array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($s)), fn($w) => mb_strlen($w) >= 4 && !preg_match('/\d/', $w) && !preg_match(self::NOISE, $w)));
     }

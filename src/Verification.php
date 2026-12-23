@@ -110,7 +110,9 @@ final class Verification
         if (str_starts_with($start, "\xFF\xD8\xFF")) return 'jpg';
         if (str_starts_with($start, "\x89PNG\r\n\x1a\n")) return 'png';
         if (str_starts_with($start, "\xD0\xCF\x11\xE0")) throw new StatementError('This is an older Excel file or has a password. Open it in Excel and save it as .xlsx without a password.');
-        throw new StatementError('Upload a PDF, CSV, Excel (.xlsx), JPG or PNG statement.');
+        // Some banks name a plain text table .xls.
+        if (strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION)) === 'xls' && $start !== '' && !str_contains($start, "\0")) return preg_match('/^\W*</', $start) ? throw new StatementError('This Excel file is really a web page. Open it in Excel and save it as .xlsx.') : 'csv';
+        throw new StatementError('Upload a PDF, CSV, Excel (.xlsx, or .xls saved as text), JPG or PNG statement.');
     }
 
     private static function findings(array $s, array $a, ?array $forensic, ?array $earlier, ?array $compared, ?array $shared = null): array

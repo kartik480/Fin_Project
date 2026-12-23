@@ -45,8 +45,32 @@ Defects 4 and 5 are fixed, with no database change.
 - That check looks closer only at cases with the same last 4 account digits or an equal opening, closing or total figure, and at the 20 newest of them. If all of these were changed, it finds nothing. Two uploads at the same moment do not see each other.
 - Joint accounts and second applications also raise it. The limits are chosen, not measured on real files.
 - All tests: 255 passed on SQLite, 256 on MariaDB, 0 failed. `tests/audit.php`: 26 caught, 1 missed, 0 false alarms. It now puts each file in its own organisation, so that a copy cannot be caught through its original.
-- Results: [tests/phase1-results.json](tests/phase1-results.json), code fingerprint `aa297a7edd275b6bb8b7805dca13fb32e7d0ab156f064b60a65cce00841306c8`.
-- Defects 6 to 11 are open. Defect 7 matters most: when an EMI is not recognised, the report shows "EMIs each month 0.00".
+- Results of block B alone are in Git, commit `43ccc9e`, code fingerprint `aa297a7edd275b6bb8b7805dca13fb32e7d0ab156f064b60a65cce00841306c8`.
+
+## Update: block C is done
+
+Defects 6, 7, 9, 10 and 11 are fixed, with no database change.
+
+| Invented files, three banks | After B | After C |
+|---|---|---|
+| Unaltered files that pass every check | 5 of 26 | 14 of 26 |
+| Descriptions read exactly | 526 of 948 | 991 of 1008 |
+| Salary rows right, unaltered files | 12 of 20 | 21 of 21 |
+| EMI rows right, unaltered files | 13 of 20 | 21 of 21 |
+| Last 4 account digits right | 18 of 20 | 21 of 21 |
+| IFSC right | 17 of 20 | 21 of 21 |
+| Unaltered files refused | 6 of 26 | 5 of 26 |
+| Altered files caught by signs in the file itself | 18 of 29 | 18 of 29 |
+| False alarms | 0 of 20 | 0 of 21 |
+
+- Salary and EMI rows count as right when the program marks them as salary, EMI, **likely** salary or **likely** EMI. The report shows which.
+- These rules were built with this same invented set in view, so real files can give lower numbers.
+- Likely salary: 3 or more payments from one payer, 24 to 37 days apart, amounts within 25%, not UPI, cash or cheque, and only if no description says salary. Rent or a regular client can look the same. A salary that jumps by more than 25% is missed, also when the jump was made by editing: 6 altered SBI style files show this.
+- Likely EMI: a mandate (NACH, ACH or ECS) to a finance company in 2 or more months. Other regular mandates are named as "not counted", so the report no longer says 0.00 when a loan is possible.
+- Of the 12 unaltered files that do not pass, 5 pictures are refused (defect 8) and 7 scans or pictures have a few letters of a description misread.
+- All tests: 272 passed on SQLite, 273 on MariaDB, 0 failed. `tests/audit.php`: 26 caught, 1 missed, 0 false alarms.
+- Results: [tests/phase1-results.json](tests/phase1-results.json), code fingerprint `04368876bb26f4a8249f066611f0d9a0abe779ccb0f737247965bd1cb1126cf7`.
+- Defect 8 (photos) is open.
 
 ## 1. Backup
 

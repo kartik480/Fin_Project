@@ -31,7 +31,7 @@ Finding ID, title, rule code, severity, confidence, evidence (transaction number
 ## Good to know
 
 - Names and descriptions are compared inside the program but never written into these findings.
-- The rules read the bank's wording. A salary without the word "salary", "sal", "payroll" or "wages" is not seen as salary.
+- The rules read the bank's wording. A salary without the word "salary", "sal", "payroll" or "wages" can be marked as likely salary, but `PAY_CHANGED` does not use it.
 - Two rules need enough data: 30 days for sudden credits, and 3 salaries for a jump or a new sender. If a statement holds less, the result says `PATTERNS_NOT_CHECKED`.
 - A pattern is not a sign of editing. The accuracy tool does not count it as catching an altered file, or as a false alarm.
 - Cases saved before these rules keep their old findings.

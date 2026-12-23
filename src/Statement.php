@@ -227,7 +227,7 @@ final class Statement
 
     public static function pdfText(string $text, string $format = 'pdf'): array
     {
-        $rows = []; $skipped = []; $head = ''; $opening = $closing = null; $cols = null; $inferred = 0; $prevBal = null; $open = null; $extra = 0; $summary = []; $totals = [];
+        $rows = []; $skipped = []; $head = ''; $opening = $closing = null; $cols = null; $inferred = 0; $prevBal = null; $open = null; $extra = 0; $after = []; $summary = []; $totals = [];
         foreach (explode("\f", $text) as $pageIx => $page) {
             $lines = preg_split('/\R/u', $page);
             for ($lineIx = 0; $lineIx < count($lines); $lineIx++) {
@@ -237,7 +237,12 @@ final class Statement
 
                 if (preg_match('/withdrawal|debit/i', $flat, $w, PREG_OFFSET_CAPTURE) && preg_match('/deposit|credit/i', $flat, $d, PREG_OFFSET_CAPTURE) && !preg_match('/\d\.\d{2}/', $flat)) {
                     $summary = self::summaryHeads($flat);
-                    if (!$summary) $cols = [$w[0][1] + strlen($w[0][0]) / 2, $d[0][1] + strlen($d[0][0]) / 2];
+                    if (!$summary) {
+                        $cols = [$w[0][1] + strlen($w[0][0]) / 2, $d[0][1] + strlen($d[0][0]) / 2];
+                        // Columns printed between the description and the amounts, last one first.
+                        $next = preg_match('/(?:narration|description|particular|remark|details)(.*)/i', $flat, $h) ? $h[1] : '';
+                        $after = array_keys(array_filter(['value' => preg_match('/value/i', $next), 'ref' => preg_match('/\bref|chq|cheque/i', $next)]));
+                    }
                     $open = null;
                     continue;
                 }
@@ -291,7 +296,9 @@ final class Statement
                 $start = strpos($flat, $m[1]) + strlen($m[1]);
                 $desc = trim(mb_substr($line, $start, max(0, $cut - $start)));
                 $desc = preg_replace('/^' . ($split ? self::NO_YEAR : self::DATE) . '\s+/', '', $desc);
-                $rows[] = self::row($date, $desc, $dr, $cr, $bal, $pageIx + 1, $lineNo);
+                $ref = '';
+                foreach ($after as $k) if (preg_match($k === 'value' ? '/\s{2,}' . self::DATE . '$/' : '/\s{2,}((?=\S*\d)[A-Za-z0-9\/-]+)$/', $desc, $x)) { $desc = substr($desc, 0, -strlen($x[0])); if ($k === 'ref') $ref = $x[1]; }
+                $rows[] = self::row($date, $desc, $dr, $cr, $bal, $pageIx + 1, $lineNo) + ['ref' => $ref];
                 $prevBal = $bal; $open = count($rows) - 1; $extra = 0;
             }
         }
@@ -330,8 +337,8 @@ final class Statement
     private static function pack(string $format, array $rows, array $skipped, string $head, ?int $opening, ?int $closing, int $inferred, array $totals): array
     {
         if (!$rows) throw new StatementError('No transactions could be read from this file. Its layout is not supported yet.');
-        [$bank, $basis] = self::bank($head);
-        $acct = preg_match('/(?:a\/?c|account)\s*(?:no|number|num)?\.?\s*[:\-]?\s*([\dXx*]{6,20})\b/i', $head, $m) ? 'XXXX' . substr($m[1], -4) : null;
+        [$bank, $basis] = self::bank($head, $format === 'scan');
+        $acct = preg_match('/(?:a\/?c|account)\s*(?:no|number|num)?\.?\s*[:\-]?\s*_?([\dXx*]{6,20})\b/i', $head, $m) ? 'XXXX' . substr($m[1], -4) : null;
         return compact('format', 'rows', 'skipped', 'opening', 'closing', 'inferred', 'totals', 'bank', 'basis') + ['account' => $acct, 'period' => self::period($head)];
     }
 
@@ -345,8 +352,10 @@ final class Statement
         return $from && $to && $from <= $to ? [$from, $to] : null;
     }
 
-    private static function bank(string $head): array
+    private static function bank(string $head, bool $scan): array
     {
+        // The fifth character is always zero, and a scan often reads it as O. Later ones change only when the rest are digits.
+        if ($scan) $head = preg_replace_callback('/\b([A-Z]{4})[O0]([A-Z0-9]{6})\b/', fn($m) => isset(self::BANKS[$m[1]]) ? $m[1] . '0' . (preg_match('/^[O\d]+$/', $m[2]) ? strtr($m[2], 'O', '0') : $m[2]) : $m[0], $head);
         if (preg_match('/\b([A-Z]{4})0[A-Z0-9]{6}\b/', strtoupper($head), $m) && isset(self::BANKS[$m[1]])) return [self::BANKS[$m[1]], 'IFSC code ' . $m[0]];
         foreach (self::BANKS as $name) if (stripos($head, $name) !== false) return [$name, 'bank name in the heading'];
         return [null, ''];
