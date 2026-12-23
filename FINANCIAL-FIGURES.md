@@ -1,6 +1,6 @@
 # How each financial figure is worked out
 
-The code is [src/Figures.php](src/Figures.php). The case page shows the same method beside every figure.
+The code is [src/Figures.php](src/Figures.php). The case page and the report show the same method beside every figure. The report seals the results together with the method text, so a later program change cannot alter them.
 
 **Status:** built, and tested against answers worked out by hand on invented statements. Not measured on real statements. These figures describe one account. They are not a credit decision.
 
@@ -40,7 +40,7 @@ An EMI seen in one month only is not added either. If no other EMI was found, th
 - Two loans with the same payee and nearly the same amount are counted as one.
 - An EMI that was returned and paid again still counts once a month.
 - The four older figures at the top of the money summary use the whole statement, not full months.
-- Cases saved before these figures existed do not have them. They were not changed.
+- Cases saved before these figures existed do not have them. Their sealed reports were not changed. If such a case gets a new report version, it says "Not worked out".
 
 ## Not built
 

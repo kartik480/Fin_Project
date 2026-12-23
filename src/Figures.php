@@ -72,6 +72,15 @@ final class Figures
         return array_slice($out, 0, 20);
     }
 
+    public const DOUBT = 'Do not rely on these figures yet. There are signs of editing, the figures do not add up, or something could not be read. See the findings.';
+    public const MISSING = 'Not worked out. This case was checked before these figures existed.';
+
+    /** Which months the averages cover, and what the figures are not. */
+    public static function scope(array $months): string
+    {
+        return 'Averages use full calendar months only' . ($months ? ': ' . implode(', ', array_map(fn($m) => date('M Y', strtotime("$m-01")), $months)) : ', and this statement has none') . '. They come from this one account and are not a credit decision.';
+    }
+
     /** Label, value and method for a person to read. */
     public static function table(array $f): array
     {

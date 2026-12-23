@@ -22,5 +22,5 @@
 <tr><td>422</td><td>The statement could not be read. <code>message</code> says why.</td></tr>
 <tr><td>429</td><td>More than 60 requests in a minute.</td></tr>
 </tbody></table></div>
-<p><code>final_status</code> sums up the document checks: <?= implode(', ', array_map(fn($s) => "<code>$s</code>", array_keys(Verification::FINAL))) ?>. It is <code>null</code> for older cases. It is not a decision; read <code>status</code> for that. Each finding also has an <code>evidence_id</code> and a <code>reason_code</code>.</p>
+<p><code>final_status</code> sums up the document checks: <?= implode(', ', array_map(fn($s) => "<code>$s</code>", array_keys(Verification::FINAL))) ?>. It is <code>null</code> for older cases. It is not a decision; read <code>status</code> for that. Each finding also has an <code>evidence_id</code> and a <code>reason_code</code>. <code>monthly_figures</code> holds each figure’s name, result and method as text to show to a person. Do not rely on them when <code>in_doubt</code> is <code>true</code>. It is <code>null</code> for older cases.</p>
 <p>An administrator creates keys under API keys. Keep them on your server, never in a browser or mobile app.</p></section>

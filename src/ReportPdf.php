@@ -42,6 +42,14 @@ final class ReportPdf
         foreach ($cols as $k => $x) { $at = self::LEFT + 125 * $i++; $head[] = [$at, $k, 'F2', 9, 120, true]; $line[] = [$at, Money::rupees($d[$x]), 'F1', 10, 120, true]; }
         $this->row($head); $this->row($line);
 
+        if (array_key_exists('monthly_figures', $d)) { // reports sealed before these figures existed stay as they were
+            $this->heading('Monthly figures (INR)');
+            $m = $d['monthly_figures'];
+            if ($m && $m['in_doubt']) $this->row([[self::LEFT, Figures::DOUBT, 'F2', 9.5]]);
+            $this->row([[self::LEFT, $m ? Figures::scope($m['full_months']) : Figures::MISSING, 'F1', 9.5]], 6);
+            foreach ($m['figures'] ?? [] as $x) { $this->space(30); $this->row([[self::LEFT, $x['name'], 'F2', 9, 125], [self::LEFT + 128, $x['result'], 'F1', 9, 82, true], [self::LEFT + 224, $x['method'], 'F1', 8.5, 275]], 4); }
+        }
+
         $this->heading('Results');
         foreach (array_chunk($d['results'], 2, true) as $pair) {
             $line = []; $at = self::LEFT;

@@ -289,7 +289,7 @@ final class Verification
     /** What the API returns and what each report version freezes. */
     public static function snapshot(array $v): array
     {
-        $f = self::findingsFor($v); $rv = self::lastReview($v);
+        $f = self::findingsFor($v); $rv = self::lastReview($v); $fig = json_decode((string)$v['summary_json'], true)['figures'] ?? null;
         return [
             'reference' => $v['reference'], 'division' => 'YEEDI FINTRUST INDIA', 'service' => 'bank_statement', 'customer_ref' => $v['customer_ref'], 'status' => $v['status'],
             'created_at' => $v['created_at'] . ' UTC', 'document_sha256' => $v['sha256'], 'file_type' => $v['file_type'],
@@ -298,7 +298,17 @@ final class Verification
             'total_debits' => Money::dec(Money::parse((string)$v['total_debits'])), 'closing_balance' => Money::dec(Money::parse((string)$v['closing_balance'])),
             'final_status' => self::finalStatus($f), 'results' => self::results($f), 'findings' => $f,
             'review' => $rv ? ['decision' => $rv['decision'], 'reviewer' => $rv['reviewer'], 'note' => $rv['note'], 'at' => $rv['created_at'] . ' UTC'] : null,
+            // The method is saved with each result, so a sealed report still explains itself after the program changes.
+            'monthly_figures' => $fig ? ['in_doubt' => self::figuresInDoubt($f), 'full_months' => $fig['full_months'],
+                'figures' => array_map(fn($x) => array_combine(['name', 'result', 'method'], $x), Figures::table($fig))] : null,
         ];
+    }
+
+    /** Signs of editing, sums that fail, or unread text make every monthly figure doubtful. */
+    public static function figuresInDoubt(array $findings): bool
+    {
+        return in_array(self::finalStatus($findings), ['modification_confirmed', 'digital_signature_invalid', 'tampering_suspected', 'financial_data_mismatch'], true)
+            || array_intersect(array_column($findings, 'reason_code'), ['ROWS_UNREAD', 'FUTURE_DATE', 'SCAN_AMOUNT_UNSURE']);
     }
 
     private static function seal(int $tenant, int $id): void

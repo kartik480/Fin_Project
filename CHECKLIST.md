@@ -36,7 +36,7 @@ Plan agreed on 23 December 2026: keep PHP and MySQL for the pilot, India only. T
 
 ## 3b. Financial figures
 
-- [x] Monthly balance, credits, debits, income, stability, salary, EMIs, loans, each with its method
+- [x] Monthly balance, credits, debits, income, stability, salary, EMIs, loans, each with its method, on the case page and in the sealed report
 - [ ] **Proof:** figures compared with hand-worked answers on real statements
 
 ## 4. Secure server
