@@ -120,7 +120,7 @@ Limits of the PDF checks:
 - Figures are used exactly as read. A line whose date or amounts cannot be read is reported as unread.
 - The picture is not checked for editing; the report says "not checked".
 - Pages are drawn at 200 dots per inch. On pictures of three invented samples at 150, 200 and 300 dpi, 374 of 375 rows were read exactly, none wrongly, and 1 was reported as unread. Real paper scans will read worse.
-- Limits: 20 pages, 60 megapixels for a photo, English text only.
+- Limits: 20 pages, 60 megapixels for a photo, English text only. Many phone photos are too unclear: when more than 1 line in 10 is unread, the file is refused and the message says how to send a better one.
 
 ## Address, employment and income report
 

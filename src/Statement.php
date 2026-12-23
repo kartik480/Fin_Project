@@ -336,7 +336,7 @@ final class Statement
 
     private static function pack(string $format, array $rows, array $skipped, string $head, ?int $opening, ?int $closing, int $inferred, array $totals): array
     {
-        if (!$rows) throw new StatementError('No transactions could be read from this file. Its layout is not supported yet.');
+        if (!$rows) throw new StatementError($format === 'scan' ? 'No transactions could be read from this scan or photo. It may be unclear, or its layout is not supported yet. ' . Scan::ADVICE : 'No transactions could be read from this file. Its layout is not supported yet.');
         [$bank, $basis] = self::bank($head, $format === 'scan');
         $acct = preg_match('/(?:a\/?c|account)\s*(?:no|number|num)?\.?\s*[:\-]?\s*_?([\dXx*]{6,20})\b/i', $head, $m) ? 'XXXX' . substr($m[1], -4) : null;
         return compact('format', 'rows', 'skipped', 'opening', 'closing', 'inferred', 'totals', 'bank', 'basis') + ['account' => $acct, 'period' => self::period($head)];

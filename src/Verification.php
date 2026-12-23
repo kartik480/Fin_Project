@@ -34,9 +34,8 @@ final class Verification
 
         $path = $file['tmp_name'];
         $s = Statement::read($path, $type, $password);
-        // shortcut: one fixed limit for every bank and format, measure it on real files
-        $unread = count($s['skipped']); $lines = $unread + count($s['rows']);
-        if ($unread * 10 > $lines) throw new StatementError("$unread of $lines transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank’s website, or a sharper, straight picture.");
+        $unread = count($s['skipped']);
+        if ($why = self::tooManyUnread($unread, $unread + count($s['rows']), $s['format'])) throw new StatementError($why);
         $a = Analyzer::analyse($s); $a['summary']['printed_period'] = $s['period'];
         $bytes = file_get_contents($path);
         $sha = hash('sha256', $bytes);
@@ -93,6 +92,14 @@ final class Verification
             if ($c === 0) return true;
         }
         return false;
+    }
+
+    /** Why a file with this many unread lines is refused, or null. */
+    public static function tooManyUnread(int $unread, int $lines, string $format): ?string
+    {
+        // shortcut: one fixed limit for every bank and format, measure it on real files
+        if ($unread * 10 <= $lines) return null;
+        return "$unread of $lines transaction lines could not be read, so the results would be wrong. " . ($format === 'scan' ? Scan::ADVICE : 'Upload the original PDF or Excel file from the bank’s website or app.');
     }
 
     private static function checkUpload(array $f): string

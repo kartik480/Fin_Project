@@ -69,8 +69,21 @@ Defects 6, 7, 9, 10 and 11 are fixed, with no database change.
 - Likely EMI: a mandate (NACH, ACH or ECS) to a finance company in 2 or more months. Other regular mandates are named as "not counted", so the report no longer says 0.00 when a loan is possible.
 - Of the 12 unaltered files that do not pass, 5 pictures are refused (defect 8) and 7 scans or pictures have a few letters of a description misread.
 - All tests: 272 passed on SQLite, 273 on MariaDB, 0 failed. `tests/audit.php`: 26 caught, 1 missed, 0 false alarms.
-- Results: [tests/phase1-results.json](tests/phase1-results.json), code fingerprint `04368876bb26f4a8249f066611f0d9a0abe779ccb0f737247965bd1cb1126cf7`.
-- Defect 8 (photos) is open.
+- Results of block C alone are in Git, commit `2c92a2d`, code fingerprint `04368876bb26f4a8249f066611f0d9a0abe779ccb0f737247965bd1cb1126cf7`.
+
+## Update: block D is done
+
+Defect 8 is **handled, not cured**. A photo that cannot be read well enough is refused with clear advice, but the program does not read photos any better than before.
+
+- 5 of the 6 invented photos are refused: all 3 poor ones and 2 of the 3 mild ones. Expect many real phone photos to be refused.
+- The message asks for the bank's original file first, then a scan, then explains how to take a usable photo. Before, 2 of the 5 were told only that the layout is not supported.
+- A PDF, CSV or Excel file with unread lines is no longer told to send a better picture.
+- The other measures did not change: 14 of 26 unaltered files pass every check, 18 of 29 altered files caught, 0 of 21 false alarms, 18 of 18 duplicate tests.
+- All tests: 277 passed on SQLite, 278 on MariaDB, 0 failed. `tests/audit.php`: 26 caught, 1 missed, 0 false alarms.
+- Results: [tests/phase1-results.json](tests/phase1-results.json), code fingerprint `89cd912d1c204085cd108033d3295163593eb549d6b5c49feb32805963fddec0`.
+- Straightening photos would need PHP's `gd` extension. Decide this after real photos have been tried.
+
+**All approved fixes of this report are built. What is missing is proof on real statements:** `validation/files/` is empty, so real accuracy is still unknown.
 
 ## 1. Backup
 

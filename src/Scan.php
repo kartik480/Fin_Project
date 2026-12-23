@@ -7,6 +7,7 @@ final class Scan
     private const MAX_PAGES = 20;
     // shortcut: one fixed limit for every bank and scanner, measure it on real scans before relying on it
     private const UNSURE = 80;
+    public const ADVICE = 'Best: upload the original PDF or Excel file from the bank’s website or app. If you only have paper, scan it. For a photo, lay the page flat in good light, hold the phone straight above it, fill the picture with the page, and check that the small figures are sharp.';
 
     /** Tesseract's table of words for each page. */
     public static function read(string $path, string $type, string $password): array
@@ -63,7 +64,7 @@ final class Scan
             }
             $pages[] = $words;
         }
-        if (!$conf) throw new StatementError('No text could be read from this scan. Use a sharper, straight picture.');
+        if (!$conf) throw new StatementError('No text could be read from this scan or photo. ' . self::ADVICE);
         return [$pages, ['words' => count($conf), 'pages' => count($tsvs), 'lowest' => min($conf), 'average' => intdiv(array_sum($conf), count($conf)), 'unsure' => $unsure]];
     }
 }

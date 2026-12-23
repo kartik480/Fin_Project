@@ -575,6 +575,13 @@ $tsv = fn(string $s) => Statement::pdfText("$s\n  Date       Narration        Wi
 ok('a scan that reads the zero in an IFSC as O still names the bank', $tsv('IFS Code : SBINO0O0123') === 'IFSC code SBIN0000123' && $tsv('IFS Code : SBINO0AB12O') === 'IFSC code SBIN00AB12O' && $tsv('IFS Code : ABCDO000123') === '');
 $xls = function (string $body) use ($dir) { file_put_contents("$dir/t.xls", $body); try { return (new ReflectionMethod('Verification', 'checkUpload'))->invoke(null, ['tmp_name' => "$dir/t.xls", 'name' => 't.xls', 'size' => strlen($body), 'error' => 0]); } catch (StatementError $e) { return $e->getMessage(); } };
 ok('an .xls file that is really text is read, and a web page is refused', $xls("Date\tDescription\n") === 'csv' && str_contains($xls('<html><table>'), 'web page') && str_contains($xls("\xD0\xCF\x11\xE0"), 'older Excel') && !str_contains($xls("a\0b"), 'csv'));
+// A poor photo is refused with advice that fits it
+$why = function (callable $f) { try { $f(); return ''; } catch (StatementError $e) { return $e->getMessage(); } };
+$poor = $why(fn() => Statement::pdfText("BLURRED PAGE\n", 'scan')); ok('a photo without readable rows gets photo advice, not only a layout message', str_contains($poor, 'may be unclear') && str_contains($poor, 'bank’s website or app') && str_contains($poor, 'straight above'));
+ok('a PDF or CSV without rows gets no photo advice', !str_contains($m = $why(fn() => Statement::pdfText("PAGE\n")), 'straight above') && str_contains($m, 'layout is not supported'));
+ok('a page without any text gets the same photo advice', str_contains($why(fn() => Scan::words([''])), 'straight above'));
+$bad = "Date,Description,Debit,Credit,Balance\n01/04/2026,A,,1.00,1.00\n02/04/2026,B,,x,2.00\n"; $m = $why(fn() => $add($bad, 'CUST-9')); ok('a CSV with unread lines is not told to send a better picture', str_contains($m, '1 of 2 transaction lines') && !str_contains($m, 'picture') && !str_contains($m, 'straight above'));
+ok('unread lines in a photo give photo advice', str_contains(Verification::tooManyUnread(6, 28, 'scan'), '6 of 28 transaction lines') && str_contains(Verification::tooManyUnread(6, 28, 'scan'), 'straight above') && Verification::tooManyUnread(2, 20, 'scan') === null);
 // The daily data check finds each kind of damage
 $cd = fn() => Statement::run([PHP_BINARY, __DIR__ . '/../bin/check-data.php']);
 Db::q('DELETE FROM reports'); Db::q('DELETE FROM audit_events'); Db::q('UPDATE verifications SET storage_name=NULL'); // the tests above damaged some on purpose
