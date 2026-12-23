@@ -65,6 +65,25 @@ $x = $pattern("01/04/2026|RAVI|100\n02/04/2026|RAVI|100"); ok('a short statement
 $said = ''; foreach ([$pattern("01/01/2026|X|1\n$usual\n06/06/2026|CASH DEP|900000\n07/06/2026|Y|-900000\n08/06/2026|YZ|900000\n09/06/2026|NACH RTN|-1\n10/06/2026|12|-1000000"), $pattern(str_replace('SALARY|43500', 'SALARY|92000', $usual))] as $x) foreach ($x as $f) if ($f[1] === 'warning') { $said .= $f['code'] . ' '; if (!str_contains($f[6], 'Recommended: ') || strlen($f[6]) > 500 || $f[0] !== 'fraud_indicators') $said = 'bad '; }
 ok('every pattern says what a person should do', !str_contains($said, 'bad') && count(array_unique(explode(' ', trim($said)))) === 7);
 
+// Monthly figures, against answers worked out by hand. April: 10,000 for 9 days, 40,000 for 11, 28,000 for 10 = 27,000.00 on average.
+$figures = function (string $lines, int $open = 1000000) {
+    $csv = "Date,Description,Debit,Credit,Balance\n"; $b = $open;
+    foreach (explode("\n", trim($lines)) as $l) { [$d, $t, $m] = array_map('trim', explode('|', $l)); $m = Money::parse($m); $b += $m; $csv .= "$d,$t," . ($m < 0 ? Money::dec(-$m) : '') . ',' . ($m > 0 ? Money::dec($m) : '') . ',' . Money::dec($b) . "\n"; }
+    return Analyzer::analyse(Statement::csv("Opening Balance,,,," . Money::dec($open) . "\n$csv"))['summary']['figures'];
+};
+$x = $figures("01/04/2026|INTEREST|0.01\n01/04/2026|FEE|-0.01\n10/04/2026|NEFT ACME SALARY|30000\n21/04/2026|NACH SAMPLE FINANCE EMI 01|-12000\n30/04/2026|A|-0.01");
+ok('average monthly balance is right to the day', $x['full_months'] === ['2026-04'] && $x['avg_balance'] === intdiv(9 * 1000000 + 11 * 4000000 + 9 * 2800000 + 2799999, 30));
+$x = $figures("20/03/2026|NEFT ACME SALARY|30000\n10/04/2026|NEFT ACME SALARY|30000\n12/04/2026|CASH DEPOSIT|10000\n10/05/2026|NEFT ACME SALARY|32000\n15/05/2026|LOAN DISBURSED|100000\n16/05/2026|REFUND SHOP|500\n20/05/2026|HOSPITAL|-150000\n11/06/2026|NEFT ACME SALARY|34000\n30/06/2026|RENT|-1000");
+ok('monthly averages use full months only', $x['full_months'] === ['2026-04', '2026-05', '2026-06'] && $x['avg_credits'] === intdiv(20650000, 3) && $x['avg_debits'] === intdiv(15100000, 3) && $x['months_paid_more'] === 1);
+ok('income leaves out loans and refunds; its lowest month is a share', $x['income'] === intdiv(10600000, 3) && $x['lowest_income_percent'] === 90 && $x['loans'] === 1 && $x['loans_amount'] === 10000000 && $x['cash_percent'] === 7 && $x['largest_percent'] === 25);
+ok('usual salary is the middle month', $x['salary'] === 3200000 && $x['salary_months'] === 3 && $x['salary_days'] === [10, 20]);
+$x = $figures("05/04/2026|NACH SAMPLE FINANCE EMI 01|-1000\n07/04/2026|ACH D- INDEX FUND 77|-500\n10/04/2026|LOAN OLD BANK|-700\n05/05/2026|NACH SAMPLE FINANCE EMI 02|-1050\n07/05/2026|ACH D- INDEX FUND 78|-500\n10/05/2026|LOAN OLD BANK|-700\n06/06/2026|NACH SAMPLE FINANCE EMI 03|-1060\n07/06/2026|ACH D- INDEX FUND 79|-500\n09/06/2026|NACH SAMPLE FINANCE EMI X|-3000\n30/07/2026|NACH SAMPLE FINANCE EMI 04|-1061\n31/07/2026|A|-1");
+ok('EMI follows a small rate change, and stopped or other mandates are not added', $x['emi'] === 106100 && array_map(fn($e) => [$e['amount'], $e['named'], $e['months'], $e['current']], $x['emis']) === [[300000, true, 1, false], [106100, true, 4, true], [70000, true, 2, false], [50000, false, 3, false]] && $x['emis'][1]['rows'] === [1, 4, 7, 10] && $x['emis'][1]['days'] === [5, 30]);
+$x = $figures("05/04/2026|NACH SAMPLE FINANCE EMI|-1000\n25/04/2026|A|100"); $tb = array_column(Figures::table($x), 1, 0);
+ok('too little data says so, and one EMI is not called zero', $x['full_months'] === [] && $x['avg_balance'] === null && $x['emi'] === null && $x['emi_once'] === 1 && $tb['Average monthly income seen'] === 'Not enough data' && $tb['EMIs each month'] === 'Not enough data' && $tb['Usual monthly salary'] === 'None found');
+$x = $figures("01/04/2026|A|-100\n30/06/2026|B|-100"); ok('no income gives no percentages, and quiet months still count', $x['income'] === 0 && $x['emi_percent'] === null && $x['cash_percent'] === null && $x['lowest_income_percent'] === null && count($x['full_months']) === 3 && $x['avg_balance'] === intdiv(990000 + 990000 + intdiv(29 * 990000 + 980000, 30), 3));
+ok('every figure comes with its method', count($tb) === 12 && !array_filter(Figures::table($x), fn($r) => strlen($r[2]) < 20));
+
 // Scans and photos. Tesseract's own table is made here from a sample's word places, so these run without Tesseract.
 $bb = Statement::run([Statement::tool('pdftotext'), '-bbox', '-enc', 'UTF-8', "$S/clean.pdf", '-'])[1];
 $tsv = function (array $change = [], array $conf = []) use ($bb): array { // $change: read text => misread text; $conf: text => confidence
@@ -439,7 +458,11 @@ ok('types are listed largest amount first', $m[1] === ['Salary', 'Other debit', 
 $go("/app/verifications/{$c['reference']}/review", ['decision' => 'answered', 'note' => 'Form 7 attached']);
 ok('officer sees the request on the dashboard and replies on the page', $listed && Verification::find($tn, $c['reference'])['status'] === 'pending_review');
 if ($has !== 127) {
-    $c = $up($A['admin'], 'altered.pdf', 'LOAN-E'); $p = "/app/verifications/{$c['reference']}"; $go($p); $link = str_contains($body, "$p/evidence");
+    $c = $up($A['admin'], 'altered.pdf', 'LOAN-E'); $p = "/app/verifications/{$c['reference']}"; $go($p); $link = str_contains($body, "$p/evidence"); $doubt = str_contains($body, 'Do not rely on these figures yet');
+    $go('/app/verifications/' . $good['reference']); $fine = str_contains($body, 'Average monthly income seen') && str_contains($body, '43,261.16') && !str_contains($body, 'Do not rely on these figures yet');
+    $k = Verification::find($tn, Verification::create($who($A['admin']), ['name' => 'f.pdf', 'tmp_name' => __DIR__ . '/audit/13-hidden-text.pdf', 'size' => filesize(__DIR__ . '/audit/13-hidden-text.pdf'), 'error' => 0], $meta, '')); $go("/app/verifications/{$k['reference']}"); $hid = str_contains($body, 'Tampering suspected') && str_contains($body, 'Do not rely on these figures yet');
+    Db::q('UPDATE verifications SET summary_json=? WHERE id=?', [json_encode(array_diff_key(json_decode($k['summary_json'], true), ['figures' => 1])), $k['id']]); $old = $go("/app/verifications/{$k['reference']}") === '200' && str_contains($body, 'before these figures existed');
+    ok('case page shows the figures, and warns when they are in doubt or missing', $fine && $doubt && $hid && $old);
     ok('evidence page shows the page with a numbered box', $link && $go("$p/evidence") === '200' && str_contains($body, "<image href=\"$p/page/1\"") && str_contains($body, '<rect ') && str_contains($body, '. Balance does not follow at transaction 9'));
     ok('page image opens and is in the audit log', $go("$p/page/1") === '200' && str_starts_with($body, "\x89PNG") && Db::one("SELECT id FROM audit_events WHERE action='page_viewed' AND target=?", [$c['reference']]) && $go("$p/page/99") === '404');
     $o = '/app/verifications/' . $up($B['officer'], 'altered.pdf', 'LOAN-E')['reference'];

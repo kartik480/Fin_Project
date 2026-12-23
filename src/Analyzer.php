@@ -18,6 +18,9 @@ final class Analyzer
         ['subscription', 'debit', '/netflix|spotify|prime|subscription|autopay|mandate/i'],
     ];
 
+    /** Credits that are not income. */
+    public const NOT_INCOME = ['refund', 'loan_credit', 'own_transfer', 'cheque_return'];
+
     // Merchant category codes from github.com/greggles/mcc-codes, compared with IRS Rev. Proc. 2004-43 (which lacks 5815 and 5816).
     private const MCC = [
         'food' => [5811, 5812, 5813, 5814],
@@ -60,8 +63,7 @@ final class Analyzer
         $opening = $s['opening'] ?? $rows[0]['balance'] + $rows[0]['debit'] - $rows[0]['credit'];
         $closing = $s['closing'] ?? $rows[$n - 1]['balance'];
         $bal = array_column($rows, 'balance');
-        $not = ['refund', 'loan_credit', 'own_transfer', 'cheque_return'];
-        $excluded = array_sum(array_map(fn($k) => $cat[$k]['credit'] ?? 0, $not));
+        $excluded = array_sum(array_map(fn($k) => $cat[$k]['credit'] ?? 0, self::NOT_INCOME));
 
         // Page subtotals differ from the full sum, so one matching line is enough, and a lone or "grand" total must match.
         $sum = [$dr, $cr]; sort($sum); $printed = $s['totals'] ?? []; $match = false; $wrong = null;
@@ -81,7 +83,7 @@ final class Analyzer
                 'transactions' => $n, 'min_balance' => min($bal), 'max_balance' => max($bal),
                 'avg_daily_balance' => self::averageDaily($rows), 'negative_balance_rows' => $neg,
                 'credits_excluding_loans_refunds_transfers' => $cr - $excluded,
-                'categories' => $cat, 'months' => $months,
+                'categories' => $cat, 'months' => $months, 'figures' => Figures::of($rows, $opening),
             ],
         ];
     }

@@ -34,6 +34,11 @@ Plan agreed on 23 December 2026: keep PHP and MySQL for the pilot, India only. T
 - [ ] Owner: set the limits in `src/Rules.php` with the lender
 - [ ] **Proof:** each rule has a test and a measured false-alarm rate on genuine files
 
+## 3b. Financial figures
+
+- [x] Monthly balance, credits, debits, income, stability, salary, EMIs, loans, each with its method
+- [ ] **Proof:** figures compared with hand-worked answers on real statements
+
 ## 4. Secure server
 
 - [ ] Owner: choose a server in India and a domain name
