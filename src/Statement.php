@@ -6,7 +6,8 @@ final class StatementError extends RuntimeException {}
 /** Reads a bank statement (CSV, Excel, PDF through Poppler, or a scan through Tesseract) into rows. It never repairs or guesses a balance. */
 final class Statement
 {
-    private const DATE = '(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}[ -][A-Za-z]{3,9}[ ,-]+\d{2,4})';
+    private const DATE = '(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}[ -][A-Za-z]{3,9}(?: ?[,-] ?| )\d{2,4})'; // one space at most, because two begin the next column
+    private const NO_YEAR = '\d{1,2}[ \/.-](?:[A-Za-z]{3,9}|\d{1,2})[\/.,-]?'; // the year is printed on the line below
     private const AMOUNT = '/(?<![\d.,A-Za-z])[(-]?(?:\d{1,3}(?:,\d{2,3})+|\d+)\.\d{1,2}\)?(?:\s{0,40}(?:Cr|Dr)\b\.?)?(?![\d,]|\.\d)/i';
     public const BANKS = [
         'HDFC' => 'HDFC Bank', 'SBIN' => 'State Bank of India', 'ICIC' => 'ICICI Bank', 'UTIB' => 'Axis Bank',
@@ -226,27 +227,36 @@ final class Statement
 
     public static function pdfText(string $text, string $format = 'pdf'): array
     {
-        $rows = []; $skipped = []; $head = ''; $opening = $closing = null; $cols = null; $inferred = 0; $prevBal = null; $open = null; $extra = 0; $wantSummary = false; $totals = [];
+        $rows = []; $skipped = []; $head = ''; $opening = $closing = null; $cols = null; $inferred = 0; $prevBal = null; $open = null; $extra = 0; $summary = []; $totals = [];
         foreach (explode("\f", $text) as $pageIx => $page) {
-            foreach (preg_split('/\R/u', $page) as $lineIx => $line) {
-                $lineNo = $lineIx + 1;
+            $lines = preg_split('/\R/u', $page);
+            for ($lineIx = 0; $lineIx < count($lines); $lineIx++) {
+                $line = $lines[$lineIx]; $lineNo = $lineIx + 1;
                 $flat = preg_replace('/[^\x20-\x7E]/u', ' ', $line); // one byte per character, so columns line up
                 if (trim($flat) === '') { $open = null; continue; }
 
                 if (preg_match('/withdrawal|debit/i', $flat, $w, PREG_OFFSET_CAPTURE) && preg_match('/deposit|credit/i', $flat, $d, PREG_OFFSET_CAPTURE) && !preg_match('/\d\.\d{2}/', $flat)) {
-                    $wantSummary = (bool)preg_match('/opening bal/i', $flat);
-                    if (!$wantSummary) $cols = [$w[0][1] + strlen($w[0][0]) / 2, $d[0][1] + strlen($d[0][0]) / 2];
+                    $summary = self::summaryHeads($flat);
+                    if (!$summary) $cols = [$w[0][1] + strlen($w[0][0]) / 2, $d[0][1] + strlen($d[0][0]) / 2];
                     $open = null;
                     continue;
                 }
                 [$amts, $cut] = self::trailingAmounts($flat);
-                if ($wantSummary && count($amts) >= 2) {
-                    $opening ??= $amts[0][0]; $closing ??= end($amts)[0]; $wantSummary = false;
-                    if (count($amts) === 4) $totals[] = [abs($amts[1][0]), abs($amts[2][0]), true]; $open = null;
+                if ($summary && preg_match_all(self::AMOUNT, $flat, $all) >= 2) {
+                    // Counts may stand between the amounts. When an amount is missing, none is used.
+                    $sum = count($all[0]) === count($summary) ? array_combine($summary, array_map([Money::class, 'parse'], $all[0])) : [];
+                    $opening ??= $sum['opening'] ?? null; $closing ??= $sum['closing'] ?? null;
+                    if (isset($sum['debits'], $sum['credits'])) $totals[] = [abs($sum['debits']), abs($sum['credits']), true];
+                    $summary = []; $open = null;
                     continue;
                 }
                 $isRow = preg_match('/^\s*' . self::DATE . '(?=\s|$)/', $flat, $m) || preg_match('/^\s*\d{1,5}\s+' . self::DATE . '(?=\s|$)/', $flat, $m);
                 $date = $isRow ? self::date($m[1]) : null;
+                $split = !$isRow && count($amts) >= 2 && preg_match('/^\s*(' . self::NO_YEAR . ')(?=\s{2})/', $flat, $m) && preg_match('/^\s*((?:19|20)\d{2})(?:\s+\1)?(?=\s|$)/', $lines[$lineIx + 1] ?? '', $y);
+                if ($split) {
+                    $date = self::date(preg_replace('/[ ,\/.-]+$/', '', $m[1]) . (preg_match('/[A-Za-z]/', $m[1]) ? ' ' : '/') . $y[1]);
+                    if ($date) $lines[$lineIx + 1] = substr_replace($lines[$lineIx + 1], str_repeat(' ', strlen($y[0])), 0, strlen($y[0])); // the rest of that line is description
+                }
 
                 if (!$date || (!$rows && count($amts) === 1)) {
                     if (preg_match('/opening balance|brought forward|\bB\/F\b/i', $flat)) { if (!$rows) $opening ??= $amts ? end($amts)[0] : null; $open = null; continue; }
@@ -254,7 +264,7 @@ final class Statement
                 }
                 if (!$date) {
                     if ($rows && in_array(count($amts), [2, 3], true) && preg_match('/\btotals?\b/i', $flat)) { $totals[] = [abs($amts[0][0]), abs($amts[1][0]), (bool)preg_match('/grand/i', $flat)]; $open = null; continue; }
-                    if ($format === 'scan' && count($amts) >= 2) { $skipped[] = 'page ' . ($pageIx + 1) . ' line ' . $lineNo; $open = null; continue; } // the date may have been misread
+                    if (($format === 'scan' || $cols || $rows) && count($amts) >= 2) { $skipped[] = 'page ' . ($pageIx + 1) . ' line ' . $lineNo; $open = null; continue; } // the date may have been misread
                     if (!$rows) $head .= $line . "\n";
                     // Wrapped description text under a row.
                     if ($open !== null && !$amts && $extra < 3 && !preg_match('/page \d|statement|computer generated|total/i', $flat)) {
@@ -280,12 +290,20 @@ final class Statement
                 }
                 $start = strpos($flat, $m[1]) + strlen($m[1]);
                 $desc = trim(mb_substr($line, $start, max(0, $cut - $start)));
-                $desc = preg_replace('/^' . self::DATE . '\s+/', '', $desc);
+                $desc = preg_replace('/^' . ($split ? self::NO_YEAR : self::DATE) . '\s+/', '', $desc);
                 $rows[] = self::row($date, $desc, $dr, $cr, $bal, $pageIx + 1, $lineNo);
                 $prevBal = $bal; $open = count($rows) - 1; $extra = 0;
             }
         }
         return self::pack($format, $rows, $skipped, $head, $opening, $closing, $inferred, $totals);
+    }
+
+    /** The amounts a summary line names, in printed order. Empty when it is not one. A count is not an amount. */
+    private static function summaryHeads(string $flat): array
+    {
+        if (!preg_match('/opening bal/i', $flat)) return [];
+        preg_match_all('/opening bal|closing bal|(?:debit|withdrawal|credit|deposit)s?+(?!\s*count)/i', $flat, $m);
+        return array_map(fn($h) => match (strtolower($h[0])) { 'o' => 'opening', 'd' => stripos($h, 'deb') === 0 ? 'debits' : 'credits', 'w' => 'debits', default => stripos($h, 'clo') === 0 ? 'closing' : 'credits' }, $m[0]);
     }
 
     /** Amounts at the end of the line only, so numbers inside a description are ignored. */

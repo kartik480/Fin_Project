@@ -6,163 +6,163 @@
                 "genuine": 8,
                 "altered": 10,
                 "figures_right": {
-                    "k": 2,
-                    "n": 8,
-                    "rate": 25,
-                    "low": 7.1477688858027655,
-                    "high": 59.073012089741084
+                    "k": 7,
+                    "n": 7,
+                    "rate": 100,
+                    "low": 64.56611570247934,
+                    "high": 100
                 },
                 "rows_right": {
                     "k": 312,
-                    "n": 337,
-                    "rate": 92.58160237388724,
-                    "low": 89.27832135385698,
-                    "high": 94.92501532805039
+                    "n": 312,
+                    "rate": 100,
+                    "low": 98.78369410489309,
+                    "high": 100
                 },
                 "reconciled": {
-                    "k": 10,
-                    "n": 18,
-                    "rate": 55.55555555555556,
-                    "low": 33.71606942825163,
-                    "high": 75.44076889861087
+                    "k": 17,
+                    "n": 17,
+                    "rate": 100,
+                    "low": 81.56763396284354,
+                    "high": 100
                 },
                 "false_alarms": {
-                    "k": 5,
-                    "n": 8,
-                    "rate": 62.5,
-                    "low": 30.573785458380183,
-                    "high": 86.31582405384789
-                },
-                "caught": {
-                    "k": 1,
-                    "n": 10,
-                    "rate": 10,
-                    "low": 1.7875749515721129,
-                    "high": 40.41563854975721
-                },
-                "refused": {
                     "k": 0,
-                    "n": 8,
+                    "n": 7,
                     "rate": 0,
                     "low": 0,
-                    "high": 32.44156195108769
+                    "high": 35.433884297520656
+                },
+                "caught": {
+                    "k": 6,
+                    "n": 10,
+                    "rate": 60,
+                    "low": 31.266954745018634,
+                    "high": 83.18224187964901
+                },
+                "refused": {
+                    "k": 1,
+                    "n": 8,
+                    "rate": 12.5,
+                    "low": 2.2416908863296183,
+                    "high": 47.08948057698615
                 },
                 "fields": {
                     "bank_shown": {
-                        "k": 8,
-                        "n": 8,
+                        "k": 7,
+                        "n": 7,
                         "rate": 100,
-                        "low": 67.55843804891231,
-                        "high": 99.99999999999999
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "account_last4": {
                         "k": 7,
-                        "n": 8,
-                        "rate": 87.5,
-                        "low": 52.91051942301385,
-                        "high": 97.75830911367038
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "ifsc_shown": {
-                        "k": 8,
-                        "n": 8,
+                        "k": 7,
+                        "n": 7,
                         "rate": 100,
-                        "low": 67.55843804891231,
-                        "high": 99.99999999999999
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "period_from": {
                         "k": 7,
-                        "n": 8,
-                        "rate": 87.5,
-                        "low": 52.91051942301385,
-                        "high": 97.75830911367038
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "period_to": {
                         "k": 0,
-                        "n": 8,
+                        "n": 7,
                         "rate": 0,
                         "low": 0,
-                        "high": 32.44156195108769
+                        "high": 35.433884297520656
                     },
                     "salary_rows": {
                         "k": 6,
-                        "n": 8,
-                        "rate": 75,
-                        "low": 40.926987910258916,
-                        "high": 92.85223111419724
+                        "n": 7,
+                        "rate": 85.71428571428571,
+                        "low": 48.686549668097015,
+                        "high": 97.43210440510252
                     },
                     "emi_rows": {
                         "k": 0,
-                        "n": 8,
+                        "n": 7,
                         "rate": 0,
                         "low": 0,
-                        "high": 32.44156195108769
+                        "high": 35.433884297520656
                     },
                     "transactions": {
                         "k": 7,
-                        "n": 8,
-                        "rate": 87.5,
-                        "low": 52.91051942301385,
-                        "high": 97.75830911367038
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "opening": {
-                        "k": 2,
-                        "n": 8,
-                        "rate": 25,
-                        "low": 7.1477688858027655,
-                        "high": 59.073012089741084
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "closing": {
                         "k": 7,
-                        "n": 8,
-                        "rate": 87.5,
-                        "low": 52.91051942301385,
-                        "high": 97.75830911367038
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "debits": {
                         "k": 7,
-                        "n": 8,
-                        "rate": 87.5,
-                        "low": 52.91051942301385,
-                        "high": 97.75830911367038
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "credits": {
                         "k": 7,
-                        "n": 8,
-                        "rate": 87.5,
-                        "low": 52.91051942301385,
-                        "high": 97.75830911367038
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "date": {
-                        "k": 313,
-                        "n": 336,
-                        "rate": 93.15476190476191,
-                        "low": 89.93816154897063,
-                        "high": 95.39571164371678
+                        "k": 312,
+                        "n": 312,
+                        "rate": 100,
+                        "low": 98.78369410489309,
+                        "high": 100
                     },
                     "amounts": {
                         "k": 312,
-                        "n": 336,
-                        "rate": 92.85714285714286,
-                        "low": 89.59197815383322,
-                        "high": 95.1533855685598
+                        "n": 312,
+                        "rate": 100,
+                        "low": 98.78369410489309,
+                        "high": 100
                     },
                     "balance": {
-                        "k": 313,
-                        "n": 336,
-                        "rate": 93.15476190476191,
-                        "low": 89.93816154897063,
-                        "high": 95.39571164371678
+                        "k": 312,
+                        "n": 312,
+                        "rate": 100,
+                        "low": 98.78369410489309,
+                        "high": 100
                     },
                     "narration": {
                         "k": 120,
-                        "n": 336,
-                        "rate": 35.714285714285715,
-                        "low": 30.77877892338408,
-                        "high": 40.97276650248491
+                        "n": 312,
+                        "rate": 38.46153846153847,
+                        "low": 33.23457287214242,
+                        "high": 43.96919002672842
                     }
                 },
-                "seconds_typical": 0.64,
-                "seconds_slowest_5_percent": 4.13
+                "seconds_typical": 0.62,
+                "seconds_slowest_5_percent": 4.17
             },
             "cases": [
                 {
@@ -174,16 +174,16 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.66,
+                    "seconds": 0.62,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 60,
                     "rows_right": 60,
                     "rows_extra": 0,
@@ -203,14 +203,12 @@
                         "emi_rows": false
                     },
                     "scan_confidence": null,
-                    "adds_up_right": false,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK"
-                    ],
-                    "result": "false alarm",
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
                     "checks": {
-                        "right": 12,
+                        "right": 14,
                         "of": 17
                     },
                     "pass": false
@@ -224,16 +222,16 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 4.13,
+                    "seconds": 4.17,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 60,
                     "rows_right": 60,
                     "rows_extra": 0,
@@ -256,15 +254,14 @@
                         "lowest": 33,
                         "average": 93
                     },
-                    "adds_up_right": false,
-                    "alarm": true,
+                    "adds_up_right": true,
+                    "alarm": false,
                     "signs": [
-                        "BALANCE_BREAK",
                         "SCAN_AMOUNT_UNSURE"
                     ],
-                    "result": "false alarm",
+                    "result": "clean",
                     "checks": {
-                        "right": 12,
+                        "right": 14,
                         "of": 17
                     },
                     "pass": false
@@ -278,16 +275,16 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.44,
+                    "seconds": 1.42,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 24,
                     "rows_right": 24,
                     "rows_extra": 0,
@@ -310,14 +307,12 @@
                         "lowest": 48,
                         "average": 93
                     },
-                    "adds_up_right": false,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK"
-                    ],
-                    "result": "false alarm",
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
                     "checks": {
-                        "right": 12,
+                        "right": 14,
                         "of": 17
                     },
                     "pass": false
@@ -331,16 +326,16 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.36,
+                    "seconds": 1.47,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 24,
                     "rows_right": 24,
                     "rows_extra": 0,
@@ -363,14 +358,12 @@
                         "lowest": 33,
                         "average": 92
                     },
-                    "adds_up_right": false,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK"
-                    ],
-                    "result": "false alarm",
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
                     "checks": {
-                        "right": 12,
+                        "right": 14,
                         "of": 17
                     },
                     "pass": false
@@ -384,16 +377,16 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.4,
+                    "seconds": 1.51,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 24,
                     "rows_right": 24,
                     "rows_extra": 0,
@@ -416,14 +409,12 @@
                         "lowest": 62,
                         "average": 93
                     },
-                    "adds_up_right": false,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK"
-                    ],
-                    "result": "false alarm",
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
                     "checks": {
-                        "right": 11,
+                        "right": 13,
                         "of": 17
                     },
                     "pass": false
@@ -434,65 +425,36 @@
                     "kind": "genuine",
                     "sha256": "9d84c1703c2e106aecb25fc6d2c3469de4a409b2e890d5b785acc5768be0c946",
                     "format": "JPG",
-                    "type": "scan",
-                    "outcome": "read",
-                    "message": "",
-                    "seconds": 1.3,
-                    "pages": 1,
-                    "figures": {
-                        "transactions": false,
-                        "opening": false,
-                        "closing": false,
-                        "debits": false,
-                        "credits": false
-                    },
-                    "figures_right": false,
-                    "rows_expected": 24,
-                    "rows_right": 0,
-                    "rows_extra": 1,
-                    "fields_right": {
-                        "date": 1,
-                        "amounts": 0,
-                        "balance": 1,
-                        "narration": 0
-                    },
-                    "named_right": {
-                        "bank_shown": true,
-                        "account_last4": false,
-                        "ifsc_shown": true,
-                        "period_from": false,
-                        "period_to": false,
-                        "salary_rows": false,
-                        "emi_rows": false
-                    },
-                    "scan_confidence": {
-                        "lowest": 0,
-                        "average": 78
-                    },
-                    "adds_up_right": true,
-                    "alarm": false,
-                    "signs": [
-                        "SCAN_AMOUNT_UNSURE",
-                        "ROWS_UNREAD",
-                        "UNUSUAL_NARRATION"
-                    ],
-                    "result": "clean",
-                    "checks": {
-                        "right": 3,
-                        "of": 17
-                    },
+                    "type": null,
+                    "outcome": "refused",
+                    "message": "16 of 17 transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank\u2019s website, or a sharper, straight picture.",
+                    "seconds": 1.34,
+                    "pages": null,
+                    "figures": [],
+                    "figures_right": null,
+                    "rows_expected": null,
+                    "rows_right": null,
+                    "rows_extra": null,
+                    "fields_right": [],
+                    "named_right": [],
+                    "scan_confidence": null,
+                    "adds_up_right": null,
+                    "alarm": null,
+                    "signs": [],
+                    "result": "refused",
+                    "checks": null,
                     "pass": false
                 },
                 {
                     "id": "HDFC-XLSX",
                     "bank": "HDFC Bank",
                     "kind": "genuine",
-                    "sha256": "13478552385123ff102cdf2bc21669b6dba941eb32d3225e6c5a5557b24376c8",
+                    "sha256": "859192c0e9f551393fb816ec5042170fe51ab6d94c0e0107fae82484c7ebbbb8",
                     "format": "XLSX",
                     "type": "xlsx",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.01,
+                    "seconds": 0.02,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -588,16 +550,16 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.58,
+                    "seconds": 0.56,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 60,
                     "rows_right": 60,
                     "rows_extra": 0,
@@ -621,14 +583,15 @@
                     "alarm": true,
                     "signs": [
                         "BALANCE_BREAK",
+                        "TOTALS_MISMATCH",
                         "PAY_CHANGED"
                     ],
-                    "result": "unclear",
+                    "result": "caught",
                     "checks": {
-                        "right": 13,
+                        "right": 14,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "HDFC-ALT-BALANCES",
@@ -639,16 +602,16 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.64,
+                    "seconds": 0.54,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 60,
                     "rows_right": 60,
                     "rows_extra": 0,
@@ -671,15 +634,16 @@
                     "adds_up_right": true,
                     "alarm": true,
                     "signs": [
-                        "BALANCE_BREAK",
+                        "CLOSING_MISMATCH",
+                        "TOTALS_MISMATCH",
                         "PAY_CHANGED"
                     ],
-                    "result": "unclear",
+                    "result": "caught",
                     "checks": {
-                        "right": 13,
+                        "right": 14,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "HDFC-ALT-ROW-GONE",
@@ -694,12 +658,12 @@
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 59,
                     "rows_right": 59,
                     "rows_extra": 0,
@@ -722,14 +686,15 @@
                     "adds_up_right": true,
                     "alarm": true,
                     "signs": [
-                        "BALANCE_BREAK"
+                        "CLOSING_MISMATCH",
+                        "TOTALS_MISMATCH"
                     ],
-                    "result": "unclear",
+                    "result": "caught",
                     "checks": {
-                        "right": 13,
+                        "right": 14,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "HDFC-ALT-WHITE-BOX",
@@ -740,11 +705,11 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.55,
+                    "seconds": 0.7,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": false,
                         "credits": false
@@ -773,11 +738,12 @@
                     "alarm": true,
                     "signs": [
                         "BALANCE_BREAK",
+                        "TOTALS_MISMATCH",
                         "TEXT_OVERLAP"
                     ],
                     "result": "caught",
                     "checks": {
-                        "right": 10,
+                        "right": 11,
                         "of": 17
                     },
                     "pass": true
@@ -791,16 +757,16 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.6,
+                    "seconds": 0.54,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 60,
                     "rows_right": 60,
                     "rows_extra": 0,
@@ -820,15 +786,14 @@
                         "emi_rows": false
                     },
                     "scan_confidence": null,
-                    "adds_up_right": false,
-                    "alarm": true,
+                    "adds_up_right": true,
+                    "alarm": false,
                     "signs": [
-                        "BALANCE_BREAK",
                         "PAY_CHANGED"
                     ],
-                    "result": "unclear",
+                    "result": "missed",
                     "checks": {
-                        "right": 12,
+                        "right": 14,
                         "of": 17
                     },
                     "pass": false
@@ -842,16 +807,16 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 3.97,
+                    "seconds": 4.04,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 60,
                     "rows_right": 60,
                     "rows_extra": 0,
@@ -874,16 +839,15 @@
                         "lowest": 33,
                         "average": 93
                     },
-                    "adds_up_right": false,
-                    "alarm": true,
+                    "adds_up_right": true,
+                    "alarm": false,
                     "signs": [
-                        "BALANCE_BREAK",
                         "SCAN_AMOUNT_UNSURE",
                         "PAY_CHANGED"
                     ],
-                    "result": "unclear",
+                    "result": "missed",
                     "checks": {
-                        "right": 12,
+                        "right": 14,
                         "of": 17
                     },
                     "pass": false
@@ -897,16 +861,16 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.55,
+                    "seconds": 0.56,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 60,
                     "rows_right": 60,
                     "rows_extra": 0,
@@ -926,14 +890,12 @@
                         "emi_rows": false
                     },
                     "scan_confidence": null,
-                    "adds_up_right": false,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK"
-                    ],
-                    "result": "unclear",
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "missed",
                     "checks": {
-                        "right": 11,
+                        "right": 13,
                         "of": 17
                     },
                     "pass": false
@@ -947,16 +909,16 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.41,
+                    "seconds": 1.37,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 24,
                     "rows_right": 24,
                     "rows_extra": 0,
@@ -983,14 +945,15 @@
                     "alarm": true,
                     "signs": [
                         "BALANCE_BREAK",
+                        "TOTALS_MISMATCH",
                         "PAY_CHANGED"
                     ],
-                    "result": "unclear",
+                    "result": "caught",
                     "checks": {
-                        "right": 13,
+                        "right": 14,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "HDFC-ALT-PHOTO-BALANCES",
@@ -1005,12 +968,12 @@
                     "pages": 1,
                     "figures": {
                         "transactions": true,
-                        "opening": false,
+                        "opening": true,
                         "closing": true,
                         "debits": true,
                         "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 24,
                     "rows_right": 24,
                     "rows_extra": 0,
@@ -1036,15 +999,16 @@
                     "adds_up_right": true,
                     "alarm": true,
                     "signs": [
-                        "BALANCE_BREAK",
+                        "CLOSING_MISMATCH",
+                        "TOTALS_MISMATCH",
                         "PAY_CHANGED"
                     ],
-                    "result": "unclear",
+                    "result": "caught",
                     "checks": {
-                        "right": 13,
+                        "right": 14,
                         "of": 17
                     },
-                    "pass": false
+                    "pass": true
                 },
                 {
                     "id": "HDFC-ALT-CSV",
@@ -1103,32 +1067,32 @@
                 "genuine": 10,
                 "altered": 9,
                 "figures_right": {
-                    "k": 6,
-                    "n": 8,
-                    "rate": 75,
-                    "low": 40.926987910258916,
-                    "high": 92.85223111419724
+                    "k": 7,
+                    "n": 7,
+                    "rate": 100,
+                    "low": 64.56611570247934,
+                    "high": 100
                 },
                 "rows_right": {
-                    "k": 313,
-                    "n": 408,
-                    "rate": 76.7156862745098,
-                    "low": 72.37696374829358,
-                    "high": 80.55600854008138
+                    "k": 348,
+                    "n": 348,
+                    "rate": 100,
+                    "low": 98.90814502889936,
+                    "high": 100
                 },
                 "reconciled": {
-                    "k": 15,
-                    "n": 17,
-                    "rate": 88.23529411764706,
-                    "low": 65.66315750229009,
-                    "high": 96.71209199870792
+                    "k": 16,
+                    "n": 16,
+                    "rate": 100,
+                    "low": 80.638658172728,
+                    "high": 100
                 },
                 "false_alarms": {
-                    "k": 2,
-                    "n": 8,
-                    "rate": 25,
-                    "low": 7.1477688858027655,
-                    "high": 59.073012089741084
+                    "k": 0,
+                    "n": 7,
+                    "rate": 0,
+                    "low": 0,
+                    "high": 35.433884297520656
                 },
                 "caught": {
                     "k": 3,
@@ -1138,128 +1102,128 @@
                     "high": 64.58026525009102
                 },
                 "refused": {
-                    "k": 2,
+                    "k": 3,
                     "n": 10,
-                    "rate": 20,
-                    "low": 5.668094798069332,
-                    "high": 50.98431532792765
+                    "rate": 30,
+                    "low": 10.778928748621183,
+                    "high": 60.322678002043475
                 },
                 "fields": {
                     "bank_shown": {
-                        "k": 8,
-                        "n": 8,
+                        "k": 7,
+                        "n": 7,
                         "rate": 100,
-                        "low": 67.55843804891231,
-                        "high": 99.99999999999999
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "account_last4": {
-                        "k": 6,
-                        "n": 8,
-                        "rate": 75,
-                        "low": 40.926987910258916,
-                        "high": 92.85223111419724
+                        "k": 5,
+                        "n": 7,
+                        "rate": 71.42857142857143,
+                        "low": 35.892909014821264,
+                        "high": 91.77828342909845
                     },
                     "ifsc_shown": {
-                        "k": 5,
-                        "n": 8,
-                        "rate": 62.5,
-                        "low": 30.573785458380183,
-                        "high": 86.31582405384789
+                        "k": 4,
+                        "n": 7,
+                        "rate": 57.14285714285714,
+                        "low": 25.04542304090258,
+                        "high": 84.17830777373732
                     },
                     "period_from": {
                         "k": 7,
-                        "n": 8,
-                        "rate": 87.5,
-                        "low": 52.91051942301385,
-                        "high": 97.75830911367038
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "period_to": {
                         "k": 0,
-                        "n": 8,
+                        "n": 7,
                         "rate": 0,
                         "low": 0,
-                        "high": 32.44156195108769
+                        "high": 35.433884297520656
                     },
                     "salary_rows": {
                         "k": 0,
-                        "n": 8,
+                        "n": 7,
                         "rate": 0,
                         "low": 0,
-                        "high": 32.44156195108769
+                        "high": 35.433884297520656
                     },
                     "emi_rows": {
-                        "k": 6,
-                        "n": 8,
-                        "rate": 75,
-                        "low": 40.926987910258916,
-                        "high": 92.85223111419724
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "transactions": {
-                        "k": 6,
-                        "n": 8,
-                        "rate": 75,
-                        "low": 40.926987910258916,
-                        "high": 92.85223111419724
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "opening": {
                         "k": 7,
-                        "n": 8,
-                        "rate": 87.5,
-                        "low": 52.91051942301385,
-                        "high": 97.75830911367038
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "closing": {
-                        "k": 8,
-                        "n": 8,
+                        "k": 7,
+                        "n": 7,
                         "rate": 100,
-                        "low": 67.55843804891231,
-                        "high": 99.99999999999999
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "debits": {
-                        "k": 6,
-                        "n": 8,
-                        "rate": 75,
-                        "low": 40.926987910258916,
-                        "high": 92.85223111419724
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "credits": {
-                        "k": 6,
-                        "n": 8,
-                        "rate": 75,
-                        "low": 40.926987910258916,
-                        "high": 92.85223111419724
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
                     },
                     "date": {
-                        "k": 313,
-                        "n": 372,
-                        "rate": 84.13978494623656,
-                        "low": 80.08113085206419,
-                        "high": 87.50053120982572
+                        "k": 348,
+                        "n": 348,
+                        "rate": 100,
+                        "low": 98.90814502889936,
+                        "high": 100
                     },
                     "amounts": {
-                        "k": 349,
-                        "n": 372,
-                        "rate": 93.81720430107528,
-                        "low": 90.8935526076783,
-                        "high": 95.84511602293631
+                        "k": 348,
+                        "n": 348,
+                        "rate": 100,
+                        "low": 98.90814502889936,
+                        "high": 100
                     },
                     "balance": {
-                        "k": 349,
-                        "n": 372,
-                        "rate": 93.81720430107528,
-                        "low": 90.8935526076783,
-                        "high": 95.84511602293631
+                        "k": 348,
+                        "n": 348,
+                        "rate": 100,
+                        "low": 98.90814502889936,
+                        "high": 100
                     },
                     "narration": {
                         "k": 120,
-                        "n": 372,
-                        "rate": 32.25806451612903,
-                        "low": 27.709846891633113,
-                        "high": 37.16897439903828
+                        "n": 348,
+                        "rate": 34.48275862068966,
+                        "low": 29.682671460282236,
+                        "high": 39.621697323852445
                     }
                 },
-                "seconds_typical": 0.57,
-                "seconds_slowest_5_percent": 4.4
+                "seconds_typical": 0.59,
+                "seconds_slowest_5_percent": 4.25
             },
             "cases": [
                 {
@@ -1271,7 +1235,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.57,
+                    "seconds": 0.64,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1319,7 +1283,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 4.4,
+                    "seconds": 4.23,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1370,7 +1334,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.52,
+                    "seconds": 1.55,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -1421,7 +1385,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.55,
+                    "seconds": 1.5,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -1469,52 +1433,24 @@
                     "kind": "genuine",
                     "sha256": "d351a0794890c9d268e2f5c44fc90580abb35095b555d1213c32a8a2c5a01bab",
                     "format": "JPG",
-                    "type": "scan",
-                    "outcome": "read",
-                    "message": "",
-                    "seconds": 1.49,
-                    "pages": 1,
-                    "figures": {
-                        "transactions": false,
-                        "opening": true,
-                        "closing": true,
-                        "debits": false,
-                        "credits": false
-                    },
-                    "figures_right": false,
-                    "rows_expected": 24,
-                    "rows_right": 22,
-                    "rows_extra": 0,
-                    "fields_right": {
-                        "date": 22,
-                        "amounts": 22,
-                        "balance": 22,
-                        "narration": 0
-                    },
-                    "named_right": {
-                        "bank_shown": true,
-                        "account_last4": true,
-                        "ifsc_shown": true,
-                        "period_from": true,
-                        "period_to": false,
-                        "salary_rows": false,
-                        "emi_rows": false
-                    },
-                    "scan_confidence": {
-                        "lowest": 0,
-                        "average": 92
-                    },
-                    "adds_up_right": false,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK",
-                        "ROWS_UNREAD"
-                    ],
-                    "result": "false alarm",
-                    "checks": {
-                        "right": 6,
-                        "of": 17
-                    },
+                    "type": null,
+                    "outcome": "refused",
+                    "message": "6 of 28 transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank\u2019s website, or a sharper, straight picture.",
+                    "seconds": 1.5,
+                    "pages": null,
+                    "figures": [],
+                    "figures_right": null,
+                    "rows_expected": null,
+                    "rows_right": null,
+                    "rows_extra": null,
+                    "fields_right": [],
+                    "named_right": [],
+                    "scan_confidence": null,
+                    "adds_up_right": null,
+                    "alarm": null,
+                    "signs": [],
+                    "result": "refused",
+                    "checks": null,
                     "pass": false
                 },
                 {
@@ -1547,7 +1483,7 @@
                     "id": "SBI-XLSX",
                     "bank": "State Bank of India",
                     "kind": "genuine",
-                    "sha256": "4c368868dc72a9ec8a9789471e701e221c8a0032542d41c6b88dba560983c47c",
+                    "sha256": "07c05a51e8db8fac7b94cf8c564ed7701a0b40e2155107157d7224071a579eef",
                     "format": "XLSX",
                     "type": "xlsx",
                     "outcome": "read",
@@ -1648,45 +1584,41 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.56,
+                    "seconds": 0.68,
                     "pages": 3,
                     "figures": {
-                        "transactions": false,
-                        "opening": false,
+                        "transactions": true,
+                        "opening": true,
                         "closing": true,
-                        "debits": false,
-                        "credits": false
+                        "debits": true,
+                        "credits": true
                     },
-                    "figures_right": false,
+                    "figures_right": true,
                     "rows_expected": 60,
-                    "rows_right": 3,
-                    "rows_extra": 36,
+                    "rows_right": 60,
+                    "rows_extra": 0,
                     "fields_right": {
-                        "date": 3,
-                        "amounts": 39,
-                        "balance": 39,
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
                         "narration": 0
                     },
                     "named_right": {
                         "bank_shown": true,
                         "account_last4": true,
                         "ifsc_shown": true,
-                        "period_from": false,
+                        "period_from": true,
                         "period_to": false,
                         "salary_rows": false,
-                        "emi_rows": false
+                        "emi_rows": true
                     },
                     "scan_confidence": null,
-                    "adds_up_right": false,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK",
-                        "DATES_OUT_OF_ORDER",
-                        "FUTURE_DATE"
-                    ],
-                    "result": "false alarm",
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
                     "checks": {
-                        "right": 4,
+                        "right": 14,
                         "of": 17
                     },
                     "pass": false
@@ -1726,7 +1658,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.59,
+                    "seconds": 0.55,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1824,7 +1756,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.53,
+                    "seconds": 0.56,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1923,7 +1855,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 4.26,
+                    "seconds": 4.25,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -1974,7 +1906,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.55,
+                    "seconds": 0.59,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2022,7 +1954,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.5,
+                    "seconds": 1.43,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2075,7 +2007,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.42,
+                    "seconds": 1.5,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2175,31 +2107,31 @@
                 "altered": 10,
                 "figures_right": {
                     "k": 6,
-                    "n": 7,
-                    "rate": 85.71428571428571,
-                    "low": 48.686549668097015,
-                    "high": 97.43210440510252
+                    "n": 6,
+                    "rate": 100,
+                    "low": 60.96569663469354,
+                    "high": 100
                 },
                 "rows_right": {
-                    "k": 307,
-                    "n": 312,
-                    "rate": 98.3974358974359,
-                    "low": 96.30395196222113,
-                    "high": 99.31359810084845
+                    "k": 288,
+                    "n": 288,
+                    "rate": 100,
+                    "low": 98.68366949742601,
+                    "high": 100
                 },
                 "reconciled": {
                     "k": 16,
-                    "n": 17,
-                    "rate": 94.11764705882352,
-                    "low": 73.0174547964372,
-                    "high": 98.95398693548358
+                    "n": 16,
+                    "rate": 100,
+                    "low": 80.638658172728,
+                    "high": 100
                 },
                 "false_alarms": {
-                    "k": 1,
-                    "n": 7,
-                    "rate": 14.285714285714285,
-                    "low": 2.567895594897479,
-                    "high": 51.31345033190299
+                    "k": 0,
+                    "n": 6,
+                    "rate": 0,
+                    "low": 0,
+                    "high": 39.03430336530646
                 },
                 "caught": {
                     "k": 6,
@@ -2209,128 +2141,128 @@
                     "high": 83.18224187964901
                 },
                 "refused": {
-                    "k": 1,
+                    "k": 2,
                     "n": 8,
-                    "rate": 12.5,
-                    "low": 2.2416908863296183,
-                    "high": 47.08948057698615
+                    "rate": 25,
+                    "low": 7.1477688858027655,
+                    "high": 59.073012089741084
                 },
                 "fields": {
                     "bank_shown": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 6,
+                        "n": 6,
                         "rate": 100,
-                        "low": 64.56611570247934,
+                        "low": 60.96569663469354,
                         "high": 100
                     },
                     "account_last4": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 6,
+                        "n": 6,
                         "rate": 100,
-                        "low": 64.56611570247934,
+                        "low": 60.96569663469354,
                         "high": 100
                     },
                     "ifsc_shown": {
                         "k": 6,
-                        "n": 7,
-                        "rate": 85.71428571428571,
-                        "low": 48.686549668097015,
-                        "high": 97.43210440510252
+                        "n": 6,
+                        "rate": 100,
+                        "low": 60.96569663469354,
+                        "high": 100
                     },
                     "period_from": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 6,
+                        "n": 6,
                         "rate": 100,
-                        "low": 64.56611570247934,
+                        "low": 60.96569663469354,
                         "high": 100
                     },
                     "period_to": {
                         "k": 0,
-                        "n": 7,
+                        "n": 6,
                         "rate": 0,
                         "low": 0,
-                        "high": 35.433884297520656
+                        "high": 39.03430336530646
                     },
                     "salary_rows": {
                         "k": 6,
-                        "n": 7,
-                        "rate": 85.71428571428571,
-                        "low": 48.686549668097015,
-                        "high": 97.43210440510252
+                        "n": 6,
+                        "rate": 100,
+                        "low": 60.96569663469354,
+                        "high": 100
                     },
                     "emi_rows": {
                         "k": 6,
-                        "n": 7,
-                        "rate": 85.71428571428571,
-                        "low": 48.686549668097015,
-                        "high": 97.43210440510252
+                        "n": 6,
+                        "rate": 100,
+                        "low": 60.96569663469354,
+                        "high": 100
                     },
                     "transactions": {
                         "k": 6,
-                        "n": 7,
-                        "rate": 85.71428571428571,
-                        "low": 48.686549668097015,
-                        "high": 97.43210440510252
+                        "n": 6,
+                        "rate": 100,
+                        "low": 60.96569663469354,
+                        "high": 100
                     },
                     "opening": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 6,
+                        "n": 6,
                         "rate": 100,
-                        "low": 64.56611570247934,
+                        "low": 60.96569663469354,
                         "high": 100
                     },
                     "closing": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 6,
+                        "n": 6,
                         "rate": 100,
-                        "low": 64.56611570247934,
+                        "low": 60.96569663469354,
                         "high": 100
                     },
                     "debits": {
                         "k": 6,
-                        "n": 7,
-                        "rate": 85.71428571428571,
-                        "low": 48.686549668097015,
-                        "high": 97.43210440510252
+                        "n": 6,
+                        "rate": 100,
+                        "low": 60.96569663469354,
+                        "high": 100
                     },
                     "credits": {
-                        "k": 7,
-                        "n": 7,
+                        "k": 6,
+                        "n": 6,
                         "rate": 100,
-                        "low": 64.56611570247934,
+                        "low": 60.96569663469354,
                         "high": 100
                     },
                     "date": {
-                        "k": 307,
-                        "n": 312,
-                        "rate": 98.3974358974359,
-                        "low": 96.30395196222113,
-                        "high": 99.31359810084845
+                        "k": 288,
+                        "n": 288,
+                        "rate": 100,
+                        "low": 98.68366949742601,
+                        "high": 100
                     },
                     "amounts": {
-                        "k": 307,
-                        "n": 312,
-                        "rate": 98.3974358974359,
-                        "low": 96.30395196222113,
-                        "high": 99.31359810084845
+                        "k": 288,
+                        "n": 288,
+                        "rate": 100,
+                        "low": 98.68366949742601,
+                        "high": 100
                     },
                     "balance": {
-                        "k": 307,
-                        "n": 312,
-                        "rate": 98.3974358974359,
-                        "low": 96.30395196222113,
-                        "high": 99.31359810084845
+                        "k": 288,
+                        "n": 288,
+                        "rate": 100,
+                        "low": 98.68366949742601,
+                        "high": 100
                     },
                     "narration": {
-                        "k": 303,
-                        "n": 312,
-                        "rate": 97.11538461538461,
-                        "low": 94.60950293113117,
-                        "high": 98.47513189847962
+                        "k": 286,
+                        "n": 288,
+                        "rate": 99.30555555555556,
+                        "low": 97.50370773771414,
+                        "high": 99.8093552389143
                     }
                 },
-                "seconds_typical": 0.59,
-                "seconds_slowest_5_percent": 3.63
+                "seconds_typical": 0.55,
+                "seconds_slowest_5_percent": 3.51
             },
             "cases": [
                 {
@@ -2342,7 +2274,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.67,
+                    "seconds": 0.62,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2390,7 +2322,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 3.63,
+                    "seconds": 3.43,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2443,7 +2375,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.24,
+                    "seconds": 1.23,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2494,7 +2426,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.17,
+                    "seconds": 1.25,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -2542,53 +2474,24 @@
                     "kind": "genuine",
                     "sha256": "2e07687437f9c31635ec4886f611b367b9405f675afb9e89452ff1657755d1bc",
                     "format": "JPG",
-                    "type": "scan",
-                    "outcome": "read",
-                    "message": "",
-                    "seconds": 1.24,
-                    "pages": 1,
-                    "figures": {
-                        "transactions": false,
-                        "opening": true,
-                        "closing": true,
-                        "debits": false,
-                        "credits": true
-                    },
-                    "figures_right": false,
-                    "rows_expected": 24,
-                    "rows_right": 19,
-                    "rows_extra": 0,
-                    "fields_right": {
-                        "date": 19,
-                        "amounts": 19,
-                        "balance": 19,
-                        "narration": 17
-                    },
-                    "named_right": {
-                        "bank_shown": true,
-                        "account_last4": true,
-                        "ifsc_shown": false,
-                        "period_from": true,
-                        "period_to": false,
-                        "salary_rows": false,
-                        "emi_rows": false
-                    },
-                    "scan_confidence": {
-                        "lowest": 46,
-                        "average": 93
-                    },
-                    "adds_up_right": false,
-                    "alarm": true,
-                    "signs": [
-                        "BALANCE_BREAK",
-                        "TOTALS_MISMATCH",
-                        "ROWS_UNREAD"
-                    ],
-                    "result": "false alarm",
-                    "checks": {
-                        "right": 6,
-                        "of": 17
-                    },
+                    "type": null,
+                    "outcome": "refused",
+                    "message": "10 of 29 transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank\u2019s website, or a sharper, straight picture.",
+                    "seconds": 1.28,
+                    "pages": null,
+                    "figures": [],
+                    "figures_right": null,
+                    "rows_expected": null,
+                    "rows_right": null,
+                    "rows_extra": null,
+                    "fields_right": [],
+                    "named_right": [],
+                    "scan_confidence": null,
+                    "adds_up_right": null,
+                    "alarm": null,
+                    "signs": [],
+                    "result": "refused",
+                    "checks": null,
                     "pass": false
                 },
                 {
@@ -2621,7 +2524,7 @@
                     "id": "ICICI-XLSX",
                     "bank": "ICICI Bank",
                     "kind": "genuine",
-                    "sha256": "47853df7a6c9104a17126bdbc845f67627f314c1beafc200d045c980a2e662e0",
+                    "sha256": "d0a111c45b3240a65e012a8fcc81ce06d9368267800dbed647ac6dee92fdbef6",
                     "format": "XLSX",
                     "type": "xlsx",
                     "outcome": "read",
@@ -2774,7 +2677,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.53,
+                    "seconds": 0.55,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2825,7 +2728,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.54,
+                    "seconds": 0.57,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2875,7 +2778,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.59,
+                    "seconds": 0.55,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -2977,7 +2880,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 3.5,
+                    "seconds": 3.51,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -3031,7 +2934,7 @@
                     "type": "pdf",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 0.54,
+                    "seconds": 0.55,
                     "pages": 2,
                     "figures": {
                         "transactions": true,
@@ -3079,7 +2982,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.18,
+                    "seconds": 1.28,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -3134,7 +3037,7 @@
                     "type": "scan",
                     "outcome": "read",
                     "message": "",
-                    "seconds": 1.3,
+                    "seconds": 1.24,
                     "pages": 1,
                     "figures": {
                         "transactions": true,
@@ -3233,9 +3136,9 @@
         }
     },
     "facts": {
-        "Run at": "23 Dec 2026, 17:25 IST",
+        "Run at": "23 Dec 2026, 17:32 IST",
         "Files used": "INVENTED FILES. Not evidence about real statements.",
-        "Program code (SHA-256)": "2ddea0a6d3a66fb4257bd40834ae5423854e99b7b593caf1c3f6b44c15647d9c",
+        "Program code (SHA-256)": "5b852d2410fae0b97505dae034ab7c1b366928d9b808dd180aff711b85c1fcfe",
         "System": "Windows, PHP 8.2.12, Poppler 26.09.0, Tesseract 5.5.6.20261219"
     },
     "duplicates": [
@@ -3244,7 +3147,7 @@
             "what": "First upload",
             "signs": [],
             "pass": true,
-            "seconds": 0.75
+            "seconds": 0.56
         },
         {
             "id": "HDFC-DUP-1",
@@ -3262,7 +3165,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.59
+            "seconds": 0.55
         },
         {
             "id": "HDFC-DUP-3",
@@ -3271,28 +3174,28 @@
                 "DIFFERS_FROM_EARLIER_FILE"
             ],
             "pass": true,
-            "seconds": 0.67
+            "seconds": 0.59
         },
         {
             "id": "HDFC-DUP-4",
             "what": "Same statement with one byte changed, another customer",
             "signs": [],
             "pass": false,
-            "seconds": 0.68
+            "seconds": 0.66
         },
         {
             "id": "HDFC-DUP-5",
             "what": "Scan of the same statement, another customer",
             "signs": [],
             "pass": false,
-            "seconds": 4.61
+            "seconds": 3.9
         },
         {
             "id": "SBI-DUP-0",
             "what": "First upload",
             "signs": [],
             "pass": true,
-            "seconds": 0.63
+            "seconds": 0.54
         },
         {
             "id": "SBI-DUP-1",
@@ -3301,7 +3204,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.6
+            "seconds": 0.52
         },
         {
             "id": "SBI-DUP-2",
@@ -3310,7 +3213,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.66
+            "seconds": 0.56
         },
         {
             "id": "SBI-DUP-3",
@@ -3319,28 +3222,28 @@
                 "DIFFERS_FROM_EARLIER_FILE"
             ],
             "pass": true,
-            "seconds": 0.64
+            "seconds": 0.59
         },
         {
             "id": "SBI-DUP-4",
             "what": "Same statement with one byte changed, another customer",
             "signs": [],
             "pass": false,
-            "seconds": 0.7
+            "seconds": 0.55
         },
         {
             "id": "SBI-DUP-5",
             "what": "Scan of the same statement, another customer",
             "signs": [],
             "pass": false,
-            "seconds": 5.39
+            "seconds": 4.17
         },
         {
             "id": "ICICI-DUP-0",
             "what": "First upload",
             "signs": [],
             "pass": true,
-            "seconds": 0.63
+            "seconds": 0.55
         },
         {
             "id": "ICICI-DUP-1",
@@ -3349,7 +3252,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.59
+            "seconds": 0.54
         },
         {
             "id": "ICICI-DUP-2",
@@ -3358,7 +3261,7 @@
                 "REPEAT_FILE"
             ],
             "pass": true,
-            "seconds": 0.57
+            "seconds": 0.56
         },
         {
             "id": "ICICI-DUP-3",
@@ -3367,21 +3270,21 @@
                 "DIFFERS_FROM_EARLIER_FILE"
             ],
             "pass": true,
-            "seconds": 0.63
+            "seconds": 0.55
         },
         {
             "id": "ICICI-DUP-4",
             "what": "Same statement with one byte changed, another customer",
             "signs": [],
             "pass": false,
-            "seconds": 0.67
+            "seconds": 0.61
         },
         {
             "id": "ICICI-DUP-5",
             "what": "Scan of the same statement, another customer",
             "signs": [],
             "pass": false,
-            "seconds": 3.8
+            "seconds": 3.49
         }
     ]
 }

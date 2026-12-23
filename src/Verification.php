@@ -34,6 +34,9 @@ final class Verification
 
         $path = $file['tmp_name'];
         $s = Statement::read($path, $type, $password);
+        // shortcut: one fixed limit for every bank and format, measure it on real files
+        $unread = count($s['skipped']); $lines = $unread + count($s['rows']);
+        if ($unread * 10 > $lines) throw new StatementError("$unread of $lines transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank’s website, or a sharper, straight picture.");
         $a = Analyzer::analyse($s);
         $bytes = file_get_contents($path);
         $sha = hash('sha256', $bytes);

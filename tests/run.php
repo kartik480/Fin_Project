@@ -524,6 +524,19 @@ ok('server command resets a locked-out user', $code === 0 && $me($B['officer']['
 proc_terminate($srv); proc_close($srv);
 
 ok('install uses the settings file it is given', str_contains(Statement::run([PHP_BINARY, __DIR__ . '/../bin/install.php'])[1], 'Already installed'));
+// Three reading faults found by the Phase 1 validation
+$head = "HDFC Bank\n\nDate      Narration            Withdrawal Amt.     Deposit Amt.     Closing Balance\n";
+$row2 = "01/04/26  NEFT DEMO                                    500.00         1,500.00\n02/04/26  POS SHOP                   200.00                            1,300.00\n\n";
+$sums = "Opening Balance   Dr Count   Cr Count   Debits      Credits     Closing Bal\n1,000.00          1          1          200.00      500.00      1,300.00\n";
+$x = Statement::pdfText($head . $row2 . $sums); ok('summary with counts between the amounts: opening, closing and totals are the right ones', $x['opening'] === 100000 && $x['closing'] === 130000 && $x['totals'] === [[20000, 50000, true]] && !Analyzer::analyse($x)['breaks']);
+$x = Statement::pdfText($head . $row2 . "Opening Balance   Credits   Debits   Closing Bal\n1,000.00   500.00   200.00   1,300.00\n"); ok('summary with credits first is matched by its headings', $x['opening'] === 100000 && $x['totals'] === [[20000, 50000, true]]);
+$x = Statement::pdfText($head . $row2 . "Opening Balance   Debits   Credits   Closing Bal\n200.00   500.00   1,300.00\n"); ok('summary with a missing amount is not guessed', $x['opening'] === null && $x['closing'] === null && $x['totals'] === []);
+$x = Statement::pdfText("Txn Date   Value Date   Description        Debit      Credit      Balance\n10 Apr     10 Apr       BY TRANSFER                   500.00      1,500.00\n2026       2026         NEFT DEMO\n11 Apr     11 Apr       POS SHOP           200.00                 1,300.00\n2026       2026\n");
+ok('a date printed over two lines gives the right year, side and description', array_map(fn($r) => [$r['date'], $r['debit'], $r['credit'], $r['narration']], $x['rows']) === [['2026-04-10', 0, 50000, 'BY TRANSFER NEFT DEMO'], ['2026-04-11', 20000, 0, 'POS SHOP']] && !$x['skipped']);
+$x = Statement::pdfText($head . $row2 . "?? Apr    POS OTHER                  100.00                            1,200.00\n03/04/26  POS LAST                   100.00                            1,100.00\n"); ok('a line with amounts but no readable date is reported, also in a PDF', count($x['rows']) === 3 && count($x['skipped']) === 1);
+$many = fn(int $good, int $bad) => "Date,Description,Debit,Credit,Balance\n" . implode('', array_map(fn($i) => "01/04/2026,DEMO $i,,1.00,$i.00\n", range(1, $good))) . str_repeat("01/04/2026,DEMO,,x,1.00\n", $bad);
+$put = function (string $csv) use ($dir, $who, $B, $meta) { file_put_contents("$dir/part.csv", $csv); return Verification::create($who($B['officer']), ['tmp_name' => "$dir/part.csv", 'name' => 'part.csv', 'size' => strlen($csv), 'error' => 0], ['customer_ref' => 'LOAN-PART'] + $meta, ''); };
+ok('a file is refused when more than 1 line in 10 is unread, and no case is made', throws(fn() => $put($many(17, 2)), '2 of 19 transaction lines') && !Db::one("SELECT id FROM verifications WHERE customer_ref='LOAN-PART'") && (bool)$put($many(18, 2)));
 // The daily data check finds each kind of damage
 $cd = fn() => Statement::run([PHP_BINARY, __DIR__ . '/../bin/check-data.php']);
 Db::q('DELETE FROM reports'); Db::q('DELETE FROM audit_events'); Db::q('UPDATE verifications SET storage_name=NULL'); // the tests above damaged some on purpose

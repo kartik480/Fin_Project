@@ -6,7 +6,28 @@
 
 To find faults meanwhile, I made 55 **invented** statements in the style of HDFC, SBI and ICICI. 0 of 26 unaltered files passed every check, and 10 of 29 altered files were caught. **These numbers say nothing about real accuracy.** The styles follow my own knowledge of the banks' layouts and were not compared with real files.
 
-**The program is not ready for a pilot.** Three faults can give wrong figures without a clear reason. No program code was changed in this phase.
+**The program is not ready for a pilot.** Three faults could give wrong figures without a clear reason. They were fixed afterwards; see the update below.
+
+## Update: block A is done
+
+Defects 1, 2 and 3 are fixed. **Sections 3 to 7 below show the results before the fix** and stay unchanged as evidence.
+
+| Invented files, three banks | Before | After block A |
+|---|---|---|
+| Unaltered files read with every balance, total and count right | 14 of 23 | 20 of 20 |
+| Rows exactly right (date, amounts, balance) | 932 of 1057 | 948 of 948 |
+| False alarms | 8 of 23 | 0 of 20 |
+| Unaltered files refused | 3 of 26 | 6 of 26 |
+| Altered files caught | 10 of 29 | 15 of 29 |
+
+- Refusals rose because three partly read photos are now refused with advice, instead of becoming cases with missing rows. The limit is more than 1 unread line in 10. It is a chosen limit, not one measured on real files.
+- A small file can be refused for one unread line, for example 1 of 5.
+- Every unaltered file still fails the full check, because the printed period is not read (defect 4). Defects 4 to 11 are open.
+- Six new tests failed before the fix and pass now. All tests: 244 passed on SQLite, 245 on MariaDB, 0 failed. `tests/audit.php`: 26 caught, 1 missed, 0 false alarms.
+- Saved cases were not changed. A case saved before the fix may still show an old reading fault; upload the file again to check it.
+- Results after the fix: [tests/phase1-results.json](tests/phase1-results.json), code fingerprint `5b852d2410fae0b97505dae034ab7c1b366928d9b808dd180aff711b85c1fcfe`.
+
+**This is still no evidence about real statements.**
 
 ## 1. Backup
 
@@ -223,6 +244,6 @@ No block needs a database change. Start with A, then test with real files before
 
 - Run at 23 Dec 2026, 17:25 IST. Windows, PHP 8.2.12, Poppler 26.09.0, Tesseract 5.5.6.20261219.
 - Program code fingerprint: `2ddea0a6d3a66fb4257bd40834ae5423854e99b7b593caf1c3f6b44c15647d9c`
-- Results with a fingerprint of every file: [tests/phase1-results.json](tests/phase1-results.json)
+- Results with a fingerprint of every file: [tests/phase1-results-before.json](tests/phase1-results-before.json)
 - To repeat: `php -d extension=gd -d extension=zip tests/phase1.php`. Excel fingerprints change on each run, because the file holds its creation time.
 - Existing tests on the same code: 238 passed on SQLite, 239 on MariaDB, 0 failed.
