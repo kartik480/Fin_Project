@@ -51,6 +51,7 @@ final class Verification
         $db = Db::pdo();
         $db->beginTransaction();
         try {
+            Db::lockTenant($tenant);
             $rows = $a['rows'];
             $id = Db::insert('verifications', [
                 'tenant_id' => $tenant, 'reference' => $ref, 'customer_ref' => $meta['customer_ref'], 'legal_basis' => $meta['legal_basis'], 'consent_note' => $meta['consent_note'],
@@ -275,6 +276,7 @@ final class Verification
         $db = Db::pdo();
         $db->beginTransaction();
         try {
+            Db::lockTenant((int)$user['tenant_id']);
             // Matching the old status stops two people from deciding at the same moment.
             $ok = in_array($decision, self::steps($user, $v), true) && Db::q('UPDATE verifications SET status=? WHERE tenant_id=? AND id=? AND status=?', [$status, $user['tenant_id'], $v['id'], $v['status']])->rowCount() === 1;
             if (!$ok) throw new StatementError('You cannot take this step. You uploaded it yourself, already acted on it, need another role, or it is already decided.');

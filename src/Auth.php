@@ -118,6 +118,7 @@ final class Auth
         $db = Db::pdo();
         $db->beginTransaction();
         try {
+            Db::lockTenant((int)$u['tenant_id']);
             Db::q('UPDATE users SET totp_secret=?, totp_last_step=? WHERE id=?', [base64_encode(Vault::encrypt($secret, 'totp', "user:{$u['id']}")), $step, $u['id']]);
             Db::q('DELETE FROM recovery_codes WHERE user_id=?', [$u['id']]);
             for ($i = 0; $i < 10; $i++) {
@@ -136,6 +137,7 @@ final class Auth
         $db = Db::pdo();
         $db->beginTransaction();
         try {
+            Db::lockTenant((int)$u['tenant_id']);
             Db::q('UPDATE users SET totp_secret=NULL, totp_last_step=NULL WHERE id=?', [$u['id']]);
             Db::q('DELETE FROM recovery_codes WHERE user_id=?', [$u['id']]);
             Db::q('DELETE FROM login_attempts WHERE email=?', ["two-step:{$u['id']}"]);

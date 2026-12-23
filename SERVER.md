@@ -2,7 +2,7 @@
 
 How to put the program on one Linux server for a supervised pilot. The setup files are in [deploy](deploy).
 
-**Status:** written from what the code needs. **Not yet run on a real server.** The program was tested on PHP 8.2 with MariaDB 10.4; this server has PHP 8.5 and MySQL 8.4. Step 4 runs all tests there. Do not put customer data on the server until every step passes.
+**Status:** tried on 23 December 2026 in two new Ubuntu 26.04 systems on a PC, with invented data: setup, all tests, website, backup, restore and update. **Not yet run on a real server.** Not tried: the real certificate, the internet firewall, S3 and `ALERT_URL`. Do not put customer data on the server until every step passes there.
 
 ## What you get
 
@@ -168,9 +168,11 @@ Security updates for Ubuntu install themselves. Restart the server once a month 
 
 1. Make a backup and see "is complete".
 2. Copy the new `fintrust.tar` to the server and unpack it into a new folder, `/srv/fintrust/new`.
-3. Run `sudo mv /srv/fintrust/app /srv/fintrust/old`, then `sudo mv /srv/fintrust/new /srv/fintrust/app`.
+3. Run `sudo chown -R root:root /srv/fintrust/new` and `sudo chmod -R u=rwX,go=rX /srv/fintrust/new`. Then run `sudo mv /srv/fintrust/app /srv/fintrust/old`, then `sudo mv /srv/fintrust/new /srv/fintrust/app`.
 4. Run `sudo fintrust migrate status`. If changes are waiting: `sudo fintrust migrate up`, then `sudo bash /srv/fintrust/app/deploy/grants.sh`.
 5. Run `sudo systemctl reload php8.5-fpm`, then the tests from step 4, and open one case.
+
+Before the next update, move `/srv/fintrust/old` away.
 
 To go back: `sudo fintrust migrate down` once for each change made, swap the folders again, and reload.
 

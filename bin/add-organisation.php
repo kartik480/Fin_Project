@@ -13,4 +13,4 @@ if ($err) { echo "$err Nothing was added. Run this again: php bin/add-organisati
 $t = Db::insert('tenants', ['name' => $org, 'created_at' => now()]);
 Db::insert('users', ['tenant_id' => $t, 'name' => $name, 'email' => $email, 'password_hash' => password_hash($pw, PASSWORD_DEFAULT), 'role' => 'admin', 'created_at' => now()]);
 audit($t, 'installer', 'organisation_created', $org);
-echo "Done. Start the site with: php -S localhost:8000 -t public public/index.php\nThen open http://localhost:8000/login\n";
+echo getenv('FINTRUST_CONFIG') ? "Done. Now sign in on the website.\n" : "Done. Start the site with: php -S localhost:8000 -t public public/index.php\nThen open http://localhost:8000/login\n";

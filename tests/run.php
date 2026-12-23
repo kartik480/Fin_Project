@@ -531,6 +531,11 @@ $u = $B['officer']; $one = Verification::find((int)$u['tenant_id'], Verification
 ok('data check passes on whole data and prints no contents', $c0 === 0 && str_contains($o0, 'Checked 1 document(s), 1 report(s)') && !preg_match('/LOAN-CD|SALARY/', $o0));
 $p = "$dir/{$one['storage_name']}"; $keep = file_get_contents($p); file_put_contents($p, strrev($keep)); [$c1, $o1] = $cd(); unlink($p); [$c2, $o2] = $cd(); file_put_contents($p, $keep);
 ok('data check finds a damaged and a missing document', $c1 === 1 && $c2 === 1 && str_contains($o1, "{$one['reference']}: the document cannot be opened") && str_contains($o2, "{$one['reference']}: the document cannot be opened"));
+if (Db::isMysql()) { // SQLite lets only one process write at a time
+    $jobs = array_map(function () use ($u, $B) { $log = tmpfile(); return [proc_open([PHP_BINARY, __DIR__ . '/worker.php', (string)$u['id'], (string)$B['reviewer']['id']], [['pipe', 'r'], $log, $log], $pipes, null, null, ['bypass_shell' => true]), $log]; }, range(1, 6));
+    $said = ''; foreach ($jobs as [$p, $log]) { proc_close($p); rewind($log); $said .= stream_get_contents($log); }
+    ok('uploads and decisions at the same moment all succeed and keep the audit log whole', $said === '' && (int)Db::one("SELECT COUNT(*) c FROM verifications WHERE customer_ref='LOAN-P' AND status='accepted'")['c'] === 30 && !audit_broken_at((int)$u['tenant_id']));
+}
 Db::q('UPDATE reports SET snapshot_json=?', ['{}']); Db::q("UPDATE audit_events SET actor='x'"); Db::q("UPDATE verifications SET created_at='2020-01-01 00:00:00' WHERE id=?", [$one['id']]); [$c3, $o3] = $cd();
 ok('data check finds a changed report, a changed audit log and an overdue file', $c3 === 1 && str_contains($o3, 'changed after it was sealed') && str_contains($o3, 'audit log broken at entry') && str_contains($o3, '1 document(s) are past the retention'));
 

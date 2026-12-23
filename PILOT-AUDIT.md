@@ -17,7 +17,9 @@ Status words: **Done** = works and has tests. **Partly** = some of it works. **B
 >
 > Task 12 is built: see `FINANCIAL-FIGURES.md`. Several accounts together stay in task 22. The figures are also in the online report, the PDF, and the API as `monthly_figures`. Task 13 is done: reports also print one report ID, the time they were made, and the severity and confidence of each finding. Tests then: 233 passed, 0 failed.
 >
-> Task 18 is written: see `SERVER.md` and `deploy/`. It is **not complete** until it has run on a real server. Tests now: 237 passed, 0 failed. No real statement has been measured yet. The rest of this file shows the state before those fixes.
+> Task 18 is written: see `SERVER.md` and `deploy/`. The trial on a PC passed, with invented data. It is **not complete** until it has run on a real server.
+>
+> The trial found and fixed four faults: a repeated Nginx setting stopped the setup; the first backup failed on a new server; scans at the same moment slowed each other down (8 scans: 28 seconds, now 4); and **uploads at the same moment could fail with a database deadlock**, which affected every earlier version. Tests now: 237 passed on SQLite, 238 on MySQL 8.4 and MariaDB 10.4, 0 failed. No real statement has been measured yet. The rest of this file shows the state before those fixes.
 
 ## A. Architecture and technology
 

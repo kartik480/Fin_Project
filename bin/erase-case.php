@@ -11,6 +11,7 @@ if (strtoupper(trim((string)fgets(STDIN))) !== $v['reference']) exit("Nothing wa
 $db = Db::pdo();
 $db->beginTransaction();
 try {
+    Db::lockTenant((int)$v['tenant_id']);
     foreach (['statement_transactions', 'findings', 'reviews', 'reports'] as $t) Db::q("DELETE FROM $t WHERE tenant_id=? AND verification_id=?", [$v['tenant_id'], $v['id']]);
     Db::q('DELETE FROM verifications WHERE tenant_id=? AND id=?', [$v['tenant_id'], $v['id']]);
     audit((int)$v['tenant_id'], 'server command', 'case_erased', $v['reference']);

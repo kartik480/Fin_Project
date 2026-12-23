@@ -6,6 +6,8 @@ set -euo pipefail; umask 077
 key=/etc/fintrust/backup-public.asc; name=fintrust-$(date -u +%Y%m%d-%H%M%S)
 [ -f "$key" ] || { echo "No backup made: $key is missing. See SERVER.md, step 5."; exit 1; }
 cd /var/backups/fintrust
+# A new server has no key folder, and gpg stops without one.
+export GNUPGHOME=/var/backups/fintrust/.gnupg; mkdir -p "$GNUPGHOME"
 lock() { gpg --batch --quiet --no-options --trust-model always --recipient-file "$key" --output "$1" --encrypt; }
 # A name ending in .part is a backup that did not finish.
 mysqldump --single-transaction --routines --hex-blob --no-tablespaces --set-gtid-purged=OFF fintrust_india | lock "$name.sql.gpg.part"

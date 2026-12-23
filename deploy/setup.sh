@@ -64,4 +64,4 @@ printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgr
 systemctl daemon-reload
 systemctl restart systemd-journald "php$v-fpm" nginx
 systemctl enable -q "php$v-fpm" nginx mysql cron chrony
-echo "Ready. Next: fintrust install   (creates the organisation and its administrator), then follow SERVER.md from step 5."
+echo "Ready. Next: fintrust install   (creates the organisation and its administrator), then follow SERVER.md from step 4."

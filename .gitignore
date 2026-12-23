@@ -8,3 +8,5 @@ layout-masked.txt
 Sample PDF's/
 tools/poppler/
 fintrust-v1-source.zip
+# The trial server (a separate Ubuntu system)
+tools/trial-server*/

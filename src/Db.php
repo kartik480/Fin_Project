@@ -40,7 +40,7 @@ final class Db
         return (int)self::pdo()->lastInsertId();
     }
 
-    /** Serialises audit writes for one tenant. */
+    /** Serialises audit writes for one tenant. Call it first in every transaction that ends with an audit entry: later, two of them can block each other or read an old last entry. */
     public static function lockTenant(int $id): void
     {
         self::q('SELECT id FROM tenants WHERE id=?' . (self::isMysql() ? ' FOR UPDATE' : ''), [$id])->fetchAll();
