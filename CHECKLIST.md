@@ -5,6 +5,7 @@ Plan agreed on 23 December 2026: keep PHP and MySQL for the pilot, India only. T
 ## 1. Real statements: HDFC, SBI, ICICI
 
 - [x] Measuring tool, register and evidence report (`php tests/validate.php --demo`)
+- [x] Separate rates for bank, account ending, IFSC, date, amounts, balance and description; scan confidence
 - [x] Federal Bank layout read correctly on one real file, outside this tool
 - [ ] Owner: consent form checked by a lawyer
 - [ ] Owner: agree the targets at the top of `tests/validate.php`

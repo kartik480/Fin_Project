@@ -15,7 +15,7 @@ What works does real work: no made-up results, random scores or fake provider re
 
 | Test | Result | How to repeat |
 |---|---|---|
-| Automated tests | 155 passed, 0 failed; 157 after defect 17 was fixed, 166 with the PDF report, 179 with scans, 182 with the accuracy tool, 196 after pilot block 1 | `php tests/run.php` |
+| Automated tests | 155 passed, 0 failed; 157 after defect 17 was fixed, 166 with the PDF report, 179 with scans, 182 with the accuracy tool, 196 after pilot block 1, 201 after block 2 | `php tests/run.php` |
 | Altered copies | 26 of 27 caught | `php tests/audit.php` |
 | Untouched originals | 2 of 2 with no false alarm | same |
 | Broken or unsupported files | 7 of 7 refused with a reason | same |

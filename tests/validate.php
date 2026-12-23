@@ -5,7 +5,7 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit;
 $demo = in_array('--demo', $argv, true);
-$root = dirname(__DIR__); $base = $demo ? "$root/tests/validation-demo" : "$root/validation";
+$root = dirname(__DIR__); $base = $demo ? (getenv('FINTRUST_VALIDATION_IN') ?: "$root/tests/validation-demo") : "$root/validation"; // the tests bring their own invented files
 $own = !$demo && is_file("$root/config.php") ? require "$root/config.php" : [];
 $dir = sys_get_temp_dir() . '/ft-valid-' . bin2hex(random_bytes(6)); mkdir($dir, 0700);
 register_shutdown_function(function () use ($dir) { foreach (array_diff(@scandir($dir) ?: [], ['.', '..']) as $f) @unlink("$dir/$f"); @rmdir($dir); });
@@ -33,18 +33,19 @@ const SUMS = ['BALANCE_BREAK', 'BALANCE_BREAK_MORE', 'CLOSING_MISMATCH', 'TOTALS
 
 // ---- Read and check the register ----
 $COLS = ['id', 'bank', 'kind', 'file', 'locked', 'consent', 'checked_by', 'transactions', 'opening', 'closing', 'debits', 'credits', 'adds_up', 'change', 'rows_file'];
+$MORE = ['bank_shown', 'account_last4', 'ifsc_shown']; // optional: registers made before these columns still work
 $reg = "$base/cases.csv";
 if (!is_file($reg)) exit("No register yet. Copy validation/cases.example.csv to validation/cases.csv and follow validation/README.md.\n");
 $raw = preg_replace('/^\xEF\xBB\xBF/', '', file_get_contents($reg));
 $fh = fopen('php://temp', 'r+'); fwrite($fh, $raw); rewind($fh);
 $head = array_map('trim', fgetcsv($fh, 0, ',', '"', '') ?: []);
-if ($head !== $COLS) exit("The first line of cases.csv must be:\n" . implode(',', $COLS) . "\n");
+if ($head !== $COLS && $head !== [...$COLS, ...$MORE]) exit("The first line of cases.csv must be:\n" . implode(',', [...$COLS, ...$MORE]) . "\nThe last three columns may be left out.\n");
 $cases = []; $problems = []; $line = 1; $ids = []; $shas = [];
 while (($c = fgetcsv($fh, 0, ',', '"', '')) !== false) {
     $line++;
     if ($c === [null] || implode('', $c) === '') continue;
-    if (count($c) !== count($COLS)) { $problems[] = "Line $line: " . count($c) . ' columns instead of ' . count($COLS) . '. Put quotes around amounts with commas.'; continue; }
-    $c = array_combine($COLS, array_map('trim', $c)); $bad = [];
+    if (count($c) !== count($head)) { $problems[] = "Line $line: " . count($c) . ' columns instead of ' . count($head) . '. Put quotes around amounts with commas.'; continue; }
+    $c = array_combine($head, array_map('trim', $c)) + array_fill_keys($MORE, ''); $bad = [];
     if (!preg_match('/^[A-Za-z0-9-]{1,30}$/', $c['id']) || preg_match('/\d{6}/', $c['id'])) $bad[] = 'id must be a short code such as HDFC-001, not an account number';
     if (isset($ids[$c['id']])) $bad[] = 'id is used twice';
     $ids[$c['id']] = true;
@@ -56,6 +57,9 @@ while (($c = fgetcsv($fh, 0, ',', '"', '')) !== false) {
     if (!ctype_digit($c['transactions'])) $bad[] = 'transactions must be a whole number';
     foreach (['opening', 'closing', 'debits', 'credits'] as $k) if (Money::parse($c[$k]) === null && !($k === 'opening' && $c[$k] === '')) $bad[] = "$k is not an amount";
     if ($c['kind'] === 'altered' && $c['change'] === '') $bad[] = 'say what was changed';
+    if ($c['account_last4'] !== '' && !preg_match('/^\d{4}$/', $c['account_last4'])) $bad[] = 'account_last4 must be exactly 4 digits. Excel removes zeros at the front; format the column as text';
+    if ($c['ifsc_shown'] !== '' && !preg_match('/^[A-Z]{4}0[A-Z0-9]{6}$/', $c['ifsc_shown'])) $bad[] = 'ifsc_shown must look like ABCD0123456';
+    if ($c['bank_shown'] !== '' && !in_array($c['bank_shown'], Statement::BANKS, true)) $bad[] = 'bank_shown must be one of: ' . implode(', ', Statement::BANKS) . '. Leave it empty for another bank';
     foreach (['file', 'rows_file'] as $k) if ($c[$k] !== '' || $k === 'file') {
         if (basename($c[$k]) !== $c[$k] || !is_file("$base/files/{$c[$k]}")) $bad[] = "$k was not found in the files folder";
     }
@@ -74,13 +78,35 @@ if (!$cases) exit("cases.csv has no cases.\n");
 Db::createSchema();
 $tenant = Db::insert('tenants', ['name' => 'Validation', 'created_at' => now()]);
 $who = ['tenant_id' => $tenant, 'created_by' => null, 'api_key_id' => null, 'actor' => 'validation'];
-$key = fn(array $r) => implode('|', [$r['date'], $r['debit'], $r['credit'], $r['balance']]);
+
+/**
+ * Pairs true rows with read rows and counts how often each field is right. The closest pairs are made first.
+ * A row that shares neither its balance nor both date and amount with a read row counts as wrong in every field.
+ */
+function fields(array $want, array $got): array
+{
+    $n = array_fill_keys(['row', 'date', 'amounts', 'balance', 'narration'], 0);
+    foreach ([['date', 'amounts', 'balance', 'narration'], ['date', 'amounts', 'balance'], ['date', 'amounts', 'narration'], ['amounts', 'balance'], ['date', 'balance'], ['date', 'amounts'], ['balance']] as $same) {
+        $key = fn(array $r) => implode('|', array_map(fn($k) => $r[$k], $same)); $free = [];
+        foreach ($got as $i => $r) $free[$key($r)][] = $i;
+        foreach ($want as $j => $r) {
+            if (empty($free[$key($r)])) continue;
+            $i = array_shift($free[$key($r)]); $ok = array_filter(array_keys($r), fn($k) => $r[$k] === $got[$i][$k]);
+            foreach ($ok as $k) $n[$k]++;
+            if (!array_diff(['date', 'amounts', 'balance'], $ok)) $n['row']++;
+            unset($want[$j], $got[$i]);
+        }
+    }
+    return $n;
+}
+// Spaces and capitals are ignored in descriptions, because a PDF breaks long ones over lines.
+$plain = fn(string $date, int $dr, int $cr, int $bal, string $text) => ['date' => $date, 'amounts' => "$dr/$cr", 'balance' => $bal, 'narration' => mb_strtolower(preg_replace('/\s+/u', '', $text))];
 $out = [];
 foreach ($cases as $n => $c) {
     $path = "$base/files/{$c['file']}"; $pw = '';
     if ($c['locked'] === 'yes') { echo "Password for {$c['id']} (used once, not saved): "; $pw = rtrim((string)fgets(STDIN), "\r\n"); }
     $r = ['id' => $c['id'], 'bank' => $c['bank'], 'kind' => $c['kind'], 'sha256' => $c['sha'], 'type' => null, 'outcome' => 'read', 'message' => '', 'seconds' => null, 'pages' => null,
-        'figures' => [], 'figures_right' => null, 'rows_expected' => null, 'rows_right' => null, 'rows_extra' => null, 'adds_up_right' => null, 'alarm' => null, 'signs' => [], 'result' => ''];
+        'figures' => [], 'figures_right' => null, 'rows_expected' => null, 'rows_right' => null, 'rows_extra' => null, 'fields_right' => [], 'named_right' => [], 'scan_confidence' => null, 'adds_up_right' => null, 'alarm' => null, 'signs' => [], 'result' => ''];
     $t = hrtime(true);
     try {
         $ref = Verification::create($who, ['name' => $c['file'], 'tmp_name' => $path, 'size' => filesize($path), 'error' => 0], ['customer_ref' => "CASE-$n", 'legal_basis' => 'consent', 'consent_note' => 'Validation'], $pw);
@@ -91,6 +117,11 @@ foreach ($cases as $n => $c) {
         $r['figures'] = ['transactions' => count($tx) === (int)$c['transactions']];
         foreach (['opening' => 'opening_balance', 'closing' => 'closing_balance', 'debits' => 'total_debits', 'credits' => 'total_credits'] as $k => $col) if ($c[$k] !== '') $r['figures'][$k] = Money::parse($c[$k]) === Money::parse((string)$v[$col]);
         $r['figures_right'] = !in_array(false, $r['figures'], true);
+        // Only right or wrong is kept, never the value itself.
+        $said = array_column($f, 'evidence', 'reason_code');
+        $ifsc = preg_match('/IFSC code (\w{11})/', $said['BANK_NAMED'] ?? '', $x) ? $x[1] : '';
+        foreach (['bank_shown' => (string)$v['bank_name'], 'account_last4' => substr((string)$v['account_mask'], -4), 'ifsc_shown' => $ifsc] as $k => $x) if ($c[$k] !== '') $r['named_right'][$k] = $c[$k] === $x;
+        if (preg_match('/Lowest confidence (\d+)%, average (\d+)%/', $said['SCAN_READ'] ?? '', $x)) $r['scan_confidence'] = ['lowest' => (int)$x[1], 'average' => (int)$x[2]];
         $signs = array_values(array_unique(array_column(array_filter($f, fn($x) => in_array($x['result'], ['failed', 'warning'], true)), 'reason_code')));
         $r['signs'] = $signs; $alarm = array_diff($signs, NOT_ALARM);
         $r['alarm'] = (bool)$alarm;
@@ -101,10 +132,10 @@ foreach ($cases as $n => $c) {
             $p = "$base/files/{$c['rows_file']}";
             $truth = Statement::read($p, strtolower(pathinfo($p, PATHINFO_EXTENSION)) === 'xlsx' ? 'xlsx' : 'csv');
             if ($truth['skipped']) throw new LogicException('rows_file has lines that cannot be read: ' . implode(', ', array_slice($truth['skipped'], 0, 5)));
-            $want = array_count_values(array_map($key, $truth['rows']));
-            $got = array_count_values(array_map(fn($x) => $key(['date' => $x['txn_date'], 'debit' => Money::parse((string)$x['debit']), 'credit' => Money::parse((string)$x['credit']), 'balance' => Money::parse((string)$x['balance'])]), $tx));
-            $right = 0; foreach ($want as $k => $m) $right += min($m, $got[$k] ?? 0);
-            $r['rows_expected'] = array_sum($want); $r['rows_right'] = $right; $r['rows_extra'] = array_sum($got) - $right;
+            $right = fields(array_map(fn($x) => $plain($x['date'], $x['debit'], $x['credit'], $x['balance'], $x['narration']), $truth['rows']),
+                array_map(fn($x) => $plain($x['txn_date'], Money::parse((string)$x['debit']), Money::parse((string)$x['credit']), Money::parse((string)$x['balance']), $x['narration']), $tx));
+            $r['rows_expected'] = count($truth['rows']); $r['rows_right'] = $right['row']; $r['rows_extra'] = count($tx) - $right['row'];
+            unset($right['row']); $r['fields_right'] = $right;
         }
     } catch (StatementError $x) { $r['outcome'] = 'refused'; $r['message'] = $x->getMessage(); $r['result'] = 'refused'; $r['seconds'] = round((hrtime(true) - $t) / 1e9, 2); }
     catch (Throwable $x) { $r['outcome'] = 'error'; $r['message'] = $x instanceof LogicException ? $x->getMessage() : get_class($x) . ' in ' . basename($x->getFile()) . ' line ' . $x->getLine(); $r['result'] = 'error'; }
@@ -126,6 +157,10 @@ function measure(array $set): array
     $read = array_filter($g, fn($r) => $r['outcome'] === 'read'); $all = array_filter($set, fn($r) => $r['outcome'] === 'read');
     $sec = array_filter(array_column($all, 'seconds'), fn($s) => $s !== null); sort($sec); $q = fn(float $x) => $sec ? $sec[(int)ceil($x * count($sec)) - 1] : null;
     $n = fn(array $s, callable $f) => count(array_filter($s, $f));
+    $fields = []; $rows = (int)array_sum(array_column($read, 'rows_expected'));
+    foreach (['bank_shown', 'account_last4', 'ifsc_shown'] as $k) { $x = array_column(array_column($read, 'named_right'), $k); $fields[$k] = share(count(array_filter($x)), count($x)); }
+    foreach (['transactions', 'opening', 'closing', 'debits', 'credits'] as $k) { $x = array_column(array_column($read, 'figures'), $k); $fields[$k] = share(count(array_filter($x)), count($x)); }
+    foreach (['date', 'amounts', 'balance', 'narration'] as $k) $fields[$k] = share((int)array_sum(array_column(array_column($read, 'fields_right'), $k)), $rows);
     return [
         'genuine' => count($g), 'altered' => count($a),
         'figures_right' => share($n($read, fn($r) => $r['figures_right']), count($read)),
@@ -134,6 +169,7 @@ function measure(array $set): array
         'false_alarms' => share($n($read, fn($r) => $r['alarm']), count($read)),
         'caught' => share($n($a, fn($r) => $r['result'] === 'caught'), count($a)),
         'refused' => share($n($g, fn($r) => $r['outcome'] !== 'read'), count($g)),
+        'fields' => $fields,
         'seconds_typical' => $q(0.5), 'seconds_slowest_5_percent' => $q(0.95),
     ];
 }
@@ -146,6 +182,7 @@ function verdict(string $k, array $m): string
     return $files < TARGETS['files_per_bank'] ? 'too few files' : 'target met';
 }
 $MEASURES = ['figures_right' => 'Genuine files with every figure right', 'rows_right' => 'Rows exactly right', 'reconciled' => 'Adding-up judged correctly', 'false_alarms' => 'Genuine files with a false alarm', 'caught' => 'Altered files caught', 'refused' => 'Genuine files that could not be read'];
+$FIELDS = ['bank_shown' => 'Bank', 'account_last4' => 'Account number, last 4 digits', 'ifsc_shown' => 'IFSC', 'transactions' => 'Number of transactions', 'opening' => 'Opening balance', 'closing' => 'Closing balance', 'debits' => 'Total debits', 'credits' => 'Total credits', 'date' => 'Date of each row', 'amounts' => 'Debit and credit of each row', 'balance' => 'Balance of each row', 'narration' => 'Description of each row'];
 $banks = []; foreach ($out as $r) $banks[$r['bank']][] = $r;
 ksort($banks); $m = array_map('measure', $banks); $verdicts = [];
 foreach ($m as $b => $x) foreach ($MEASURES as $k => $_) $verdicts[$b][$k] = verdict($k, $x);
@@ -161,23 +198,25 @@ $facts = ['Run at' => ist(now()), 'Files used' => $demo ? 'INVENTED FILES. Not e
 $to = getenv('FINTRUST_VALIDATION_OUT') ? getenv('FINTRUST_VALIDATION_OUT') . '/v' : ($demo ? "$root/validation/results/demo-" : "$base/results/") . gmdate('Ymd-His'); mkdir($to, 0700, true);
 file_put_contents("$to/results.json", json_encode(['facts' => $facts, 'targets' => TARGETS, 'by_bank' => $m, 'verdicts' => $verdicts, 'by_file_type' => array_map('measure', $types), 'cases' => $out], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 $pc = fn(array $x) => $x['n'] ? number_format($x['rate'], $x['rate'] > 99 && $x['rate'] < 100 ? 2 : 1) . '% <small>' . "{$x['k']} of {$x['n']}; likely " . number_format($x['low'], 1) . '–' . number_format($x['high'], 1) . '%</small>' : '–';
-$css = 'body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#14233a;max-width:1080px;margin:2rem auto;padding:0 1.5rem}h1{font-size:1.6rem;margin:0}h2{font-size:1.15rem;margin:2rem 0 .5rem}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid #d9dfe8;vertical-align:top}th{color:#53627a}small{display:block;color:#53627a}.met,.caught,.clean{color:#15803D}.missed,.false,.unclear,.error,.refused{color:#B91C1C}.few,.not{color:#9a5200}.demo{border:2px solid #B91C1C;color:#B91C1C;padding:.7rem 1rem;font-weight:600}code{font-size:.8rem;overflow-wrap:anywhere}.wide{overflow-x:auto}tr{break-inside:avoid}';
+$css = 'body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#14233a;max-width:1080px;margin:2rem auto;padding:0 1.5rem}h1{font-size:1.6rem;margin:0}h2{font-size:1.15rem;margin:2rem 0 .5rem}h3{font-size:1rem;margin:1.2rem 0 .3rem}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid #d9dfe8;vertical-align:top}th{color:#53627a}small{display:block;color:#53627a}.met,.caught,.clean{color:#15803D}.missed,.false,.unclear,.error,.refused{color:#B91C1C}.few,.not{color:#9a5200}.demo{border:2px solid #B91C1C;color:#B91C1C;padding:.7rem 1rem;font-weight:600}code{font-size:.8rem;overflow-wrap:anywhere}.wide{overflow-x:auto}tr{break-inside:avoid}';
 $h = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Validation results</title><style>' . $css . '</style><h1>Bank statement validation results</h1><p>YEEDI FINTRUST AI, ' . e($facts['Run at']) . '</p>';
 if ($demo) $h .= '<p class="demo">These files are invented. This run shows that the measuring tool works. It says nothing about real bank statements.</p>';
 foreach ($m as $b => $x) {
     $h .= '<h2>' . e($b) . "</h2><p>{$x['genuine']} genuine and {$x['altered']} altered files." . ($x['seconds_typical'] !== null ? " Typical time {$x['seconds_typical']} s; 95% finished within {$x['seconds_slowest_5_percent']} s." : '') . '</p><table><tr><th>Measure</th><th>Result</th><th>Target</th><th>Verdict</th></tr>';
     foreach ($MEASURES as $k => $label) { $vd = $verdicts[$b][$k]; $h .= "<tr><td>$label</td><td>" . $pc($x[$k]) . '</td><td>' . (in_array($k, ['false_alarms', 'refused'], true) ? 'at most ' : ($k === 'rows_right' || $k === 'caught' ? 'at least ' : '')) . TARGETS[$k] . '%</td><td class="' . ['target met' => 'met', 'target missed' => 'missed', 'too few files' => 'few', 'not measured' => 'not'][$vd] . '">' . ucfirst($vd) . '</td></tr>'; }
+    $h .= '</table><h3>Each field on its own</h3><table><tr><th>Field</th><th>Right in genuine files that were read</th></tr>';
+    foreach ($FIELDS as $k => $label) $h .= "<tr><td>$label</td><td>" . ($x['fields'][$k]['n'] ? $pc($x['fields'][$k]) : 'not measured') . '</td></tr>';
     $h .= '</table>';
 }
 $h .= '<h2>By kind of file</h2><table><tr><th>Kind</th><th>Files</th><th>Figures right</th><th>False alarms</th><th>Caught</th></tr>';
 foreach ($types as $k => $set) { $x = measure($set); $h .= '<tr><td>' . e($k) . '</td><td>' . count($set) . '</td><td>' . $pc($x['figures_right']) . '</td><td>' . $pc($x['false_alarms']) . '</td><td>' . $pc($x['caught']) . '</td></tr>'; }
-$h .= '</table><h2>Every case</h2><div class="wide"><table><tr><th>Case</th><th>Kind</th><th>Outcome</th><th>Figures wrong</th><th>Rows right</th><th>Signs found</th><th>Time</th></tr>';
-foreach ($out as $r) $h .= '<tr><td>' . e($r['id']) . '<small><code>' . substr($r['sha256'], 0, 16) . '</code></small></td><td>' . e($r['kind']) . '</td><td class="' . strtok($r['result'], ' ') . '">' . e(ucfirst($r['result'])) . ($r['message'] ? '<small>' . e($r['message']) . '</small>' : '') . '</td><td>' . e(implode(', ', array_keys($r['figures'], false, true)) ?: '–') . '</td><td>' . ($r['rows_expected'] === null ? 'not measured' : "{$r['rows_right']} of {$r['rows_expected']}" . ($r['rows_extra'] ? ", {$r['rows_extra']} extra" : '')) . '</td><td>' . e(implode(', ', array_map('words', array_map('strtolower', $r['signs']))) ?: 'none') . '</td><td>' . ($r['seconds'] ?? '–') . ' s</td></tr>';
-$h .= '</table></div><h2>How to read this</h2><ul><li>“Likely” is the 95% range for files like these. Few files give a wide range. Files from one customer are alike, so the true range is wider.</li><li>A pass needs at least ' . TARGETS['files_per_bank'] . ' genuine and ' . TARGETS['files_per_bank'] . ' altered files of that bank.</li><li>“Unclear” means a warning appeared, but only because the file was misread. It counts as not caught.</li><li>The altered files are ones people chose to make. Real fraud may use other methods, and a fully rebuilt statement can pass.</li><li>The issuing banks did not take part.</li></ul><h2>Run details</h2><table>';
+$h .= '</table><h2>Every case</h2><div class="wide"><table><tr><th>Case</th><th>Kind</th><th>Outcome</th><th>Fields wrong</th><th>Rows right</th><th>Signs found</th><th>Time</th></tr>';
+foreach ($out as $r) $h .= '<tr><td>' . e($r['id']) . '<small><code>' . substr($r['sha256'], 0, 16) . '</code></small></td><td>' . e($r['kind']) . ($r['scan_confidence'] ? "<small>scan, confidence {$r['scan_confidence']['average']}% average, {$r['scan_confidence']['lowest']}% lowest</small>" : '') . '</td><td class="' . strtok($r['result'], ' ') . '">' . e(ucfirst($r['result'])) . ($r['message'] ? '<small>' . e($r['message']) . '</small>' : '') . '</td><td>' . e(implode(', ', array_map(fn($k) => $FIELDS[$k], array_keys($r['named_right'] + $r['figures'], false, true))) ?: '–') . '</td><td>' . ($r['rows_expected'] === null ? 'not measured' : "{$r['rows_right']} of {$r['rows_expected']}" . ($r['rows_extra'] ? ", {$r['rows_extra']} extra" : '')) . '</td><td>' . e(implode(', ', array_map('words', array_map('strtolower', $r['signs']))) ?: 'none') . '</td><td>' . ($r['seconds'] ?? '–') . ' s</td></tr>';
+$h .= '</table></div><h2>How to read this</h2><ul><li>“Likely” is the 95% range for files like these. Few files give a wide range. Files from one customer are alike, so the true range is wider.</li><li>A pass needs at least ' . TARGETS['files_per_bank'] . ' genuine and ' . TARGETS['files_per_bank'] . ' altered files of that bank.</li><li>“Unclear” means a warning appeared, but only because the file was misread. It counts as not caught.</li><li>“Each field on its own” has no targets. A row counts as wrong in every field if neither its balance nor its date and amount together match a row that was read. Extra rows count only in “Rows exactly right”.</li><li>Scan confidence is the text reader’s own opinion. It is not proof that a figure is right.</li><li>The altered files are ones people chose to make. Real fraud may use other methods, and a fully rebuilt statement can pass.</li><li>The issuing banks did not take part.</li></ul><h2>Run details</h2><table>';
 foreach ($facts as $k => $x) $h .= '<tr><th>' . e($k) . '</th><td><code>' . e($x) . '</code></td></tr>';
 file_put_contents("$to/report.html", $h . '</table></html>');
 
 echo "\n";
-foreach ($m as $b => $x) { echo "$b: {$x['genuine']} genuine, {$x['altered']} altered\n"; foreach ($MEASURES as $k => $label) printf("  %-40s %-22s %s\n", $label, $x[$k]['n'] ? number_format($x[$k]['rate'], 1) . "% ({$x[$k]['k']} of {$x[$k]['n']})" : '-', $verdicts[$b][$k]); }
+foreach ($m as $b => $x) { echo "$b: {$x['genuine']} genuine, {$x['altered']} altered\n"; foreach ($MEASURES as $k => $label) printf("  %-40s %-22s %s\n", $label, $x[$k]['n'] ? number_format($x[$k]['rate'], 1) . "% ({$x[$k]['k']} of {$x[$k]['n']})" : '-', $verdicts[$b][$k]); echo "  Each field on its own:\n"; foreach ($FIELDS as $k => $label) printf("  %-40s %s\n", $label, $x['fields'][$k]['n'] ? number_format($x['fields'][$k]['rate'], 1) . "% ({$x['fields'][$k]['k']} of {$x['fields'][$k]['n']})" : 'not measured'); }
 echo ($demo ? "\nINVENTED FILES: this is not evidence about real statements." : '') . "\nReport: " . realpath("$to/report.html") . "\n";
 exit(array_intersect(array_merge(...array_map('array_values', array_values($verdicts))), ['target missed']) ? 1 : 0);

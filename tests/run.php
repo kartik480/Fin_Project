@@ -470,6 +470,23 @@ else {
     $vh = file_get_contents(dirname($vp) . '/report.html');
     ok('accuracy report says invented, and holds no descriptions or account numbers', str_contains($vh, 'These files are invented') && !preg_match('/SALARY|GROCERY|4321|EXAMPLE TEXTILES/', $vh . file_get_contents($vp)));
 }
+if ($vr) ok('accuracy tool: each field is measured on its own', array_map(fn($x) => "{$x['k']}/{$x['n']}", $vb['fields']) === ['bank_shown' => '2/2', 'account_last4' => '2/2', 'ifsc_shown' => '2/2', 'transactions' => '2/2', 'opening' => '2/2', 'closing' => '2/2', 'debits' => '2/2', 'credits' => '2/2', 'date' => '64/64', 'amounts' => '64/64', 'balance' => '64/64', 'narration' => '64/64'] && !str_contains($vh . file_get_contents($vp), 'HDFC0000000'));
+// Wrong answers on purpose: every fault must show in its own field and in no other
+$vi = "$vd/in"; mkdir("$vi/files", 0700, true); putenv("FINTRUST_VALIDATION_IN=$vi"); putenv("FINTRUST_VALIDATION_OUT=$vd/two"); mkdir("$vd/two");
+$old = 'id,bank,kind,file,locked,consent,checked_by,transactions,opening,closing,debits,credits,adds_up,change,rows_file'; $line = 'T-1,Test,genuine,clean.csv,no,INVENTED,test,25,18450.50,65065.18,83168.82,129783.50,yes,,rows.csv';
+copy("$S/clean.csv", "$vi/files/clean.csv"); $csv = file_get_contents("$S/clean.csv");
+foreach (['03/04/2026,UPI-TEST' => '04/04/2026,UPI-TEST', '"8,750.00","","50,281.72"' => '"8,751.00","","50,281.72"', '"45,281.72"' => '"45,281.73"', 'UPI-DEMO FRIEND-9002,"","1,295.07"' => 'UPI-OTHER FRIEND-9002,"","1,295.07"', '17/04/2026,IMPS P2A SAMPLE RENT,"11,000.00","","35,576.79"' => '18/04/2026,IMPS P2A SAMPLE RENT,"11,000.01","","35,576.78"', 'IMPS P2A SAMPLE RENT,"11,000.00","","50,621.49"' => 'imps  p2a samplerent,"11,000.00","","50,621.49"'] as $a => $b) $csv = str_replace($a, $b, $csv, $hits) and $hits === 1 || exit("Test file changed: $a\n");
+file_put_contents("$vi/files/rows.csv", $csv);
+$case = function (string $text) use ($vi, $vd, $go2): array { file_put_contents("$vi/cases.csv", $text); foreach (glob("$vd/two/v*/*") as $f) unlink($f); foreach (glob("$vd/two/v*") as $f) rmdir($f); $o = $go2()[1]; $p = glob("$vd/two/v*/results.json")[0] ?? ''; return [$o, $p ? json_decode(file_get_contents($p), true) : null]; };
+[$o1, $x] = $case("$old,bank_shown,account_last4,ifsc_shown\n$line,ICICI Bank,1235,HDFC0000001\n"); $x = $x['by_bank']['Test'] ?? null; $n = array_map(fn($y) => "{$y['k']}/{$y['n']}", $x['fields'] ?? []);
+ok('accuracy tool: a wrong field is counted in that field only', $x && [$n['bank_shown'], $n['account_last4'], $n['ifsc_shown'], $n['transactions'], $n['closing']] === ['0/1', '0/1', '0/1', '1/1', '1/1'] && [$n['date'], $n['amounts'], $n['balance'], $n['narration']] === ['23/25', '23/25', '23/25', '23/25'] && $x['rows_right']['k'] === 21);
+[, $x] = $case("$old\n$line\n"); $x = $x['by_bank']['Test'] ?? null;
+ok('accuracy tool: an older register still works', $x && $x['fields']['ifsc_shown']['n'] === 0 && $x['fields']['date']['n'] === 25 && $x['figures_right']['k'] === 1);
+[$o2] = $case("$old,bank_shown,account_last4,ifsc_shown\n$line,HDFC,00000000001234,HDFC123\n");
+ok('accuracy tool: a full account number or a misspelt bank is refused', str_contains($o2, 'exactly 4 digits') && str_contains($o2, 'bank_shown must be one of') && str_contains($o2, 'ifsc_shown must look like') && !str_contains($o2, '00001234'));
+if (Statement::run([$tess, '--version'])[0] !== 0) echo "NOT RUN  scan confidence in the accuracy tool: Tesseract is not installed\n";
+else { copy($scanned, "$vi/files/scan.pdf"); [, $x] = $case("$old\nT-2,Test,altered,scan.pdf,no,INVENTED,test,25,18450.50,65065.18,83168.82,169783.50,no,Salary raised,\n"); $x = $x['cases'][0]['scan_confidence'] ?? []; ok('accuracy tool: scan confidence is recorded', ($x['average'] ?? 0) > ($x['lowest'] ?? 100) && $x['average'] <= 100); }
+putenv('FINTRUST_VALIDATION_IN'); foreach ([...glob("$vd/two/v*/*"), ...glob("$vi/files/*"), "$vi/cases.csv"] as $f) unlink($f); foreach ([...glob("$vd/two/v*"), "$vd/two", "$vi/files", $vi] as $f) rmdir($f);
 putenv('FINTRUST_VALIDATION_OUT');
 foreach (glob("$vd/v*/*") as $f) unlink($f); foreach (glob("$vd/v*") as $f) rmdir($f); rmdir($vd);
 

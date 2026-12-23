@@ -27,6 +27,11 @@ Measures how well the program reads real statements and catches altered ones. On
 | `adds_up` | `yes` if the figures a person sees are consistent, otherwise `no` |
 | `change` | For altered files: what was changed |
 | `rows_file` | Optional: the same statement downloaded from the bank as CSV or .xlsx, in `validation/files/`. It allows a check of every row |
+| `bank_shown` | Optional: the bank the statement names, in full, such as `HDFC Bank`, `State Bank of India` or `ICICI Bank` |
+| `account_last4` | Optional: only the last 4 digits of the account number, never the whole number |
+| `ifsc_shown` | Optional: the IFSC printed on the statement |
+
+The last three columns may be left out, so an older register still works. An empty cell means "not measured". Excel removes zeros at the front of a number, so format `account_last4` as text.
 
 **Never copy the figures from this program's own result.** That would only compare the program with itself. For an altered file, write the figures as the altered page shows them, and add up `debits` and `credits` yourself.
 
@@ -53,6 +58,10 @@ The first uses invented files, to try the tool. The second uses your register. E
 | Genuine files with a false alarm | at most 5% |
 | Altered files caught | at least 90% |
 | Genuine files that could not be read | at most 5% |
+
+The report also shows each field on its own, without a target: bank, last 4 account digits, IFSC, number of transactions, opening, closing, both totals, and for each row its date, debit and credit, balance and description. Rows are measured only for cases with a `rows_file`. A bank may word a description differently in its CSV than in its PDF, so look at the file before calling a low description rate a reading fault. For scans, the report shows the text reader's confidence.
+
+The IFSC is read only for banks the program knows, and only when it is in the statement's heading.
 
 A pass also needs 30 genuine and 30 altered files of that bank. Thirty clean files out of 30 still leaves room for a true error rate of about 11%, so more files give stronger evidence.
 
