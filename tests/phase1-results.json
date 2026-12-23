@@ -1,0 +1,3387 @@
+{
+    "about": "INVENTED FILES in the style of three banks. Not evidence about real statements.",
+    "banks": {
+        "HDFC": {
+            "measures": {
+                "genuine": 8,
+                "altered": 10,
+                "figures_right": {
+                    "k": 2,
+                    "n": 8,
+                    "rate": 25,
+                    "low": 7.1477688858027655,
+                    "high": 59.073012089741084
+                },
+                "rows_right": {
+                    "k": 312,
+                    "n": 337,
+                    "rate": 92.58160237388724,
+                    "low": 89.27832135385698,
+                    "high": 94.92501532805039
+                },
+                "reconciled": {
+                    "k": 10,
+                    "n": 18,
+                    "rate": 55.55555555555556,
+                    "low": 33.71606942825163,
+                    "high": 75.44076889861087
+                },
+                "false_alarms": {
+                    "k": 5,
+                    "n": 8,
+                    "rate": 62.5,
+                    "low": 30.573785458380183,
+                    "high": 86.31582405384789
+                },
+                "caught": {
+                    "k": 1,
+                    "n": 10,
+                    "rate": 10,
+                    "low": 1.7875749515721129,
+                    "high": 40.41563854975721
+                },
+                "refused": {
+                    "k": 0,
+                    "n": 8,
+                    "rate": 0,
+                    "low": 0,
+                    "high": 32.44156195108769
+                },
+                "fields": {
+                    "bank_shown": {
+                        "k": 8,
+                        "n": 8,
+                        "rate": 100,
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
+                    },
+                    "account_last4": {
+                        "k": 7,
+                        "n": 8,
+                        "rate": 87.5,
+                        "low": 52.91051942301385,
+                        "high": 97.75830911367038
+                    },
+                    "ifsc_shown": {
+                        "k": 8,
+                        "n": 8,
+                        "rate": 100,
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
+                    },
+                    "period_from": {
+                        "k": 7,
+                        "n": 8,
+                        "rate": 87.5,
+                        "low": 52.91051942301385,
+                        "high": 97.75830911367038
+                    },
+                    "period_to": {
+                        "k": 0,
+                        "n": 8,
+                        "rate": 0,
+                        "low": 0,
+                        "high": 32.44156195108769
+                    },
+                    "salary_rows": {
+                        "k": 6,
+                        "n": 8,
+                        "rate": 75,
+                        "low": 40.926987910258916,
+                        "high": 92.85223111419724
+                    },
+                    "emi_rows": {
+                        "k": 0,
+                        "n": 8,
+                        "rate": 0,
+                        "low": 0,
+                        "high": 32.44156195108769
+                    },
+                    "transactions": {
+                        "k": 7,
+                        "n": 8,
+                        "rate": 87.5,
+                        "low": 52.91051942301385,
+                        "high": 97.75830911367038
+                    },
+                    "opening": {
+                        "k": 2,
+                        "n": 8,
+                        "rate": 25,
+                        "low": 7.1477688858027655,
+                        "high": 59.073012089741084
+                    },
+                    "closing": {
+                        "k": 7,
+                        "n": 8,
+                        "rate": 87.5,
+                        "low": 52.91051942301385,
+                        "high": 97.75830911367038
+                    },
+                    "debits": {
+                        "k": 7,
+                        "n": 8,
+                        "rate": 87.5,
+                        "low": 52.91051942301385,
+                        "high": 97.75830911367038
+                    },
+                    "credits": {
+                        "k": 7,
+                        "n": 8,
+                        "rate": 87.5,
+                        "low": 52.91051942301385,
+                        "high": 97.75830911367038
+                    },
+                    "date": {
+                        "k": 313,
+                        "n": 336,
+                        "rate": 93.15476190476191,
+                        "low": 89.93816154897063,
+                        "high": 95.39571164371678
+                    },
+                    "amounts": {
+                        "k": 312,
+                        "n": 336,
+                        "rate": 92.85714285714286,
+                        "low": 89.59197815383322,
+                        "high": 95.1533855685598
+                    },
+                    "balance": {
+                        "k": 313,
+                        "n": 336,
+                        "rate": 93.15476190476191,
+                        "low": 89.93816154897063,
+                        "high": 95.39571164371678
+                    },
+                    "narration": {
+                        "k": 120,
+                        "n": 336,
+                        "rate": 35.714285714285715,
+                        "low": 30.77877892338408,
+                        "high": 40.97276650248491
+                    }
+                },
+                "seconds_typical": 0.64,
+                "seconds_slowest_5_percent": 4.13
+            },
+            "cases": [
+                {
+                    "id": "HDFC-PDF",
+                    "bank": "HDFC Bank",
+                    "kind": "genuine",
+                    "sha256": "309d742c60d60508e1f6f72c837d73f99f9af36a13e00c03b4fac92d13b44a45",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.66,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK"
+                    ],
+                    "result": "false alarm",
+                    "checks": {
+                        "right": 12,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-SCAN",
+                    "bank": "HDFC Bank",
+                    "kind": "genuine",
+                    "sha256": "c2a3d1ea9029b1d9cb0254a438216daa28258208d6cc6bb73a74fc2cf1334625",
+                    "format": "PDF",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 4.13,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 33,
+                        "average": 93
+                    },
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "SCAN_AMOUNT_UNSURE"
+                    ],
+                    "result": "false alarm",
+                    "checks": {
+                        "right": 12,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-PNG",
+                    "bank": "HDFC Bank",
+                    "kind": "genuine",
+                    "sha256": "6d3f29f8795070fbc98d4d0f0c387b251b6876a362686f396412348c86e92e47",
+                    "format": "PNG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.44,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 48,
+                        "average": 93
+                    },
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK"
+                    ],
+                    "result": "false alarm",
+                    "checks": {
+                        "right": 12,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-JPG",
+                    "bank": "HDFC Bank",
+                    "kind": "genuine",
+                    "sha256": "d9458a8838bd8c0fc5a2352d7ded6d552432668d6963ef2c7ef6802f4185df39",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.36,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 33,
+                        "average": 92
+                    },
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK"
+                    ],
+                    "result": "false alarm",
+                    "checks": {
+                        "right": 12,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-PHOTO-GOOD",
+                    "bank": "HDFC Bank",
+                    "kind": "genuine",
+                    "sha256": "f5f0a9490799911a8168f446bad1409e2bf36b13fde7f329afd686a6e1cc8393",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.4,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 62,
+                        "average": 93
+                    },
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK"
+                    ],
+                    "result": "false alarm",
+                    "checks": {
+                        "right": 11,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-PHOTO-POOR",
+                    "bank": "HDFC Bank",
+                    "kind": "genuine",
+                    "sha256": "9d84c1703c2e106aecb25fc6d2c3469de4a409b2e890d5b785acc5768be0c946",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.3,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": false,
+                        "opening": false,
+                        "closing": false,
+                        "debits": false,
+                        "credits": false
+                    },
+                    "figures_right": false,
+                    "rows_expected": 24,
+                    "rows_right": 0,
+                    "rows_extra": 1,
+                    "fields_right": {
+                        "date": 1,
+                        "amounts": 0,
+                        "balance": 1,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": false,
+                        "ifsc_shown": true,
+                        "period_from": false,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 0,
+                        "average": 78
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [
+                        "SCAN_AMOUNT_UNSURE",
+                        "ROWS_UNREAD",
+                        "UNUSUAL_NARRATION"
+                    ],
+                    "result": "clean",
+                    "checks": {
+                        "right": 3,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-XLSX",
+                    "bank": "HDFC Bank",
+                    "kind": "genuine",
+                    "sha256": "13478552385123ff102cdf2bc21669b6dba941eb32d3225e6c5a5557b24376c8",
+                    "format": "XLSX",
+                    "type": "xlsx",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.01,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 15,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-CSV",
+                    "bank": "HDFC Bank",
+                    "kind": "genuine",
+                    "sha256": "efc6d54be77f5f0b95a0275eb5f94fac0fd60ef465cd0eaf1651d82b22914b91",
+                    "format": "CSV",
+                    "type": "csv",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.01,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 15,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-AMOUNT",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "ade0e3c7bce042121543798f492019da1ac0fdfc786ee2c966df368f74d0fa48",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.58,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "unclear",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-BALANCES",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "e596c74be4dfe18394951d7a15583a7ca5edc79ceba1650631f6cf0084501f0c",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.64,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "unclear",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-ROW-GONE",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "3eb4d3617a0976f87b021e6c262b041e10cbdbb9afb76cd664e0ef1b6290d268",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.56,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 59,
+                    "rows_right": 59,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 59,
+                        "amounts": 59,
+                        "balance": 59,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK"
+                    ],
+                    "result": "unclear",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-WHITE-BOX",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "a0b2fba711282ba3078da817f3fa012417bb16998e01ac7ff9754d0d0240a30b",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.55,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": false,
+                        "credits": false
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 59,
+                    "rows_extra": 1,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 59,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "TEXT_OVERLAP"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 10,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "HDFC-ALT-REBUILT",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "8ad24fffe04e930e0deaf699ff1c54fbdaef735e560451a4099672002f0d7759",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.6,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "unclear",
+                    "checks": {
+                        "right": 12,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-REBUILT-SCAN",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "a101a01aef290ea656b986572ecca9ae0503e6e720ad05046fa9d373b559d13e",
+                    "format": "PDF",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 3.97,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 33,
+                        "average": 93
+                    },
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "SCAN_AMOUNT_UNSURE",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "unclear",
+                    "checks": {
+                        "right": 12,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-PERIOD",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "1c1bc9a269adfe622d911b5350cce2eed734b399534925bcde2664b41f0f6bad",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.55,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": false,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK"
+                    ],
+                    "result": "unclear",
+                    "checks": {
+                        "right": 11,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-PHOTO-AMOUNT",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "536b7b7c883eda707a490e5c8257678435c98c4989e907b3164eea7c3f2c0ce4",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.41,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 22,
+                        "average": 92
+                    },
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "unclear",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-PHOTO-BALANCES",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "a09bf5f0137685c132ef94af0b8d70c06582866b4e293d66e74d5c27fab0ac0d",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.44,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": false,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 22,
+                        "average": 92
+                    },
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "unclear",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "HDFC-ALT-CSV",
+                    "bank": "HDFC Bank",
+                    "kind": "altered",
+                    "sha256": "6912018ee1c27fcb1b690da3955ba79bc32dd5b64fa40c833ed9f633abac973c",
+                    "format": "CSV",
+                    "type": "csv",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.01,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [
+                        "PAY_CHANGED"
+                    ],
+                    "result": "missed",
+                    "checks": {
+                        "right": 15,
+                        "of": 17
+                    },
+                    "pass": false
+                }
+            ]
+        },
+        "SBI": {
+            "measures": {
+                "genuine": 10,
+                "altered": 9,
+                "figures_right": {
+                    "k": 6,
+                    "n": 8,
+                    "rate": 75,
+                    "low": 40.926987910258916,
+                    "high": 92.85223111419724
+                },
+                "rows_right": {
+                    "k": 313,
+                    "n": 408,
+                    "rate": 76.7156862745098,
+                    "low": 72.37696374829358,
+                    "high": 80.55600854008138
+                },
+                "reconciled": {
+                    "k": 15,
+                    "n": 17,
+                    "rate": 88.23529411764706,
+                    "low": 65.66315750229009,
+                    "high": 96.71209199870792
+                },
+                "false_alarms": {
+                    "k": 2,
+                    "n": 8,
+                    "rate": 25,
+                    "low": 7.1477688858027655,
+                    "high": 59.073012089741084
+                },
+                "caught": {
+                    "k": 3,
+                    "n": 9,
+                    "rate": 33.33333333333333,
+                    "low": 12.058159868274291,
+                    "high": 64.58026525009102
+                },
+                "refused": {
+                    "k": 2,
+                    "n": 10,
+                    "rate": 20,
+                    "low": 5.668094798069332,
+                    "high": 50.98431532792765
+                },
+                "fields": {
+                    "bank_shown": {
+                        "k": 8,
+                        "n": 8,
+                        "rate": 100,
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
+                    },
+                    "account_last4": {
+                        "k": 6,
+                        "n": 8,
+                        "rate": 75,
+                        "low": 40.926987910258916,
+                        "high": 92.85223111419724
+                    },
+                    "ifsc_shown": {
+                        "k": 5,
+                        "n": 8,
+                        "rate": 62.5,
+                        "low": 30.573785458380183,
+                        "high": 86.31582405384789
+                    },
+                    "period_from": {
+                        "k": 7,
+                        "n": 8,
+                        "rate": 87.5,
+                        "low": 52.91051942301385,
+                        "high": 97.75830911367038
+                    },
+                    "period_to": {
+                        "k": 0,
+                        "n": 8,
+                        "rate": 0,
+                        "low": 0,
+                        "high": 32.44156195108769
+                    },
+                    "salary_rows": {
+                        "k": 0,
+                        "n": 8,
+                        "rate": 0,
+                        "low": 0,
+                        "high": 32.44156195108769
+                    },
+                    "emi_rows": {
+                        "k": 6,
+                        "n": 8,
+                        "rate": 75,
+                        "low": 40.926987910258916,
+                        "high": 92.85223111419724
+                    },
+                    "transactions": {
+                        "k": 6,
+                        "n": 8,
+                        "rate": 75,
+                        "low": 40.926987910258916,
+                        "high": 92.85223111419724
+                    },
+                    "opening": {
+                        "k": 7,
+                        "n": 8,
+                        "rate": 87.5,
+                        "low": 52.91051942301385,
+                        "high": 97.75830911367038
+                    },
+                    "closing": {
+                        "k": 8,
+                        "n": 8,
+                        "rate": 100,
+                        "low": 67.55843804891231,
+                        "high": 99.99999999999999
+                    },
+                    "debits": {
+                        "k": 6,
+                        "n": 8,
+                        "rate": 75,
+                        "low": 40.926987910258916,
+                        "high": 92.85223111419724
+                    },
+                    "credits": {
+                        "k": 6,
+                        "n": 8,
+                        "rate": 75,
+                        "low": 40.926987910258916,
+                        "high": 92.85223111419724
+                    },
+                    "date": {
+                        "k": 313,
+                        "n": 372,
+                        "rate": 84.13978494623656,
+                        "low": 80.08113085206419,
+                        "high": 87.50053120982572
+                    },
+                    "amounts": {
+                        "k": 349,
+                        "n": 372,
+                        "rate": 93.81720430107528,
+                        "low": 90.8935526076783,
+                        "high": 95.84511602293631
+                    },
+                    "balance": {
+                        "k": 349,
+                        "n": 372,
+                        "rate": 93.81720430107528,
+                        "low": 90.8935526076783,
+                        "high": 95.84511602293631
+                    },
+                    "narration": {
+                        "k": 120,
+                        "n": 372,
+                        "rate": 32.25806451612903,
+                        "low": 27.709846891633113,
+                        "high": 37.16897439903828
+                    }
+                },
+                "seconds_typical": 0.57,
+                "seconds_slowest_5_percent": 4.4
+            },
+            "cases": [
+                {
+                    "id": "SBI-PDF",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "22ee4bdc2fda80a1fc3929b764c74470e7081e0a90e194f9c9b1e72869c50542",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.57,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 14,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-SCAN",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "4ec758d66ef56c69f88153dc924041db99f9cbfbaab1c19e777fbd6635cfd5e9",
+                    "format": "PDF",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 4.4,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": false,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 32,
+                        "average": 94
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-PNG",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "fd5e35ab951f3a24307980669260f58f8d2c31a58a7b3c40ca19e893559fa9d0",
+                    "format": "PNG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.52,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": false,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 59,
+                        "average": 94
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-JPG",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "a1ce8de17ba0726b5203d7314194abaac8c6370ba1f5f04219adef6308611317",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.55,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": false,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 32,
+                        "average": 94
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-PHOTO-GOOD",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "d351a0794890c9d268e2f5c44fc90580abb35095b555d1213c32a8a2c5a01bab",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.49,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": false,
+                        "opening": true,
+                        "closing": true,
+                        "debits": false,
+                        "credits": false
+                    },
+                    "figures_right": false,
+                    "rows_expected": 24,
+                    "rows_right": 22,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 22,
+                        "amounts": 22,
+                        "balance": 22,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 0,
+                        "average": 92
+                    },
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "ROWS_UNREAD"
+                    ],
+                    "result": "false alarm",
+                    "checks": {
+                        "right": 6,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-PHOTO-POOR",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "5943db8d7fe8974a88639f78e54584c74ca029806914ccb6885564c3ec480655",
+                    "format": "JPG",
+                    "type": null,
+                    "outcome": "refused",
+                    "message": "No transactions could be read from this file. Its layout is not supported yet.",
+                    "seconds": 1.29,
+                    "pages": null,
+                    "figures": [],
+                    "figures_right": null,
+                    "rows_expected": null,
+                    "rows_right": null,
+                    "rows_extra": null,
+                    "fields_right": [],
+                    "named_right": [],
+                    "scan_confidence": null,
+                    "adds_up_right": null,
+                    "alarm": null,
+                    "signs": [],
+                    "result": "refused",
+                    "checks": null,
+                    "pass": false
+                },
+                {
+                    "id": "SBI-XLSX",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "4c368868dc72a9ec8a9789471e701e221c8a0032542d41c6b88dba560983c47c",
+                    "format": "XLSX",
+                    "type": "xlsx",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.02,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": false,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 14,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-CSV",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "02c9f93e4a8e7a01ec44319522f3b366bfd72498f2d8daac90ddbf676f116333",
+                    "format": "CSV",
+                    "type": "csv",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.01,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": false,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 14,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-PDF-DATE-2-LINES",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "2e01a9d94a051fcf6868f1faf1d2a98bfe527016a39bee763d94cacf7045503f",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.56,
+                    "pages": 3,
+                    "figures": {
+                        "transactions": false,
+                        "opening": false,
+                        "closing": true,
+                        "debits": false,
+                        "credits": false
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 3,
+                    "rows_extra": 36,
+                    "fields_right": {
+                        "date": 3,
+                        "amounts": 39,
+                        "balance": 39,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": false,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "DATES_OUT_OF_ORDER",
+                        "FUTURE_DATE"
+                    ],
+                    "result": "false alarm",
+                    "checks": {
+                        "right": 4,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-XLS-TEXT",
+                    "bank": "State Bank of India",
+                    "kind": "genuine",
+                    "sha256": "6823952a3e89af4df32e7b66180bc3376658457a63c30d8e3ed7d3d9ab23be94",
+                    "format": "XLS",
+                    "type": null,
+                    "outcome": "refused",
+                    "message": "Upload a PDF, CSV, Excel (.xlsx), JPG or PNG statement.",
+                    "seconds": 0,
+                    "pages": null,
+                    "figures": [],
+                    "figures_right": null,
+                    "rows_expected": null,
+                    "rows_right": null,
+                    "rows_extra": null,
+                    "fields_right": [],
+                    "named_right": [],
+                    "scan_confidence": null,
+                    "adds_up_right": null,
+                    "alarm": null,
+                    "signs": [],
+                    "result": "refused",
+                    "checks": null,
+                    "pass": false
+                },
+                {
+                    "id": "SBI-ALT-AMOUNT",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "6ef58faeb0732c8a2fdedd2c0b1829682652dfa4b2d904a40c73744507891782",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.59,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 14,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "SBI-ALT-ROW-GONE",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "be8c9a4aadefcb6f155bac609ebe1efc8f64ef86e2145d9facd9e7cce749f16a",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.57,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 59,
+                    "rows_right": 59,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 59,
+                        "amounts": 59,
+                        "balance": 59,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "missed",
+                    "checks": {
+                        "right": 14,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-ALT-WHITE-BOX",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "63033523f6abd470283560ade4ac75d2088bab2c25874fcb56df3d2a8f5320ca",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.53,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": false,
+                        "credits": false
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 59,
+                    "rows_extra": 1,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 59,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "TEXT_OVERLAP"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 11,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "SBI-ALT-REBUILT",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "0b9601c598f1542bce5134bedcb94e3cd9b97fa2764e774c2f987296144d3665",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.57,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "missed",
+                    "checks": {
+                        "right": 14,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-ALT-REBUILT-SCAN",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "8c52ce8753224cc46ff0f67ffdd23e6f256bc8a2d2a656b787cbe5a4868cef92",
+                    "format": "PDF",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 4.26,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": false,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 32,
+                        "average": 94
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "missed",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-ALT-PERIOD",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "5b1fb7a6e417307d4ab604d547ef0395a5fc8aa663094a8dbaed7fe0f6d9a67d",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.55,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": false,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "missed",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-ALT-PHOTO-AMOUNT",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "4a53749ccf9b586548ee9ee926784e663c2c3c7ccf3ac2bf03e3c157cd0aa645",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.5,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": false,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 40,
+                        "average": 94
+                    },
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "SBI-ALT-PHOTO-BALANCES",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "ca615de838432e87e03ce26c95573a1c2b3fccf3c797aedb130298981015e82b",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.42,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 0
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": false,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 40,
+                        "average": 93
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [
+                        "SCAN_AMOUNT_UNSURE"
+                    ],
+                    "result": "missed",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "SBI-ALT-CSV",
+                    "bank": "State Bank of India",
+                    "kind": "altered",
+                    "sha256": "25ea9e58e8e595e79ef37782e43f13e272c611c82fc9871df0a589cbb17e5c52",
+                    "format": "CSV",
+                    "type": "csv",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.01,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": false,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "missed",
+                    "checks": {
+                        "right": 14,
+                        "of": 17
+                    },
+                    "pass": false
+                }
+            ]
+        },
+        "ICICI": {
+            "measures": {
+                "genuine": 8,
+                "altered": 10,
+                "figures_right": {
+                    "k": 6,
+                    "n": 7,
+                    "rate": 85.71428571428571,
+                    "low": 48.686549668097015,
+                    "high": 97.43210440510252
+                },
+                "rows_right": {
+                    "k": 307,
+                    "n": 312,
+                    "rate": 98.3974358974359,
+                    "low": 96.30395196222113,
+                    "high": 99.31359810084845
+                },
+                "reconciled": {
+                    "k": 16,
+                    "n": 17,
+                    "rate": 94.11764705882352,
+                    "low": 73.0174547964372,
+                    "high": 98.95398693548358
+                },
+                "false_alarms": {
+                    "k": 1,
+                    "n": 7,
+                    "rate": 14.285714285714285,
+                    "low": 2.567895594897479,
+                    "high": 51.31345033190299
+                },
+                "caught": {
+                    "k": 6,
+                    "n": 10,
+                    "rate": 60,
+                    "low": 31.266954745018634,
+                    "high": 83.18224187964901
+                },
+                "refused": {
+                    "k": 1,
+                    "n": 8,
+                    "rate": 12.5,
+                    "low": 2.2416908863296183,
+                    "high": 47.08948057698615
+                },
+                "fields": {
+                    "bank_shown": {
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
+                    },
+                    "account_last4": {
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
+                    },
+                    "ifsc_shown": {
+                        "k": 6,
+                        "n": 7,
+                        "rate": 85.71428571428571,
+                        "low": 48.686549668097015,
+                        "high": 97.43210440510252
+                    },
+                    "period_from": {
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
+                    },
+                    "period_to": {
+                        "k": 0,
+                        "n": 7,
+                        "rate": 0,
+                        "low": 0,
+                        "high": 35.433884297520656
+                    },
+                    "salary_rows": {
+                        "k": 6,
+                        "n": 7,
+                        "rate": 85.71428571428571,
+                        "low": 48.686549668097015,
+                        "high": 97.43210440510252
+                    },
+                    "emi_rows": {
+                        "k": 6,
+                        "n": 7,
+                        "rate": 85.71428571428571,
+                        "low": 48.686549668097015,
+                        "high": 97.43210440510252
+                    },
+                    "transactions": {
+                        "k": 6,
+                        "n": 7,
+                        "rate": 85.71428571428571,
+                        "low": 48.686549668097015,
+                        "high": 97.43210440510252
+                    },
+                    "opening": {
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
+                    },
+                    "closing": {
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
+                    },
+                    "debits": {
+                        "k": 6,
+                        "n": 7,
+                        "rate": 85.71428571428571,
+                        "low": 48.686549668097015,
+                        "high": 97.43210440510252
+                    },
+                    "credits": {
+                        "k": 7,
+                        "n": 7,
+                        "rate": 100,
+                        "low": 64.56611570247934,
+                        "high": 100
+                    },
+                    "date": {
+                        "k": 307,
+                        "n": 312,
+                        "rate": 98.3974358974359,
+                        "low": 96.30395196222113,
+                        "high": 99.31359810084845
+                    },
+                    "amounts": {
+                        "k": 307,
+                        "n": 312,
+                        "rate": 98.3974358974359,
+                        "low": 96.30395196222113,
+                        "high": 99.31359810084845
+                    },
+                    "balance": {
+                        "k": 307,
+                        "n": 312,
+                        "rate": 98.3974358974359,
+                        "low": 96.30395196222113,
+                        "high": 99.31359810084845
+                    },
+                    "narration": {
+                        "k": 303,
+                        "n": 312,
+                        "rate": 97.11538461538461,
+                        "low": 94.60950293113117,
+                        "high": 98.47513189847962
+                    }
+                },
+                "seconds_typical": 0.59,
+                "seconds_slowest_5_percent": 3.63
+            },
+            "cases": [
+                {
+                    "id": "ICICI-PDF",
+                    "bank": "ICICI Bank",
+                    "kind": "genuine",
+                    "sha256": "5be100589051f00a4f4d0d0e21896c293184d70f67bd901914bd7f81aa6199ff",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.67,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-SCAN",
+                    "bank": "ICICI Bank",
+                    "kind": "genuine",
+                    "sha256": "2d513513aedc1f250d7352f33421575809efc5c6300ccfee207e50e61f9c4e60",
+                    "format": "PDF",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 3.63,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 58
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 77,
+                        "average": 93
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [
+                        "SCAN_AMOUNT_UNSURE"
+                    ],
+                    "result": "clean",
+                    "checks": {
+                        "right": 15,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-PNG",
+                    "bank": "ICICI Bank",
+                    "kind": "genuine",
+                    "sha256": "be2e391043f0a7ba1260eff1edc7bed4fcd4f7f9eba3111663d4d7aaf0fe7d91",
+                    "format": "PNG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.24,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 24
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 73,
+                        "average": 93
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-JPG",
+                    "bank": "ICICI Bank",
+                    "kind": "genuine",
+                    "sha256": "b7b3e72f41a766a338f5ca8146024af4410525be9a740091d3c38f1a81cd6a7a",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.17,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 24
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 77,
+                        "average": 93
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-PHOTO-GOOD",
+                    "bank": "ICICI Bank",
+                    "kind": "genuine",
+                    "sha256": "2e07687437f9c31635ec4886f611b367b9405f675afb9e89452ff1657755d1bc",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.24,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": false,
+                        "opening": true,
+                        "closing": true,
+                        "debits": false,
+                        "credits": true
+                    },
+                    "figures_right": false,
+                    "rows_expected": 24,
+                    "rows_right": 19,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 19,
+                        "amounts": 19,
+                        "balance": 19,
+                        "narration": 17
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": false,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": false,
+                        "emi_rows": false
+                    },
+                    "scan_confidence": {
+                        "lowest": 46,
+                        "average": 93
+                    },
+                    "adds_up_right": false,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "TOTALS_MISMATCH",
+                        "ROWS_UNREAD"
+                    ],
+                    "result": "false alarm",
+                    "checks": {
+                        "right": 6,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-PHOTO-POOR",
+                    "bank": "ICICI Bank",
+                    "kind": "genuine",
+                    "sha256": "7adc1086bc76d64a4bcdf79c9b2ec5c2a0d4ac2015aa20f95b57124e12b1148f",
+                    "format": "JPG",
+                    "type": null,
+                    "outcome": "refused",
+                    "message": "No transactions could be read from this file. Its layout is not supported yet.",
+                    "seconds": 1.17,
+                    "pages": null,
+                    "figures": [],
+                    "figures_right": null,
+                    "rows_expected": null,
+                    "rows_right": null,
+                    "rows_extra": null,
+                    "fields_right": [],
+                    "named_right": [],
+                    "scan_confidence": null,
+                    "adds_up_right": null,
+                    "alarm": null,
+                    "signs": [],
+                    "result": "refused",
+                    "checks": null,
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-XLSX",
+                    "bank": "ICICI Bank",
+                    "kind": "genuine",
+                    "sha256": "47853df7a6c9104a17126bdbc845f67627f314c1beafc200d045c980a2e662e0",
+                    "format": "XLSX",
+                    "type": "xlsx",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.02,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-CSV",
+                    "bank": "ICICI Bank",
+                    "kind": "genuine",
+                    "sha256": "1de333d0ebdcf78592c620567d8d8657d321264b89bfb2212ce34cae0cb06b89",
+                    "format": "CSV",
+                    "type": "csv",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.01,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "clean",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-ALT-AMOUNT",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "5b37b7d1eb9251f1c6849a25694ff0c6922657c775c523ce0a943b7966df4169",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.55,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "TOTALS_MISMATCH",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "ICICI-ALT-BALANCES",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "67f890334eeda3f0ec39c5d024582bd1ecc2f4a8bbac448adbb9e945aa1df087",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.53,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "TOTALS_MISMATCH",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "ICICI-ALT-ROW-GONE",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "7cce4dcff3f0d67b6439a42922b830cd875ec90bc71717678dd8fbfb6b6973f1",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.54,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 59,
+                    "rows_right": 59,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 59,
+                        "amounts": 59,
+                        "balance": 59,
+                        "narration": 59
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "TOTALS_MISMATCH"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "ICICI-ALT-WHITE-BOX",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "4d3a578e7b94057881bef9d49edd9094286176cf3a298260a20fa8959b38bc5b",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.59,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": false,
+                        "credits": false
+                    },
+                    "figures_right": false,
+                    "rows_expected": 60,
+                    "rows_right": 59,
+                    "rows_extra": 1,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 59,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "TOTALS_MISMATCH",
+                        "TEXT_OVERLAP"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 13,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "ICICI-ALT-REBUILT",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "fef3ad7b03c189a8f75d6424a7b08935cfa3ad6ef8309aefd59fa2bc2b78d699",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.54,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [
+                        "PAY_CHANGED"
+                    ],
+                    "result": "missed",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-ALT-REBUILT-SCAN",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "ea75ac2cda3a46c8b76c526b065c6101b0224d45fcbb8cd47dd22a0220243364",
+                    "format": "PDF",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 3.5,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 58
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 63,
+                        "average": 93
+                    },
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [
+                        "SCAN_AMOUNT_UNSURE",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "missed",
+                    "checks": {
+                        "right": 15,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-ALT-PERIOD",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "000b42624dd338eba97cdbeab22e13a842fda16ee6ba06931eafe625f123df84",
+                    "format": "PDF",
+                    "type": "pdf",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.54,
+                    "pages": 2,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": false,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [],
+                    "result": "missed",
+                    "checks": {
+                        "right": 15,
+                        "of": 17
+                    },
+                    "pass": false
+                },
+                {
+                    "id": "ICICI-ALT-PHOTO-AMOUNT",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "ab631d1bc3e0f2464dd9ea2da0e5595c4539d3b7afdad10b889ad84121838899",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.18,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 24
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 76,
+                        "average": 93
+                    },
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "BALANCE_BREAK",
+                        "TOTALS_MISMATCH",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "ICICI-ALT-PHOTO-BALANCES",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "5ac03cfc527b0653b911c77fc92e65a5d6c916febd95e300e5edca82bc719abe",
+                    "format": "JPG",
+                    "type": "scan",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 1.3,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 24,
+                    "rows_right": 24,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 24,
+                        "amounts": 24,
+                        "balance": 24,
+                        "narration": 24
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": {
+                        "lowest": 76,
+                        "average": 93
+                    },
+                    "adds_up_right": true,
+                    "alarm": true,
+                    "signs": [
+                        "TOTALS_MISMATCH",
+                        "PAY_CHANGED"
+                    ],
+                    "result": "caught",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": true
+                },
+                {
+                    "id": "ICICI-ALT-CSV",
+                    "bank": "ICICI Bank",
+                    "kind": "altered",
+                    "sha256": "48526e5c5c42c07331a9f48b64233007ae1a467969412a3eeb1f7ad159c8191e",
+                    "format": "CSV",
+                    "type": "csv",
+                    "outcome": "read",
+                    "message": "",
+                    "seconds": 0.01,
+                    "pages": 1,
+                    "figures": {
+                        "transactions": true,
+                        "opening": true,
+                        "closing": true,
+                        "debits": true,
+                        "credits": true
+                    },
+                    "figures_right": true,
+                    "rows_expected": 60,
+                    "rows_right": 60,
+                    "rows_extra": 0,
+                    "fields_right": {
+                        "date": 60,
+                        "amounts": 60,
+                        "balance": 60,
+                        "narration": 60
+                    },
+                    "named_right": {
+                        "bank_shown": true,
+                        "account_last4": true,
+                        "ifsc_shown": true,
+                        "period_from": true,
+                        "period_to": false,
+                        "salary_rows": true,
+                        "emi_rows": true
+                    },
+                    "scan_confidence": null,
+                    "adds_up_right": true,
+                    "alarm": false,
+                    "signs": [
+                        "PAY_CHANGED"
+                    ],
+                    "result": "missed",
+                    "checks": {
+                        "right": 16,
+                        "of": 17
+                    },
+                    "pass": false
+                }
+            ]
+        }
+    },
+    "facts": {
+        "Run at": "23 Dec 2026, 17:25 IST",
+        "Files used": "INVENTED FILES. Not evidence about real statements.",
+        "Program code (SHA-256)": "2ddea0a6d3a66fb4257bd40834ae5423854e99b7b593caf1c3f6b44c15647d9c",
+        "System": "Windows, PHP 8.2.12, Poppler 26.09.0, Tesseract 5.5.6.20261219"
+    },
+    "duplicates": [
+        {
+            "id": "HDFC-DUP-0",
+            "what": "First upload",
+            "signs": [],
+            "pass": true,
+            "seconds": 0.75
+        },
+        {
+            "id": "HDFC-DUP-1",
+            "what": "Same file, same customer",
+            "signs": [
+                "REPEAT_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.6
+        },
+        {
+            "id": "HDFC-DUP-2",
+            "what": "Same file, another customer",
+            "signs": [
+                "REPEAT_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.59
+        },
+        {
+            "id": "HDFC-DUP-3",
+            "what": "Rebuilt statement, same customer sent the original before",
+            "signs": [
+                "DIFFERS_FROM_EARLIER_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.67
+        },
+        {
+            "id": "HDFC-DUP-4",
+            "what": "Same statement with one byte changed, another customer",
+            "signs": [],
+            "pass": false,
+            "seconds": 0.68
+        },
+        {
+            "id": "HDFC-DUP-5",
+            "what": "Scan of the same statement, another customer",
+            "signs": [],
+            "pass": false,
+            "seconds": 4.61
+        },
+        {
+            "id": "SBI-DUP-0",
+            "what": "First upload",
+            "signs": [],
+            "pass": true,
+            "seconds": 0.63
+        },
+        {
+            "id": "SBI-DUP-1",
+            "what": "Same file, same customer",
+            "signs": [
+                "REPEAT_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.6
+        },
+        {
+            "id": "SBI-DUP-2",
+            "what": "Same file, another customer",
+            "signs": [
+                "REPEAT_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.66
+        },
+        {
+            "id": "SBI-DUP-3",
+            "what": "Rebuilt statement, same customer sent the original before",
+            "signs": [
+                "DIFFERS_FROM_EARLIER_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.64
+        },
+        {
+            "id": "SBI-DUP-4",
+            "what": "Same statement with one byte changed, another customer",
+            "signs": [],
+            "pass": false,
+            "seconds": 0.7
+        },
+        {
+            "id": "SBI-DUP-5",
+            "what": "Scan of the same statement, another customer",
+            "signs": [],
+            "pass": false,
+            "seconds": 5.39
+        },
+        {
+            "id": "ICICI-DUP-0",
+            "what": "First upload",
+            "signs": [],
+            "pass": true,
+            "seconds": 0.63
+        },
+        {
+            "id": "ICICI-DUP-1",
+            "what": "Same file, same customer",
+            "signs": [
+                "REPEAT_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.59
+        },
+        {
+            "id": "ICICI-DUP-2",
+            "what": "Same file, another customer",
+            "signs": [
+                "REPEAT_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.57
+        },
+        {
+            "id": "ICICI-DUP-3",
+            "what": "Rebuilt statement, same customer sent the original before",
+            "signs": [
+                "DIFFERS_FROM_EARLIER_FILE"
+            ],
+            "pass": true,
+            "seconds": 0.63
+        },
+        {
+            "id": "ICICI-DUP-4",
+            "what": "Same statement with one byte changed, another customer",
+            "signs": [],
+            "pass": false,
+            "seconds": 0.67
+        },
+        {
+            "id": "ICICI-DUP-5",
+            "what": "Scan of the same statement, another customer",
+            "signs": [],
+            "pass": false,
+            "seconds": 3.8
+        }
+    ]
+}

@@ -30,8 +30,11 @@ Measures how well the program reads real statements and catches altered ones. On
 | `bank_shown` | Optional: the bank the statement names, in full, such as `HDFC Bank`, `State Bank of India` or `ICICI Bank` |
 | `account_last4` | Optional: only the last 4 digits of the account number, never the whole number |
 | `ifsc_shown` | Optional: the IFSC printed on the statement |
+| `period_from`, `period_to` | Optional: the period **printed** on the statement, such as `01/04/2026` |
+| `salary_rows` | Optional: numbers of the salary transactions, counted from 1 at the top, such as `1 21 41`. `none` if there are none |
+| `emi_rows` | Optional: the same for loan instalments |
 
-The last three columns may be left out, so an older register still works. An empty cell means "not measured". Excel removes zeros at the front of a number, so format `account_last4` as text.
+The last seven columns may be left out, or only the last four, so an older register still works. An empty cell means "not measured". Excel removes zeros at the front of a number, so format `account_last4` as text.
 
 **Never copy the figures from this program's own result.** That would only compare the program with itself. For an altered file, write the figures as the altered page shows them, and add up `debits` and `credits` yourself.
 
@@ -46,7 +49,7 @@ C:\xampp\php\php.exe tests\validate.php --demo
 C:\xampp\php\php.exe tests\validate.php
 ```
 
-The first uses invented files, to try the tool. The second uses your register. Each run makes a folder in `validation/results/` with `report.html` and `results.json`. They hold case codes, file fingerprints and results, but no names, account numbers or descriptions.
+The first uses invented files, to try the tool. `php -d extension=gd -d extension=zip tests/phase1.php` runs a larger invented set in the style of HDFC, SBI and ICICI, in every format. The second uses your register. Each run makes a folder in `validation/results/` with `report.html` and `results.json`. They hold case codes, file fingerprints and results, but no names, account numbers or descriptions.
 
 ## What is measured
 
@@ -59,7 +62,7 @@ The first uses invented files, to try the tool. The second uses your register. E
 | Altered files caught | at least 90% |
 | Genuine files that could not be read | at most 5% |
 
-The report also shows each field on its own, without a target: bank, last 4 account digits, IFSC, number of transactions, opening, closing, both totals, and for each row its date, debit and credit, balance and description. Rows are measured only for cases with a `rows_file`. A bank may word a description differently in its CSV than in its PDF, so look at the file before calling a low description rate a reading fault. For scans, the report shows the text reader's confidence.
+For every case the report shows its format, pass or fail, and how many checks are right. The report also shows each field on its own, without a target: bank, last 4 account digits, IFSC, period, salary rows, EMI rows, number of transactions, opening, closing, both totals, and for each row its date, debit and credit, balance and description. Rows are measured only for cases with a `rows_file`. A bank may word a description differently in its CSV than in its PDF, so look at the file before calling a low description rate a reading fault. For scans, the report shows the text reader's confidence.
 
 The IFSC is read only for banks the program knows, and only when it is in the statement's heading.
 

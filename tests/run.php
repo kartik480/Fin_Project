@@ -563,6 +563,9 @@ $case = function (string $text) use ($vi, $vd, $go2): array { file_put_contents(
 ok('accuracy tool: a wrong field is counted in that field only', $x && [$n['bank_shown'], $n['account_last4'], $n['ifsc_shown'], $n['transactions'], $n['closing']] === ['0/1', '0/1', '0/1', '1/1', '1/1'] && [$n['date'], $n['amounts'], $n['balance'], $n['narration']] === ['23/25', '23/25', '23/25', '23/25'] && $x['rows_right']['k'] === 21);
 [, $x] = $case("$old\n$line\n"); $x = $x['by_bank']['Test'] ?? null;
 ok('accuracy tool: an older register still works', $x && $x['fields']['ifsc_shown']['n'] === 0 && $x['fields']['date']['n'] === 25 && $x['figures_right']['k'] === 1);
+$new = "$old,bank_shown,account_last4,ifsc_shown,period_from,period_to,salary_rows,emi_rows";
+[, $x] = $case("$new\n$line,HDFC Bank,1234,HDFC0000000,01/04/2026,01/07/2026,1 9 17,3 11 19\nT-3,Test,altered,rows.csv,no,INVENTED,test,25,18450.50,65065.18,83168.82,129783.50,yes,Edited CSV,,,,,,,none,1\n"); $y = $x['cases'] ?? [];
+ok('accuracy tool: period, salary and EMI rows are measured, and a case passes only when all is right', $y && $y[0]['named_right'] === ['bank_shown' => true, 'account_last4' => true, 'ifsc_shown' => true, 'period_from' => true, 'period_to' => false, 'salary_rows' => true, 'emi_rows' => true] && $y[1]['named_right'] === ['salary_rows' => false, 'emi_rows' => false] && !$y[0]['pass'] && !$y[1]['pass'] && $y[0]['format'] === 'CSV');
 [$o2] = $case("$old,bank_shown,account_last4,ifsc_shown\n$line,HDFC,00000000001234,HDFC123\n");
 ok('accuracy tool: a full account number or a misspelt bank is refused', str_contains($o2, 'exactly 4 digits') && str_contains($o2, 'bank_shown must be one of') && str_contains($o2, 'ifsc_shown must look like') && !str_contains($o2, '00001234'));
 if (Statement::run([$tess, '--version'])[0] !== 0) echo "NOT RUN  scan confidence in the accuracy tool: Tesseract is not installed\n";
