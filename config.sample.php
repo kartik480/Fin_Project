@@ -18,4 +18,6 @@ return [
     // Folder holding tesseract, for scans and photos. Blank = look on PATH. Without it, scans are refused.
     // Windows example: 'C:/Program Files/Tesseract-OCR'
     'tesseract_dir'  => '',
+    // true: a person decides every case. false: a PDF with no warning completes by itself.
+    'review_all'     => true,
 ];

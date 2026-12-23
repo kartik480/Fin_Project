@@ -252,14 +252,39 @@ final class Forensics
         if ($code !== 0 || $xml === '') return [...$f, ...$unread];
         $p = 0;
         preg_match_all('/<page number="(\d+)"|<image top="(-?\d+)" left="(-?\d+)" width="(-?\d+)" height="(-?\d+)"/', $xml, $m, PREG_SET_ORDER);
-        $hit = [];
+        $hit = $behind = [];
         foreach ($m as $x) {
             if ($x[1] !== '') { $p = (int)$x[1]; continue; }
             [$y, $l, $w, $h] = [(int)$x[2], (int)$x[3], (int)$x[4], (int)$x[5]];
-            if ($w * $h > 0.25 * $size[$p][0] * $size[$p][1]) continue; // a watermark or background
-            foreach ($figures[$p] ?? [] as $t) if ($t['x'] + $t['w'] / 2 > $l && $t['x'] + $t['w'] / 2 < $l + $w && $t['y'] + $t['h'] / 2 > $y && $t['y'] + $t['h'] / 2 < $y + $h) $hit[$p][] = $t;
+            $big = $w * $h > 0.25 * $size[$p][0] * $size[$p][1]; // a background, or a picture of another page
+            foreach ($figures[$p] ?? [] as $t) if ($t['x'] + $t['w'] / 2 > $l && $t['x'] + $t['w'] / 2 < $l + $w && $t['y'] + $t['h'] / 2 > $y && $t['y'] + $t['h'] / 2 < $y + $h) { if ($big) $behind[$p][] = $t; else $hit[$p][] = $t; }
         }
         foreach ($hit as $p => $list) $f[] = ['code' => 'IMAGE_OVER_TEXT', 'document_integrity', 'warning', 'high', 'medium', 'A picture shares its place with a figure', count($list) . ' date(s) or amount(s) have a picture in the same place.', 'A figure may have been covered with a picture of another figure. A stamp or logo can also do this. The results use the figure in the file, not the picture.', $p, array_map(fn($t) => self::box($t), array_slice($list, 0, 50))];
-        return $f;
+        return $behind ? [...$f, ...self::pictured($path, $password, $behind, $size)] : $f;
+    }
+
+    /** Reads the drawn pages with Tesseract, because a large picture may show other figures than the text behind it. */
+    private static function pictured(string $path, string $password, array $behind, array $size): array
+    {
+        $unread = fn(string $why) => [['code' => 'PAGES_UNREAD', 'document_integrity', 'inconclusive', 'low', 'high', 'Figures behind a picture could not all be compared', $why, 'A picture can show other figures than the text behind it. Compare the transactions with the page you see.']];
+        try { [$pages] = Scan::words(Scan::read($path, 'pdf', $password)); } catch (StatementError $e) { return $unread('The pages with a large picture could not be read.'); }
+        $value = function (string $s): array { // amounts and dates as plain digits
+            preg_match_all('/(?<![\d.,])[\d,]+\.\d{1,2}(?![\d.])|\d{1,2}[-\/. ](?:\d{1,2}|[A-Za-z]{3,9})[-\/. ]\d{2,4}/', $s, $m);
+            return array_map(fn($x) => strtolower(preg_replace('/[^\da-z.]/i', '', preg_match('/^[\d,]+\.\d{1,2}$/', $x) ? $x : strtr($x, '.', '/'))), $m[0]);
+        };
+        $f = []; $lost = 0; $all = 0;
+        foreach ($behind as $p => $list) {
+            $k = 2339 / max($size[$p]); $wrong = []; // Scan draws the longest side this long
+            foreach ($list as $t) {
+                $want = $value($t['t'])[0] ?? null; if ($want === null) continue;
+                $all++;
+                $near = array_filter($pages[$p - 1] ?? [], fn($w) => $w['r'] > $t['x'] * $k && $w['x'] < ($t['x'] + $t['w']) * $k && abs($w['y'] - ($t['y'] + $t['h'] / 2) * $k) < $t['h'] * $k * 0.6);
+                usort($near, fn($a, $b) => $a['x'] <=> $b['x']);
+                $see = $value(implode(' ', array_column($near, 't')));
+                if (!$see) $lost++; elseif (!in_array($want, $see, true)) $wrong[] = [$t, $see[0]];
+            }
+            if ($wrong) $f[] = ['code' => 'PICTURE_DIFFERS', 'document_integrity', 'warning', 'high', 'medium', 'The page shows other figures than its text', count($wrong) . ' date(s) or amount(s) differ. First: the page shows ' . $wrong[0][1] . ', the text behind the picture says ' . $value($wrong[0][0]['t'])[0] . '.', 'A picture may have been laid over the real figures. Text recognition can also misread a digit. The results use the text, not the picture, so compare them with the page.', $p, array_map(fn($x) => self::box($x[0]), array_slice($wrong, 0, 50))];
+        }
+        return $lost ? [...$f, ...$unread("$lost of $all figures could not be read on the page.")] : $f;
     }
 }

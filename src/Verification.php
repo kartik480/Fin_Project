@@ -10,7 +10,7 @@ final class Verification
     public const FINAL = [
         'modification_confirmed' => ['The signed content is not what was signed.', ['SIGNED_CONTENT_CHANGED']],
         'digital_signature_invalid' => ['The digital signature itself is wrong.', ['SIGNATURE_INVALID']],
-        'tampering_suspected' => ['There are signs of editing. This is a reason to investigate, not proof.', ['TEXT_OVERLAP', 'TEXT_OVERLAP_MORE', 'HIDDEN_TEXT', 'TEXT_COVERED', 'IMAGE_OVER_TEXT', 'AMOUNT_FONT', 'AMOUNT_FONT_MORE', 'ADDED_AFTER_SIGNING', 'DIFFERS_FROM_EARLIER_FILE']],
+        'tampering_suspected' => ['There are signs of editing. This is a reason to investigate, not proof.', ['TEXT_OVERLAP', 'TEXT_OVERLAP_MORE', 'HIDDEN_TEXT', 'TEXT_COVERED', 'IMAGE_OVER_TEXT', 'PICTURE_DIFFERS', 'AMOUNT_FONT', 'AMOUNT_FONT_MORE', 'ADDED_AFTER_SIGNING', 'DIFFERS_FROM_EARLIER_FILE']],
         'financial_data_mismatch' => ['The figures do not add up.', ['BALANCE_BREAK', 'BALANCE_BREAK_MORE', 'CLOSING_MISMATCH', 'TOTALS_MISMATCH']],
         'review_required' => ['A check raised a warning that a person must look at.', []], // any other warning
         'unable_to_verify' => ['The file gives no way to check whether it was edited, or a part of it could not be checked.', ['CSV_NO_EVIDENCE', 'SCAN_READ', 'DETAILS_UNREAD', 'TEXT_UNREAD', 'PAGES_UNREAD', 'SIGNATURE_UNREAD']],
@@ -40,8 +40,9 @@ final class Verification
         $findings = self::findings($s, $a, $type === 'pdf' ? Forensics::pdf($path, $password) : null, $earlier, self::compare($tenant, $meta['customer_ref'], $s['account'], $s['format'], $sha, $a['rows']));
         // A check that could not run is not a pass, so a person must look.
         $review = (bool)array_filter($findings, fn($f) => in_array($f[1], ['failed', 'warning', 'manual_review_required'], true) || in_array($f['code'], ['DETAILS_UNREAD', 'TEXT_UNREAD', 'PAGES_UNREAD', 'SIGNATURE_UNREAD'], true));
-        $findings[] = $review
-            ? ['code' => 'HUMAN_REVIEW', 'human_review', 'manual_review_required', 'none', 'high', 'Waiting for a reviewer', 'One or more checks raised a warning or could not run.', 'A person other than the one who uploaded it must decide.']
+        $all = config('review_all') ?? true; // a clean result cannot rule out a perfect fake
+        $findings[] = $review || $all
+            ? ['code' => 'HUMAN_REVIEW', 'human_review', 'manual_review_required', 'none', 'high', 'Waiting for a reviewer', $review ? 'One or more checks raised a warning or could not run.' : 'No check raised a warning, but every case is reviewed by a person.', 'A person other than the one who uploaded it must decide.']
             : ['code' => 'HUMAN_REVIEW', 'human_review', 'not_applicable', 'none', 'high', 'No review needed', 'No check raised a warning.', 'You can still read the evidence before relying on it.'];
 
         $ref = 'FT-IN-' . gmdate('Ymd') . '-' . strtoupper(bin2hex(random_bytes(5)));
@@ -52,7 +53,7 @@ final class Verification
             $rows = $a['rows'];
             $id = Db::insert('verifications', [
                 'tenant_id' => $tenant, 'reference' => $ref, 'customer_ref' => $meta['customer_ref'], 'legal_basis' => $meta['legal_basis'], 'consent_note' => $meta['consent_note'],
-                'created_by' => $who['created_by'], 'api_key_id' => $who['api_key_id'], 'idempotency_key' => $idem, 'status' => $review ? 'pending_review' : 'completed',
+                'created_by' => $who['created_by'], 'api_key_id' => $who['api_key_id'], 'idempotency_key' => $idem, 'status' => $review || $all ? 'pending_review' : 'completed',
                 'original_name' => clip(basename((string)$file['name']), 255), 'file_type' => $type, 'file_size' => strlen($bytes), 'sha256' => $sha, 'storage_name' => $stored,
                 'bank_name' => $s['bank'], 'account_mask' => $s['account'], 'period_from' => min(array_column($rows, 'date')), 'period_to' => max(array_column($rows, 'date')),
                 'opening_balance' => Money::dec($a['opening']), 'closing_balance' => Money::dec($a['closing']), 'total_credits' => Money::dec($a['credits']), 'total_debits' => Money::dec($a['debits']),

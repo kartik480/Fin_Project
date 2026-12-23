@@ -14,7 +14,7 @@
   -H "Authorization: Bearer ft_YOUR_KEY"</pre>
 <h2>Responses</h2>
 <div class="scroll"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
-<tr><td>201</td><td>Checked and saved. <code>status</code> is <code>completed</code> or <code>pending_review</code>. A CSV or Excel file is always <code>pending_review</code>, because anyone can edit one.</td></tr>
+<tr><td>201</td><td>Checked and saved. <code>status</code> is <code>pending_review</code>: a person decides every case. If your server is set to complete clean PDF files by itself, those return <code>completed</code>; CSV, Excel and scanned files never do.</td></tr>
 <tr><td>200</td><td>Result found. <code>status</code> can later become <code>info_requested</code> or <code>escalated</code>, which are not final, or <code>accepted</code> or <code>rejected</code>, which are. Also returned when the same Idempotency-Key was sent again. No second case is made.</td></tr>
 <tr><td>400</td><td>The Idempotency-Key header is missing or malformed.</td></tr>
 <tr><td>401</td><td>The key is missing, wrong or revoked.</td></tr>
