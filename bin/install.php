@@ -26,5 +26,5 @@ if (!is_file("$root/config.php")) {
 require "$root/src/bootstrap.php";
 try { $done = (bool)Db::one('SELECT id FROM tenants LIMIT 1'); $tables = true; } catch (PDOException) { $done = $tables = false; }
 if ($done) exit("Already installed. To add another organisation run: php bin/add-organisation.php\n");
-if (!$tables) { Db::createSchema(); echo "Created tables\n"; }
+if (!$tables) { Db::createSchema(); $argv[1] = 'mark'; require __DIR__ . '/migrate.php'; echo "Created tables\n"; }
 require __DIR__ . '/add-organisation.php';
