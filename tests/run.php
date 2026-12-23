@@ -1,0 +1,426 @@
+<?php
+// php tests/run.php          Uses a throwaway SQLite file, never your database.
+// FINTRUST_TEST_DSN / _USER / _PASS point it at an EMPTY MySQL test database instead.
+declare(strict_types=1);
+$dir = sys_get_temp_dir() . '/ft-test-' . bin2hex(random_bytes(4)); mkdir($dir);
+$dsn = getenv('FINTRUST_TEST_DSN') ?: "sqlite:$dir/t.db";
+file_put_contents("$dir/config.php", '<?php return ' . var_export(['db' => ['dsn' => $dsn, 'user' => getenv('FINTRUST_TEST_USER') ?: '', 'pass' => getenv('FINTRUST_TEST_PASS') ?: ''], 'app_key' => base64_encode(random_bytes(32)), 'storage_dir' => $dir, 'max_upload_mb' => 15, 'retention_days' => 90, 'tesseract_dir' => getenv('TESSERACT_DIR') ?: (is_file('C:/Program Files/Tesseract-OCR/tesseract.exe') ? 'C:/Program Files/Tesseract-OCR' : ''), 'poppler_dir' => getenv('POPPLER_DIR') ?: (PHP_OS_FAMILY === 'Windows' ? glob(__DIR__ . '/../tools/poppler/*/Library/bin')[0] ?? '' : '')], true) . ';');
+putenv("FINTRUST_CONFIG=$dir/config.php");
+require __DIR__ . '/../src/bootstrap.php';
+ini_set('session.use_cookies', '0'); session_cache_limiter(''); session_save_path($dir); session_start(); ob_start(); // buffered, so the sign-in tests can still change the session
+Db::createSchema();
+$pass = 0; $fail = 0;
+function ok(string $n, bool $c): void { global $pass, $fail; $c ? $pass++ : $fail++; echo ($c ? 'ok    ' : 'FAIL  ') . "$n\n"; }
+function throws(callable $f, string $has): bool { try { $f(); } catch (StatementError $e) { return str_contains($e->getMessage(), $has); } return false; }
+$S = __DIR__ . '/../samples';
+
+// Money and dates
+foreach (['1,23,456.78' => 12345678, '0.05' => 5, '-12.5' => -1250, '100.00 Dr' => -10000, '(7.00)' => -700, '₹ 1,000' => 100000] as $in => $want) ok("money $in", Money::parse((string)$in) === $want);
+ok('money rejects text', Money::parse('12.345') === null && Money::parse('abc') === null && Money::parse('') === null);
+ok('money display', Money::rupees('1234567.8') === '12,34,567.80' && Money::show(-5) === '−0.05' && Money::rupees(42000) === '42,000.00' && Money::rupees(18450.5) === '18,450.50');
+ok('dates are day first', Statement::date('03/04/2026') === '2026-04-03' && Statement::date('1 Jan 26') === '2026-01-01' && Statement::date('31/02/2026') === null);
+
+// Reading and reconciliation
+$csv = Statement::read("$S/clean.csv", 'csv'); $a = Analyzer::analyse($csv);
+ok('csv rows, bank, masked account', count($csv['rows']) === 25 && $csv['bank'] === 'HDFC Bank' && $csv['account'] === 'XXXX1234');
+ok('csv reconciles', !$a['breaks'] && $a['total_gap'] === 0 && $a['opening_stated']);
+$b = Analyzer::analyse(Statement::read("$S/altered.csv", 'csv'));
+ok('altered csv breaks at row 9 only', $b['breaks'] === [8] && $b['rows'][8]['balance'] - $b['rows'][8]['expected'] === -4000000);
+ok('salary found, emi found', $a['summary']['categories']['salary']['count'] === 3 && $a['summary']['categories']['emi']['count'] === 3);
+$rev = $csv; $lines = file("$S/clean.csv"); $r = array_reverse(array_slice($lines, 6));
+$d = Analyzer::analyse($x = (function () use ($lines, $r) { $f = tempnam(sys_get_temp_dir(), 'ft'); file_put_contents($f, implode('', array_slice($lines, 0, 5)) . rtrim(implode('', $r)) . "\n"); $o = Statement::read($f, 'csv'); unlink($f); return $o; })());
+ok('newest-first statement is put in order', !$d['breaks'] && $x['rows'][0]['date'] === '2026-04-01');
+$dc = Statement::csv("Txn Date,Description,Amount,Dr/Cr,Balance\n01-Apr-2026,A,100.00,CR,100.00\n02-Apr-2026,B,40.00,DR,60.00\n03-Apr-2026,C,x,DR,60.00\n");
+ok('amount with Dr/Cr column', $dc['rows'][1]['debit'] === 4000 && $dc['skipped'] === [4]);
+// Scans and photos. Tesseract's own table is made here from a sample's word places, so these run without Tesseract.
+$bb = Statement::run([Statement::tool('pdftotext'), '-bbox', '-enc', 'UTF-8', "$S/clean.pdf", '-'])[1];
+$tsv = function (array $change = [], array $conf = []) use ($bb): array { // $change: read text => misread text; $conf: text => confidence
+    $out = [];
+    foreach (array_slice(explode('<page ', $bb), 1) as $p) {
+        preg_match_all('/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)<\/word>/su', $p, $m, PREG_SET_ORDER); $t = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n";
+        foreach ($m as $w) {
+            [$x, $y, $r, $b] = array_map(fn($n) => (int)round($n * 4), array_slice($w, 1, 4)); $w = html_entity_decode($w[5], ENT_QUOTES | ENT_XML1, 'UTF-8');
+            $t .= "4\t1\t1\t1\t1\t0\t$x\t$y\t" . ($r - $x) . "\t" . ($b - $y) . "\t-1\t\n5\t1\t1\t1\t1\t1\t$x\t" . ($y + 3) . "\t" . ($r - $x) . "\t" . ($b - $y - 6) . "\t" . ($conf[$w] ?? '96.4') . "\t" . ($change[$w] ?? $w) . "\n";
+        }
+        $out[] = $t;
+    }
+    return $out;
+};
+$pdfRows = Statement::read("$S/clean.pdf", 'pdf')['rows']; $scan = Statement::scan($tsv());
+$money = fn(array $rows) => array_map(fn($r) => [$r['date'], $r['debit'], $r['credit'], $r['balance'], $r['page']], $rows);
+ok('scan words give the same figures as the PDF', count($pdfRows) === 25 && $money($scan['rows']) === $money($pdfRows) && $scan['format'] === 'scan' && $scan['scan']['lowest'] === 96);
+$bal = Money::dec($pdfRows[8]['balance']); $printed = Money::rupees($bal); $wrong = strtr($printed, [$printed[0] => $printed[0] === '9' ? '8' : '9']);
+$mis = Statement::scan($tsv([$printed => $wrong], [$printed => '41.9'])); $ma = Analyzer::analyse($mis);
+ok('misread balance is kept as read and breaks', in_array(8, $ma['breaks'], true) && $mis['rows'][8]['balance'] === Money::parse($wrong) && $mis['rows'][8]['balance'] !== $pdfRows[8]['balance']);
+ok('low confidence amount is listed with its page', in_array("$wrong (41%)", $mis['scan']['unsure'][$pdfRows[8]['page']] ?? [], true) && $mis['scan']['lowest'] === 41);
+$lost = Statement::scan($tsv([$printed => strtr($printed, '.', ',')]));
+ok('unreadable amount leaves the row out and says so', count($lost['rows']) === 24 && count($lost['skipped']) === 1);
+$sf = (new ReflectionMethod('Verification', 'findings'))->invoke(null, $mis, $ma, null, null, null); $by = array_column($sf, null, 'code');
+ok('every scan goes to review with its confidence', $by['SCAN_READ'][1] === 'manual_review_required' && str_contains($by['SCAN_READ'][5], 'Lowest confidence 41%, average ') && $by['SCAN_AMOUNT_UNSURE'][7] === $pdfRows[8]['page'] && str_contains($by['SCAN_AMOUNT_UNSURE'][5], "$wrong (41%)"));
+ok('picture is not said to be free of editing', $by['NOT_CHECKED'][1] === 'not_checked' && !array_filter($sf, fn($f) => $f[0] === 'document_integrity' && $f[1] === 'passed'));
+ok('scan with no words is refused', throws(fn() => Statement::scan(["level\tpage_num\n"]), 'No text could be read'));
+
+// Real pictures: pages drawn from the invented samples
+Statement::run([Statement::tool('pdftocairo'), '-png', '-r', '300', '-f', '1', '-l', '1', '-singlefile', "$S/clean.pdf", "$dir/scan"]);
+$pics = function (string $pdf) use ($dir): string { // a PDF that holds pictures only
+    Statement::run([Statement::tool('pdftocairo'), '-jpeg', '-r', '200', $pdf, "$dir/pic"]); $files = glob("$dir/pic*.jpg"); sort($files, SORT_NATURAL); $o = []; $kids = '';
+    foreach ($files as $i => $f) {
+        [$w, $h] = getimagesize($f); $j = file_get_contents($f); unlink($f); $n = 3 + 3 * $i; $kids .= "$n 0 R "; $c = 'q 595 0 0 842 0 0 cm /I Do Q';
+        $o[$n] = "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I " . ($n + 1) . " 0 R>>>>/Contents " . ($n + 2) . ' 0 R>>';
+        $o[$n + 1] = "<</Type/XObject/Subtype/Image/Width $w/Height $h/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " . strlen($j) . ">>stream\n$j\nendstream"; $o[$n + 2] = '<</Length ' . strlen($c) . ">>stream\n$c\nendstream";
+    }
+    $o = [1 => '<</Type/Catalog/Pages 2 0 R>>', 2 => '<</Type/Pages/Count ' . count($files) . "/Kids[$kids]>>"] + $o; $b = "%PDF-1.4\n"; $x = '';
+    foreach ($o as $k => $t) { $x .= sprintf("%010d 00000 n \n", strlen($b)); $b .= "$k 0 obj\n$t\nendobj\n"; }
+    file_put_contents($f = "$dir/scan-" . basename($pdf), "{$b}xref\n0 " . (count($o) + 1) . "\n0000000000 65535 f \n{$x}trailer<</Size " . (count($o) + 1) . "/Root 1 0 R>>\nstartxref\n" . strlen($b) . "\n%%EOF\n"); return $f;
+};
+$scanned = $pics("$S/altered.pdf"); $was = config('tesseract_dir'); $GLOBALS['config']['tesseract_dir'] = "$dir/none";
+ok('without Tesseract a scan and a photo are refused clearly', throws(fn() => Statement::read($scanned, 'pdf'), 'not set up on this server') && throws(fn() => Statement::read("$dir/scan.png", 'png'), 'not set up on this server'));
+$GLOBALS['config']['tesseract_dir'] = $was;
+$kind = new ReflectionMethod('Verification', 'checkUpload'); file_put_contents("$dir/x.jpg", "\xFF\xD8\xFF\xE0rest"); file_put_contents("$dir/x.gif", 'GIF89a');
+$up = fn(string $f) => ['name' => basename($f), 'tmp_name' => $f, 'error' => 0, 'size' => filesize($f)];
+ok('PNG and JPG are taken by content, GIF is not', $kind->invoke(null, $up("$dir/scan.png")) === 'png' && $kind->invoke(null, $up("$dir/x.jpg")) === 'jpg' && throws(fn() => $kind->invoke(null, $up("$dir/x.gif")), 'JPG or PNG'));
+$tess = (string)$was === '' ? 'tesseract' : rtrim((string)$was, '/\\') . '/tesseract' . (PHP_OS_FAMILY === 'Windows' ? '.exe' : '');
+if (Statement::run([$tess, '--version'])[0] !== 0) echo "NOT RUN  reading real scans: Tesseract is not installed\n";
+else {
+    $r = Statement::read($scanned, 'pdf'); $ra = Analyzer::analyse($r);
+    ok('real scan with an altered salary breaks at that row', $ra['breaks'] === [8] && $ra['rows'][8]['balance'] - $ra['rows'][8]['expected'] === -4000000);
+    ok('real photo gives the figures of page 1', $money(Statement::read("$dir/scan.png", 'png')['rows']) === $money(array_values(array_filter($pdfRows, fn($r) => $r['page'] === 1))));
+    ok('damaged picture is refused', throws(fn() => Statement::read("$dir/x.jpg", 'jpg'), 'could not be opened'));
+}
+ok('no scan pages are left behind', !glob(sys_get_temp_dir() . '/ft-scan-*'));
+$cat = fn(string $n, int $cr) => Analyzer::analyse(['rows' => [['date' => '2026-04-01', 'narration' => $n, 'debit' => $cr ? 0 : 100, 'credit' => $cr, 'balance' => 0, 'page' => 1, 'line' => 1]], 'opening' => null, 'closing' => null])['rows'][0]['category'];
+ok('loan is not income', $cat('LOAN DISBURSEMENT 1', 100) === 'loan_credit' && $cat('CHQ RETURN 11', 0) === 'cheque_return' && $cat('INTERNET BILL', 0) === 'other_debit');
+ok('UPI handle with cash in it is not cash', $cat('UPIOUT/1/cf. TFR S1 testmetro@cashf/4112', 0) === 'travel' && $cat('CASH WDL SELF', 0) !== 'other_debit' && $cat('BY CASH DEPOSIT', 100) === 'cash_deposit');
+$upi = fn(string $code, int $cr = 0) => $cat("UPIOUT/100000000001/test. TFR S10000001 pay@example/$code", $cr);
+foreach (['food' => '5812', 'groceries' => '5411', 'travel' => '4112', 'fuel' => '5541', 'shopping' => '5311', 'bills' => '4900', 'health' => '5912', 'education' => '8211', 'entertainment' => '7832', 'financial_services' => '6012'] as $type => $code) ok("UPI code $code is $type", $upi($code) === $type);
+ok('UPI 0000 is named by direction only', $upi('0000') === 'upi_no_merchant_out' && $cat('UPI IN/100000000003 TFR S10000003 /testperson@example/0000', 100) === 'upi_no_merchant_in');
+ok('unknown or missing UPI code stays other', $upi('1234') === 'other_debit' && $upi('1234', 100) === 'other_credit' && $upi('') === 'other_debit' && $upi('15812') === 'other_debit' && $upi('5812 X') === 'other_debit');
+ok('code is read on UPI rows only', $cat('NEFT/N100/TEST SHOP/5812', 0) === 'other_debit' && $cat('POS TEST SHOP/0000', 0) === 'other_debit');
+ok('older rules come before the code', $cat('UPI IN/100000000004/SALARY TFR S10000004 /testfirm@example/5812', 100) === 'salary' && $cat('UPIOUT/100000000005/EMI TFR S10000005 test@example/6012', 0) === 'emi' && $cat('UPI IN/100000000006/REFUND TFR S1 test@example/5311', 100) === 'refund' && $cat('UPI IN/100000000007/LOAN TFR S1 test@example/6012', 100) === 'loan_credit');
+$pay = function (array $in, int $declared, string $basis = 'net', string $employer = 'Test Weavers Private Limited', string $to = '2026-06-30') { // [date, paise, description, type]
+    $t = []; foreach ($in as $i => [$d, $p, $n, $c]) $t[] = ['seq' => $i + 1, 'txn_date' => $d, 'credit' => Money::dec($p), 'narration' => $n, 'category' => $c];
+    return Income::compare($t, $employer, $declared, $basis, '2026-04-01', $to);
+};
+$three = fn(int $p, string $n = 'SALARY', string $c = 'salary') => [['2026-04-01', $p, $n, $c], ['2026-05-01', $p, $n, $c], ['2026-06-01', $p, $n, $c]];
+$r = $pay($three(7000000), 7000000); ok('salary equal to declared is indicative only', $r['result'] === 'indicative_only' && $r['typical'] === 7000000 && $r['gap'] === 0 && count($r['rows']) === 3);
+ok('5% is the limit, to the paisa', $pay($three(6650000), 7000000)['result'] === 'indicative_only' && $pay($three(6649999), 7000000)['result'] === 'differs' && $pay($three(7350001), 7000000)['result'] === 'differs');
+ok('credit below gross pay is not called a mismatch', $pay($three(6000000), 7000000, 'gross')['result'] === 'inconclusive' && $pay($three(9000000), 7000000, 'gross')['result'] === 'differs');
+ok('employer name finds salary without the word', count($pay($three(7000000, 'NEFT TEST0001 WEAVERS PVT', 'other_credit'), 7000000)['rows']) === 0 && count($pay($three(7000000, 'NEFT TEST WEAVERS', 'other_credit'), 7000000)['rows']) === 3 && count($pay($three(7000000, 'TEST LOAN', 'loan_credit'), 7000000)['rows']) === 0);
+ok('a common word is not an employer match', $pay($three(7000000, 'PRIVATE TRANSFER', 'other_credit'), 7000000, 'net', 'Private Limited')['rows'] === []);
+$r = $pay([['2026-04-01', 7000000, 'SALARY', 'salary'], ['2026-06-01', 7000000, 'SALARY', 'salary'], ['2026-07-01', 7000000, 'SALARY', 'salary']], 7000000, 'net', 'Test', '2026-07-31');
+ok('missing month, short history or no salary is inconclusive', $r['missing'] === ['May 2026'] && $r['result'] === 'inconclusive' && $pay(array_slice($three(7000000), 0, 2), 7000000, 'net', 'Test', '2026-05-31')['result'] === 'inconclusive' && $pay([], 7000000)['result'] === 'inconclusive');
+ok('csv printed totals are compared', Analyzer::analyse(Statement::csv("Date,Narration,Debit,Credit,Balance\n01/04/2026,A,,100.00,100.00\n02/04/2026,B,40.00,,60.00\nTotal,,40.00,100.00,\n"))['totals_match'] && Analyzer::analyse(Statement::csv("Date,Narration,Debit,Credit,Balance\n01/04/2026,A,,100.00,100.00\n02/04/2026,B,40.00,,60.00\nTotal,,40.00,90.00,\n"))['totals_wrong'][1] === 9000);
+ok('Aadhaar-like and PAN-like references are noticed', Verification::looksLikeId('2341 2341 2346') && Verification::looksLikeId('abcpd1234e') && !Verification::looksLikeId('234123412347') && !Verification::looksLikeId('LOAN-234123412346') && !Verification::looksLikeId('LOAN-10422'));
+$t0 = microtime(true); ok('a stuck program is stopped', Statement::run([PHP_BINARY, '-r', 'sleep(20);'], 1)[0] === 124 && microtime(true) - $t0 < 5);
+$cells = fn($r) => array_map(fn($x) => [$x['date'], $x['narration'], $x['debit'], $x['credit'], $x['balance']], $r['rows']);
+$xl = Statement::read("$S/clean.xlsx", 'xlsx');
+ok('excel gives the same rows, bank and account as csv', $cells($xl) === $cells($csv) && $xl['bank'] === 'HDFC Bank' && $xl['account'] === 'XXXX1234' && $xl['opening'] === 1845050);
+ok('altered excel breaks at row 9 only', Analyzer::analyse(Statement::read("$S/altered.xlsx", 'xlsx'))['breaks'] === [8]);
+$cut = "$dir/cut.xlsx"; file_put_contents($cut, substr(file_get_contents("$S/clean.xlsx"), 0, 3000)); ok('damaged excel is refused', throws(fn() => Statement::read($cut, 'xlsx'), 'could not be opened'));
+ok('no heading row is refused', throws(fn() => Statement::csv("a,b\n1,2\n"), 'heading'));
+
+[$has] = Statement::run([Statement::tool('pdftotext'), '-v']);
+if ($has === 127) echo "skip  PDF tests: pdftotext not found\n";
+else {
+    $p = Statement::read("$S/clean.pdf", 'pdf'); $pa = Analyzer::analyse($p);
+    $strip = fn($rows) => array_map(fn($r) => [$r['date'], $r['debit'], $r['credit'], $r['balance']], $rows);
+    ok('pdf gives the same rows as csv', $strip($p['rows']) === $strip($csv['rows']) && !$p['skipped'] && !$p['inferred']);
+    ok('pdf opening and closing found', $p['opening'] === 1845050 && $p['closing'] === end($p['rows'])['balance'] && !$pa['breaks']);
+    ok('wrapped description joined', str_contains($p['rows'][2]['narration'], 'MANDATE'));
+    ok('page 2 rows marked page 2', end($p['rows'])['page'] === 2);
+    ok('altered pdf caught', Analyzer::analyse(Statement::read("$S/altered.pdf", 'pdf'))['breaks'] === [8]);
+    $fp = Statement::read("$S/federal-layout.pdf", 'pdf'); $fa = Analyzer::analyse($fp);
+    ok('federal: all rows, 3 pages, headings only on page 1', count($fp['rows']) === 75 && end($fp['rows'])['page'] === 3 && !$fp['skipped'] && !$fp['inferred']);
+    ok('federal: bank, account, one-decimal opening balance', $fp['bank'] === 'Federal Bank' && $fp['account'] === 'XXXX5678' && $fp['opening'] === 9950);
+    ok('federal: every balance follows, UPIOUT is UPI, cashfree is not cash', !$fa['breaks'] && $fa['total_gap'] === 0 && $fa['rows'][7]['channel'] === 'UPI' && !isset($fa['summary']['categories']['cash_withdrawal']));
+    $L = "$S/locked-password-test1234.pdf";
+    ok('locked pdf asks for password', throws(fn() => Statement::read($L, 'pdf'), 'has a password'));
+    ok('wrong password refused', throws(fn() => Statement::read($L, 'pdf', 'nope'), 'not correct'));
+    ok('right password opens', count(Statement::read($L, 'pdf', 'test1234')['rows']) === 25);
+}
+
+// Forensics
+$t = "$dir/x.pdf"; $res = fn() => array_column(Forensics::pdf($t, ''), 1, 0);
+$orig = file_get_contents("$S/clean.pdf");
+file_put_contents($t, $orig); ok('clean pdf passes', $res()['document_integrity'] === 'passed');
+file_put_contents($t, $orig . "\n1 0 obj<<>>endobj\n%%EOF\n"); ok('second save flagged', $res()['document_integrity'] === 'warning');
+$sig = "%PDF-1.7\n/ByteRange [0 10 20 80]"; file_put_contents($t, str_pad($sig, 100, 'x')); ok('intact signature is inconclusive, not passed', $res()['digital_signature'] === 'inconclusive');
+file_put_contents($t, str_pad($sig, 140, 'x')); ok('change after signing flagged', $res()['digital_signature'] === 'warning');
+
+// Invented one-page PDFs: $body is the page content, $root adds to the catalogue, $more adds an object 7.
+$pdf = function (string $body, string $root = '', string $more = '', string $second = ''): string {
+    $page = fn(string $box) => "<</Type/Page/Parent 2 0 R/MediaBox[0 0 $box]/Contents 4 0 R/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>>>";
+    $o = ["<</Type/Catalog/Pages 2 0 R$root>>", $second ? '<</Type/Pages/Kids[3 0 R 7 0 R]/Count 2>>' : '<</Type/Pages/Kids[3 0 R]/Count 1>>', $page('595 842'), '<</Length ' . strlen($body) . ">>stream\n$body\nendstream", '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>', '<</Type/Font/Subtype/Type1/BaseFont/Courier>>'];
+    if ($second) $o[] = $page($second); elseif ($more) $o[] = $more;
+    $b = "%PDF-1.7\n"; $x = '';
+    foreach ($o as $i => $t) { $x .= sprintf("%010d 00000 n \n", strlen($b)); $b .= ($i + 1) . " 0 obj\n$t\nendobj\n"; }
+    $n = count($o) + 1;
+    return "{$b}xref\n0 $n\n0000000000 65535 f \n{$x}trailer<</Size $n/Root 1 0 R>>\nstartxref\n" . strlen($b) . "\n%%EOF\n";
+};
+$put = fn(int $x, int $y, string $s, string $font = 'F1') => "BT /$font 10 Tf $x $y Td ($s) Tj ET ";
+$titles = function (string $bytes) use ($t): array { file_put_contents($t, $bytes); return array_column(Forensics::pdf($t, ''), null, 4); };
+if ($has !== 127) {
+    $list = ''; for ($i = 0; $i < 12; $i++) $list .= $put(50, 780 - 20 * $i, sprintf('%02d/04/2026', $i + 1)) . $put(300, 780 - 20 * $i, '1,000.00') . $put(400, 780 - 20 * $i, '9,000.00');
+    $none = $titles($pdf($list));
+    ok('plain page raises nothing', array_column($none, 1) === ['passed', 'not_applicable']);
+    $r = $titles($pdf($list . $put(400, 780, '91,000.00', 'F2')));
+    ok('covered amount found, with its place', isset($r['Text sits on top of other text']) && $r['Text sits on top of other text'][7] === 1 && str_contains($r['Text sits on top of other text'][5], '"9,000.00" and "91,000.00"') && str_contains($r['Text sits on top of other text'][5], '400 points from the left'));
+    ok('same text twice is bold, not a cover', array_column($titles($pdf($list . $put(400, 780, '9,000.00'))), 1) === ['passed', 'not_applicable']);
+    ok('account number in evidence is masked', str_contains(json_encode($titles($pdf($put(50, 700, '123456789012') . $put(50, 700, '999956789012', 'F2')))), 'XXXXXXXX9012') && !str_contains(json_encode($titles($pdf($put(50, 700, '123456789012') . $put(50, 700, '999956789012', 'F2')))), '56789012'));
+    $r = $titles($pdf($list . $put(50, 500, '20/04/2026') . $put(400, 500, '75,000.00', 'F2')));
+    ok('amount in another font found', str_contains($r['Amount in a different font'][5] ?? '', 'Courier'));
+    ok('invisible text found', isset($titles($pdf($list . '3 Tr ' . $put(50, 300, 'hidden')))['Page has text that cannot be seen']));
+    ok('script found', isset($titles($pdf($list, '/OpenAction 7 0 R', '<</S/JavaScript/JS(app.alert\(1\))>>'))['File contains a script']));
+    ok('attachment found', isset($titles($pdf($list, '/Names<</EmbeddedFiles<</Names[(a.txt)7 0 R]>>>>', '<</Type/Filespec/F(a.txt)/EF<</F 4 0 R>>>>'))['File has other files attached']));
+    ok('page sizes: different is found, turned is not', isset($titles($pdf($list, '', '', '300 400'))['Pages have different sizes']) && !isset($titles($pdf($list, '', '', '842 595'))['Pages have different sizes']));
+}
+if ($has !== 127) {
+    $seen = fn(array $f) => ['title' => $f[4], 'evidence' => $f[5], 'page_no' => $f[7] ?? null];
+    file_put_contents($t, $pdf($list . $put(400, 780, '91,000.00', 'F2'))); $saved = array_map($seen, Forensics::pdf($t, ''));
+    $e = Forensics::evidence($t, $saved, []); [$n, $b] = $e[1]['boxes'][0];
+    ok('box is drawn round the covered amount', count($e) === 1 && [$e[1]['w'], $e[1]['h']] === [595, 842] && $saved[$n]['title'] === 'Text sits on top of other text' && abs($b[0] - 400) <= 2 && $b[1] > 45 && $b[1] + $b[3] < 70 && $b[2] < 70);
+    ok('a finding that was not saved is not drawn', Forensics::evidence($t, [['title' => 'Text sits on top of other text', 'evidence' => 'something else', 'page_no' => 1]], []) === []);
+    $a9 = Analyzer::analyse(Statement::read("$S/altered.pdf", 'pdf'))['rows'][8]; $rows = array_fill(0, 8, null); $rows[] = ['txn_date' => $a9['date'], 'balance' => Money::dec($a9['balance'])];
+    $brk = [['title' => 'Balance does not follow at transaction 9', 'evidence' => '', 'page_no' => $a9['page']]]; $e = Forensics::evidence("$S/altered.pdf", $brk, $rows); $b = $e[1]['boxes'][0][1];
+    ok('balance break is boxed as one whole row', count($e[1]['boxes']) === 1 && $b[2] > 450 && $b[3] < 14);
+    $rows[8]['balance'] = '1.00'; ok('row that cannot be found gets no box', Forensics::evidence("$S/altered.pdf", $brk, $rows) === []);
+    ok('page image is a PNG of limited size', ($i = getimagesizefromstring((string)Forensics::image("$S/clean.pdf", 1))) && $i['mime'] === 'image/png' && max($i[0], $i[1]) === 1600 && Forensics::image("$S/clean.pdf", 99) === null);
+}
+
+// Signatures, with an invented certificate
+file_put_contents("$dir/o.cnf", "[req]\ndistinguished_name=dn\n[dn]\n"); $cnf = ['config' => "$dir/o.cnf"];
+$key = openssl_pkey_new($cnf + ['private_key_bits' => 2048]);
+$cert = openssl_csr_sign(openssl_csr_new(['commonName' => 'Test Signer', 'organizationName' => 'Invented Bank'], $key, $cnf), null, $key, 30, $cnf);
+$sign = function (string $kind) use ($pdf, $list, $dir, $cert, $key): string {
+    $room = 6000; $b = $pdf($list ?? '', '', "<</Type/Sig/SubFilter/$kind/ByteRange [0 AAAAAAAA BBBBBBBB CCCCCCCC]/Contents <" . str_repeat('0', $room) . '>>>');
+    $at = strpos($b, '/Contents <0') + 10; $end = $at + $room + 2;
+    $b = strtr($b, ['AAAAAAAA' => str_pad((string)$at, 8), 'BBBBBBBB' => str_pad((string)$end, 8), 'CCCCCCCC' => str_pad((string)(strlen($b) - $end), 8)]);
+    file_put_contents("$dir/in", substr($b, 0, $at) . substr($b, $end));
+    openssl_cms_sign("$dir/in", "$dir/sig", $cert, $key, [], OPENSSL_CMS_DETACHED | OPENSSL_CMS_BINARY, OPENSSL_ENCODING_DER);
+    $h = bin2hex(file_get_contents("$dir/sig"));
+    return substr_replace($b, $h, $at + 1, strlen($h));
+};
+$list ??= $put(50, 700, 'x'); $good = $sign('adbe.pkcs7.detached');
+$r = $titles($good)['Signature matches the file, signer not confirmed'] ?? null;
+ok('unchanged signature matches, but is not called valid', $r && $r[1] === 'inconclusive' && str_contains($r[5], 'Test Signer, Invented Bank'));
+$r = $titles(str_replace('595 842', '595 843', $good));
+$r = $r['Signature does not match the file'] ?? [];
+ok('one changed byte fails the signature', ($r[1] ?? '') === 'failed' && $r[2] === 'critical' && $r['code'] === 'SIGNED_CONTENT_CHANGED');
+$h = bin2hex(file_get_contents("$dir/sig")); $r = $titles(str_replace($h, substr($h, 0, -8) . strrev(substr($h, -8)), $good));
+ok('damaged signature is invalid, not a changed document', ($r['Signature is not valid']['code'] ?? '') === 'SIGNATURE_INVALID' && !isset($r['Signature does not match the file']));
+$r = $titles($good . "\n%added");
+ok('addition after signing: signature matches, change is flagged', isset($r['Signature matches the file, signer not confirmed'], $r['File changed after it was signed']));
+ok('unsupported signature type is not called changed', $titles($sign('adbe.pkcs7.sha1'))['Signature present, not validated'][1] === 'inconclusive');
+
+// Workflow
+$mk = function (string $org) { $t = Db::insert('tenants', ['name' => $org, 'created_at' => now()]); $u = []; foreach (['officer', 'reviewer', 'admin'] as $r) $u[$r] = Db::one('SELECT * FROM users WHERE id=?', [Db::insert('users', ['tenant_id' => $t, 'name' => $r, 'email' => "$r@$org.test", 'password_hash' => 'x', 'role' => $r, 'created_at' => now()])]); return $u; };
+$A = $mk('a'); $B = $mk('b');
+$who = fn($u) => ['tenant_id' => $u['tenant_id'], 'created_by' => $u['id'], 'api_key_id' => null, 'actor' => $u['email']];
+$file = fn($n) => ['name' => $n, 'tmp_name' => "$S/$n", 'size' => filesize("$S/$n"), 'error' => 0];
+$meta = ['customer_ref' => 'LOAN-1', 'legal_basis' => 'consent', 'consent_note' => 'Form 1'];
+ok('consent record is required', throws(fn() => Verification::create($who($A['officer']), $file('clean.csv'), ['consent_note' => ''] + $meta, ''), 'consent'));
+$good = Verification::find((int)$A['officer']['tenant_id'], Verification::create($who($A['officer']), $file('clean.csv'), $meta, ''));
+$bad = Verification::find((int)$A['officer']['tenant_id'], Verification::create($who($A['admin']), $file('altered.csv'), $meta, ''));
+ok('CSV goes to review, clean or altered', $good['status'] === 'pending_review' && $bad['status'] === 'pending_review');
+if ($has !== 127) ok('clean PDF completes', Verification::find((int)$B['officer']['tenant_id'], Verification::create($who($B['officer']), $file('clean.pdf'), ['customer_ref' => 'LOAN-P'] + $meta, ''))['status'] === 'completed');
+$cmp = fn(array $v) => array_values(array_filter(Verification::findingsFor($v), fn($f) => str_contains($f['title'], 'earlier file')))[0] ?? null;
+ok('changed row is found against the earlier file', $cmp($good) === null && ($c = $cmp($bad)) && $c['result'] === 'warning' && str_contains($c['evidence'], $good['reference']) && str_contains($c['evidence'], 'First: transaction 9 here, 9 there; credit 82,000.00 here, 42,000.00 there.'));
+$up = fn($u, $f, $ref) => Verification::find((int)$u['tenant_id'], Verification::create($who($u), $file($f), ['customer_ref' => $ref] + $meta, ''));
+ok('another customer or organisation is never compared', $cmp($up($A['officer'], 'altered.csv', 'LOAN-X')) === null && $cmp($up($B['officer'], 'altered.csv', 'LOAN-1')) === null);
+if ($has !== 127) ok('same rows as PDF and CSV match', ($up($A['officer'], 'clean.csv', 'LOAN-Y') && ($c = $cmp($up($A['officer'], 'clean.pdf', 'LOAN-Y'))) && $c['result'] === 'passed'));
+$final = fn(array $codes) => Verification::finalStatus(array_map(fn($c, $r) => ['reason_code' => $c, 'result' => $r], array_keys($codes), $codes));
+foreach (['modification_confirmed' => ['SIGNED_CONTENT_CHANGED' => 'failed', 'TEXT_OVERLAP' => 'warning', 'BALANCE_BREAK' => 'failed'], 'digital_signature_invalid' => ['SIGNATURE_INVALID' => 'failed', 'TEXT_OVERLAP' => 'warning'], 'tampering_suspected' => ['BALANCE_BREAK' => 'failed', 'HIDDEN_TEXT' => 'warning'],
+    'financial_data_mismatch' => ['REPEAT_FILE' => 'warning', 'CLOSING_MISMATCH' => 'failed'], 'review_required' => ['CSV_NO_EVIDENCE' => 'manual_review_required', 'REPEAT_FILE' => 'warning'], 'unable_to_verify' => ['CSV_NO_EVIDENCE' => 'manual_review_required', 'BALANCES_FOLLOW' => 'passed'], 'no_anomalies_detected' => ['NO_EDITING_SIGNS' => 'passed', 'NOT_CHECKED' => 'not_checked']] as $want => $codes) ok("final status $want", $final($codes) === $want);
+$src = file_get_contents(__DIR__ . '/../src/Forensics.php') . file_get_contents(__DIR__ . '/../src/Verification.php');
+ok('every code in the status table is one a check gives', !array_filter(array_merge(...array_column(Verification::FINAL, 1)), fn($c) => !str_contains($src, "'code' => '$c'")));
+$snap = Verification::snapshot($good); $ids = array_column($snap['findings'], 'evidence_id'); sort($ids);
+$why = fn(array $s) => array_values(array_filter($s['findings'], fn($f) => $f['reason_code'] === 'CSV_NO_EVIDENCE'))[0];
+$sx = Verification::snapshot(Verification::find((int)$B['officer']['tenant_id'], Verification::create($who($B['officer']), $file('clean.xlsx'), ['customer_ref' => 'LOAN-Z'] + $meta, '')));
+foreach (['CSV' => $snap, 'Excel' => $sx] as $k => $s) ok("clean $k waits for a reviewer, says anyone can edit it, and cannot be verified", $s['status'] === 'pending_review' && $s['final_status'] === 'unable_to_verify' && $s['results']['human_review'] === 'manual_review_required' && $why($s)['result'] === 'manual_review_required' && str_contains($why($s)['explanation'], 'Anyone can edit'));
+ok('every finding has a code and its own evidence ID', !in_array(null, array_column($snap['findings'], 'reason_code'), true) && $ids[0] === $good['reference'] . '-E01' && count(array_unique($ids)) === count($snap['findings']));
+ok('ownership says not checked', Verification::results(Verification::findingsFor($good))['account_ownership'] === 'not_checked');
+ok('other organisation cannot see it', Verification::find((int)$B['officer']['tenant_id'], $good['reference']) === null);
+$x = false; try { Db::insert('findings', ['tenant_id' => $B['admin']['tenant_id'], 'verification_id' => $good['id'], 'dimension' => 'x', 'result' => 'passed', 'severity' => 'none', 'confidence' => 'low', 'title' => 'x', 'evidence' => 'x', 'explanation' => 'x']); } catch (PDOException) { $x = true; }
+ok('database refuses cross-organisation rows', $x);
+ok('stored file is encrypted and opens', !str_contains(file_get_contents("$dir/{$good['storage_name']}"), 'SYNTHETIC') && Vault::get($good['storage_name'], $good['reference']) === file_get_contents("$S/clean.csv"));
+$ex = Verification::find((int)$B['officer']['tenant_id'], Verification::create($who($B['officer']), $file('altered.xlsx'), $meta, ''));
+ok('excel case is saved, reviewed and says excel', $ex['file_type'] === 'xlsx' && $ex['status'] === 'pending_review' && in_array('Excel has no tamper evidence', array_column(Verification::findingsFor($ex), 'title'), true));
+$old = "$dir/old.xls"; file_put_contents($old, "\xD0\xCF\x11\xE0" . str_repeat("\0", 600));
+ok('old or locked excel gets a clear answer', throws(fn() => Verification::create($who($B['officer']), ['name' => 'old.xls', 'tmp_name' => $old, 'size' => 604, 'error' => 0], $meta, ''), 'save it as .xlsx'));
+$again = Verification::find((int)$A['officer']['tenant_id'], Verification::create($who($A['officer']), $file('clean.csv'), $meta, ''));
+ok('repeat file flagged', $again['status'] === 'pending_review');
+ok('uploader cannot decide own case', throws(fn() => Verification::decide($A['admin'], $bad, 'accepted', 'looks fine'), 'uploaded it yourself'));
+$old = Verification::report($bad);
+Verification::decide($A['reviewer'], $bad, 'rejected', 'Salary was altered');
+$bad = Verification::find((int)$bad['tenant_id'], $bad['reference']); $new = Verification::report($bad);
+ok('reviewer decision saved, new report version', $bad['status'] === 'rejected' && $new['version_no'] == 2);
+ok('second decision refused', throws(fn() => Verification::decide($A['reviewer'], $bad, 'accepted', 'changed mind'), 'already decided'));
+ok('report code: new is current, old is superseded', Verification::checkReport($bad['reference'], Verification::code($new['seal']))['latest'] === true && Verification::checkReport($bad['reference'], Verification::code($old['seal']))['latest'] === false);
+Db::q('UPDATE reports SET snapshot_json=? WHERE id=?', [str_replace('rejected', 'accepted', $new['snapshot_json']), $new['id']]);
+ok('edited report no longer checks out', Verification::checkReport($bad['reference'], Verification::code($new['seal'])) === null);
+// Return, reply, escalate
+$tn = (int)$A['officer']['tenant_id']; $D = [];
+foreach (['admin2' => 'admin', 'reviewer2' => 'reviewer', 'auditor' => 'auditor', 'officer2' => 'officer'] as $n => $r) $D[$n] = Db::one('SELECT * FROM users WHERE id=?', [Db::insert('users', ['tenant_id' => $tn, 'name' => $n, 'email' => "$n@a.test", 'password_hash' => 'x', 'role' => $r, 'created_at' => now()])]);
+$new = fn($u, $over = []) => Verification::find($tn, Verification::create($over + $who($u), $file('altered.csv'), $meta, ''));
+$step = function (array $u, array &$c, string $d) { if (throws(fn() => Verification::decide($u, $c, $d, "note for $d"), 'cannot take this step')) return 'refused'; $c = Verification::find((int)$c['tenant_id'], $c['reference']); return $c['status']; };
+$c = $new($A['officer']); $stale = $c;
+ok('officer, auditor and uploader cannot decide', $step($D['officer2'], $c, 'accepted') === 'refused' && $step($D['auditor'], $c, 'accepted') === 'refused' && $step($A['officer'], $c, 'escalated') === 'refused');
+ok('other organisation cannot act on a case', $step($B['admin'], $c, 'accepted') === 'refused');
+ok('reviewer returns a case, and it cannot be decided meanwhile', $step($A['reviewer'], $c, 'returned') === 'info_requested' && $step($A['reviewer'], $c, 'accepted') === 'refused');
+ok('an old page cannot decide over a newer step', $step($D['reviewer2'], $stale, 'accepted') === 'refused');
+$rep = json_decode(Verification::report($c)['snapshot_json'], true);
+ok('report shows the open request and no final decision', $rep['status'] === 'info_requested' && $rep['review'] === null && $rep['results']['human_review'] === 'manual_review_required');
+ok('only the uploader replies', $step($D['officer2'], $c, 'answered') === 'refused' && $step($D['admin2'], $c, 'answered') === 'refused' && $step($A['officer'], $c, 'answered') === 'pending_review');
+ok('escalated case needs an admin who did not escalate it', $step($D['admin2'], $c, 'escalated') === 'escalated' && $step($D['admin2'], $c, 'accepted') === 'refused' && $step($D['reviewer2'], $c, 'accepted') === 'refused' && $step($A['admin'], $c, 'accepted') === 'accepted');
+ok('history keeps every step, and the decision is final', array_column(Verification::history($c), 'decision') === ['returned', 'answered', 'escalated', 'accepted'] && Verification::report($c)['version_no'] == 5 && $step($A['reviewer'], $c, 'returned') === 'refused');
+$c = $new($A['admin'], ['created_by' => null]); $step($A['reviewer'], $c, 'returned');
+ok('API case: an admin who replies cannot then decide', $step($D['auditor'], $c, 'answered') === 'refused' && $step($D['admin2'], $c, 'answered') === 'pending_review' && $step($D['admin2'], $c, 'accepted') === 'refused' && $step($A['reviewer'], $c, 'accepted') === 'accepted');
+$c = $new($D['officer2']); $step($A['reviewer'], $c, 'returned'); Db::q('UPDATE users SET is_active=0 WHERE id=?', [$D['officer2']['id']]);
+ok('an admin can reply for an uploader who has left', $step($D['admin2'], $c, 'answered') === 'pending_review');
+ok('a step needs a listed name and a reason', throws(fn() => Verification::decide($A['reviewer'], $c, 'completed', 'some reason'), 'listed steps') && throws(fn() => Verification::decide($A['reviewer'], $c, 'accepted', 'ok'), 'short reason'));
+$tid = (int)$bad['tenant_id'];
+ok('audit chain intact', audit_broken_at($tid) === null);
+Db::q("UPDATE audit_events SET actor='someone' WHERE id=(SELECT m FROM (SELECT MIN(id) m FROM audit_events WHERE tenant_id=?) z)", [$tid]);
+ok('edited audit entry detected', audit_broken_at($tid) !== null);
+ok('pdf password is stored nowhere', !str_contains(json_encode([Db::all('SELECT * FROM verifications'), Db::all('SELECT * FROM audit_events')]), 'test1234'));
+
+// Two-step sign-in
+$rfc = '12345678901234567890'; // test secret and codes published in RFC 6238
+ok('totp matches the published values', Totp::code($rfc, intdiv(59, 30)) === '287082' && Totp::code($rfc, intdiv(1111111109, 30)) === '081804' && Totp::base32($rfc) === 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
+ok('one step of clock drift, not two', Totp::match($rfc, '287082', 89) === 1 && Totp::match($rfc, '287082', 119) === null);
+$secret = random_bytes(20); $me = fn($id) => Db::one('SELECT * FROM users WHERE id=?', [$id]); $id = $A['officer']['id'];
+Db::q('UPDATE users SET password_hash=? WHERE id IN (?,?)', [password_hash('test-password-1', PASSWORD_DEFAULT), $id, $A['admin']['id']]);
+$mail = $A['officer']['email']; $at = function (int $n) use (&$secret) { return Totp::code($secret, intdiv(time(), 30) + $n); };
+ok('without two-step the password signs in', Auth::login($mail, 'test-password-1') === null && Auth::user()['id'] == $id && !Auth::pending());
+ok('wrong app code does not turn it on', Auth::enableTwoStep($me($id), $secret, 'abcdef') === null && $me($id)['totp_secret'] === null);
+$codes = Auth::enableTwoStep($me($id), $secret, $at(0));
+ok('turning it on gives 10 codes', count(array_unique($codes)) === 10);
+ok('secret and recovery codes are not stored readable', !str_contains(json_encode([$me($id), Db::all('SELECT * FROM recovery_codes'), Db::all('SELECT * FROM audit_events')]), Totp::base32($secret)) && !in_array(str_replace('-', '', $codes[0]), array_column(Db::all('SELECT code_hash FROM recovery_codes'), 'code_hash'), true) && !str_contains(base64_decode($me($id)['totp_secret']), $secret));
+ok('password alone is no longer enough', Auth::login($mail, 'test-password-1') === null && Auth::user() === null && Auth::pending()['id'] == $id);
+ok('the setup code cannot be used again', Auth::secondFactor($me($id), $at(0)) !== null);
+$c = $at(1); ok('app code works once', Auth::secondFactor($me($id), $c) === null && Auth::secondFactor($me($id), $c) !== null);
+ok('recovery code works once', Auth::secondFactor($me($id), strtoupper($codes[0])) === null && Auth::secondFactor($me($id), $codes[0]) !== null);
+Auth::disableTwoStep($A['admin'], 'x');
+ok('another user cannot use the code', Auth::secondFactor(['id' => $A['admin']['id'], 'totp_secret' => $me($id)['totp_secret']] + $A['admin'], $codes[1]) !== null);
+for ($i = 0; $i < 5; $i++) Auth::secondFactor($me($id), 'wrong');
+$_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+ok('five wrong codes block a right one, from any address', str_contains((string)Auth::secondFactor($me($id), $codes[1]), 'Too many'));
+unset($_SERVER['REMOTE_ADDR']);
+$_SESSION['pending']['at'] -= 601; ok('code page expires', Auth::pending() === null);
+Auth::disableTwoStep($me($id), 'admin');
+ok('reset removes the secret and codes', $me($id)['totp_secret'] === null && !Db::all('SELECT * FROM recovery_codes WHERE user_id=?', [$id]) && Auth::login($mail, 'test-password-1') === null && Auth::user()['id'] == $id);
+session_write_close();
+
+// The same rules through the real pages
+$sock = stream_socket_server('tcp://127.0.0.1:0'); $host = stream_socket_get_name($sock, false); fclose($sock);
+$srv = proc_open([PHP_BINARY, '-S', $host, '-t', __DIR__ . '/../public', __DIR__ . '/../public/index.php'], [['pipe', 'r'], ['file', "$dir/srv.log", 'w'], ['file', "$dir/srv.log", 'a']], $pp, null, null, ['bypass_shell' => true]);
+register_shutdown_function(fn() => is_resource($srv) && proc_terminate($srv));
+for ($i = 0; $i < 50 && !($x = @stream_socket_client("tcp://$host")); $i++) usleep(100000);
+$cookie = ''; $body = '';
+$go = function (string $path, ?array $post = null) use ($host, &$cookie, &$body): string { // returns the redirect target, or the status
+    if ($post !== null) $post['_csrf'] = preg_match('/name="_csrf" value="(\w+)"/', $body, $m) ? $m[1] : '';
+    $body = (string)file_get_contents("http://$host$path", false, stream_context_create(['http' => ['method' => $post === null ? 'GET' : 'POST', 'follow_location' => 0, 'ignore_errors' => true, 'header' => "Cookie: $cookie\r\nContent-Type: application/x-www-form-urlencoded", 'content' => http_build_query($post ?? [])]]));
+    $to = '';
+    foreach ($http_response_header as $h) { if (preg_match('/^Set-Cookie: (fintrust=[^;]+)/i', $h, $m)) $cookie = $m[1]; if (preg_match('/^Location: (.+)/i', $h, $m)) $to = $m[1]; }
+    return $to ?: explode(' ', $http_response_header[0])[1];
+};
+$signin = function (string $email) use ($go, &$cookie) { $cookie = ''; $go('/login'); return $go('/login', ['email' => $email, 'password' => 'test-password-1']); };
+$todo = ['/']; $seen = []; $bad = [];
+while ($p = array_shift($todo)) {
+    if (isset($seen[$p])) continue;
+    $seen[$p] = true;
+    if ($go($p) !== '200') $bad[] = $p;
+    preg_match_all('/href="(\/[^"]*)"/', $body, $m); array_push($todo, ...$m[1]);
+}
+$want = ['/about', '/services', '/india', '/global', '/solutions/banking', '/solutions/fintech', '/solutions/government', '/solutions/enterprise', '/pricing', '/security', '/developers', '/contact', '/check-report', '/login'];
+ok('every website page is linked and no link is broken', !$bad && !array_diff($want, array_keys($seen)));
+$go('/contact?about=sales'); $picked = str_contains($body, 'value="sales" selected');
+$go('/contact', ['about' => 'sales', 'name' => 'Test', 'organisation' => 'Test', 'email' => 'a@example.test', 'message' => 'Quote please']);
+ok('enquiry keeps its topic', $picked && Db::one('SELECT message FROM demo_requests ORDER BY id DESC LIMIT 1')['message'] === '[Pricing or a contract] Quote please');
+$signin($A['admin']['email']); $ref = $good['reference']; $open = [];
+foreach (['', '/new', '/verifications', '/review', '/users', '/api-keys', '/audit', '/account', "/verifications/$ref", "/verifications/$ref/document", "/verifications/$ref/transactions", "/verifications/$ref/report"] as $p) if ($go("/app$p") !== '/app/two-step') $open[] = $p;
+ok('admin without two-step can open only the setup page', !$open && $go('/app/two-step') === '200');
+preg_match('/<code class="key">([A-Z2-7 ]+)</', $body, $m); $bits = '';
+foreach (str_split(str_replace(' ', '', $m[1] ?? '')) as $ch) $bits .= str_pad(decbin((int)strpos('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', $ch)), 5, '0', STR_PAD_LEFT);
+$secret = implode('', array_map(fn($b) => chr(bindec($b)), str_split($bits, 8)));
+ok('setup needs the password', $go('/app/two-step', ['password' => 'wrong', 'code' => $at(0)]) === '/app/two-step' && $me($A['admin']['id'])['totp_secret'] === null);
+$go('/app/two-step'); $go('/app/two-step', ['password' => 'test-password-1', 'code' => $at(0)]); $go('/app/two-step');
+preg_match_all('/[0-9a-f]{5}-[0-9a-f]{5}/', $body, $m); $shown = $m[0]; $go('/app/two-step');
+ok('recovery codes are shown once, then the site opens', count($shown) === 10 && !str_contains($body, $shown[0]) && $go('/app') === '200');
+ok('sign-in asks for the code', $signin($A['admin']['email']) === '/login/code' && $go('/app') === '/login' && $go('/login/code') === '200' && $go('/login/code', ['code' => '12']) === '401' && $go('/login/code', ['code' => $shown[0]]) === '/app' && $go('/app') === '200');
+$signin($mail); ok('other roles are not forced', $go('/app') === '200' && $go('/app/users') === '403');
+$c = $new($A['officer']); $step($A['reviewer'], $c, 'returned'); $go('/app'); $listed = str_contains($body, 'needs information from you') && str_contains($body, $c['reference']);
+$go("/app/verifications/{$c['reference']}"); $types = preg_match('/By type.*?<tbody>(.*?)<\/tbody>/s', $body, $m) ? $m[1] : ''; preg_match_all('/<tr><td>([^<]+)/', $types, $m);
+ok('types are listed largest amount first', $m[1] === ['Salary', 'Other debit', 'Emi', 'Cash withdrawal', 'Other credit', 'Interest', 'Bank charge']);
+$go("/app/verifications/{$c['reference']}/review", ['decision' => 'answered', 'note' => 'Form 7 attached']);
+ok('officer sees the request on the dashboard and replies on the page', $listed && Verification::find($tn, $c['reference'])['status'] === 'pending_review');
+if ($has !== 127) {
+    $c = $up($A['admin'], 'altered.pdf', 'LOAN-E'); $p = "/app/verifications/{$c['reference']}"; $go($p); $link = str_contains($body, "$p/evidence");
+    ok('evidence page shows the page with a numbered box', $link && $go("$p/evidence") === '200' && str_contains($body, "<image href=\"$p/page/1\"") && str_contains($body, '<rect ') && str_contains($body, '. Balance does not follow at transaction 9'));
+    ok('page image opens and is in the audit log', $go("$p/page/1") === '200' && str_starts_with($body, "\x89PNG") && Db::one("SELECT id FROM audit_events WHERE action='page_viewed' AND target=?", [$c['reference']]) && $go("$p/page/99") === '404');
+    $o = '/app/verifications/' . $up($B['officer'], 'altered.pdf', 'LOAN-E')['reference'];
+    ok('another organisation sees no evidence or page', $go("$o/evidence") === '404' && $go("$o/page/1") === '404');
+    $k = Verification::find($tn, Verification::create($who($A['admin']), $file('locked-password-test1234.pdf'), $meta, 'test1234')); $go("/app/verifications/{$k['reference']}/evidence");
+    ok('locked file says why no page is shown', str_contains($body, 'The pages cannot be shown') && $go('/app/verifications/' . $good['reference'] . '/evidence') === '404');
+    $before = array_column(Verification::findingsFor($c), 'evidence_id', 'title'); Verification::decide($A['reviewer'], $c, 'rejected', 'Figures do not add up'); $c = Verification::find($tn, $c['reference']); $after = Verification::snapshot($c);
+    ok('decision keeps the evidence IDs and final status', $after['final_status'] === 'financial_data_mismatch' && $after['status'] === 'rejected' && !array_diff($before, array_column($after['findings'], 'evidence_id')) && $before['Balance does not follow at transaction 9'] === array_column($after['findings'], 'evidence_id', 'title')['Balance does not follow at transaction 9']);
+    Db::q('UPDATE findings SET reason_code=NULL WHERE verification_id=?', [$c['id']]); $go($p); $old = str_contains($body, 'Final status: Not recorded'); $go("$p/report");
+    ok('older case says not recorded, and its sealed report opens', $old && Verification::snapshot($c)['final_status'] === null && str_contains($body, 'Financial data mismatch'));
+    // The report as a PDF file, read back with Poppler
+    $read = function (string $pdf) use ($t): string { file_put_contents($t, $pdf); [$code, $out] = Statement::run([Statement::tool('pdftotext'), '-layout', '-enc', 'UTF-8', $t, '-']); return $code ? '' : preg_replace('/\s+/u', ' ', $out); };
+    $rp = Verification::report($c); $sn = json_decode($rp['snapshot_json'], true); $go("$p/report"); $button = str_contains($body, 'href="?format=pdf"');
+    $status = $go("$p/report?format=pdf"); $file1 = $body; $txt = $read($file1);
+    ok('report PDF downloads and is in the audit log', $button && $status === '200' && str_starts_with($file1, '%PDF-') && count(Db::all("SELECT id FROM audit_events WHERE action='report_downloaded' AND target=?", [$c['reference']])) === 1);
+    preg_match('/Check code ([0-9A-F-]{27})/', $txt, $m); $chk = Verification::checkReport($c['reference'], $m[1] ?? '');
+    ok('check code printed in the PDF passes the report check', $chk && $chk['latest'] && $chk['data'] == $sn);
+    $need = [$c['reference'] . ', version ' . $rp['version_no'], 'Financial data mismatch', '18,450.50', $sn['document_sha256'], 'Rejected by reviewer', 'Figures do not add up', 'The issuing bank did not confirm it', 'Page 1 of '];
+    foreach ($sn['results'] as $k => $x) $need[] = words($k) . ' ' . words($x);
+    foreach ($sn['findings'] as $f) if (!in_array($f['result'], ['not_checked', 'not_applicable'], true)) array_push($need, $f['title'] . ($f['page_no'] ? " (page {$f['page_no']})" : ''), $f['evidence_id'] . ' ' . $f['reason_code']);
+    ok('PDF holds the figures, 12 results, findings, decision, limits and hash', count($sn['results']) === 12 && !array_filter($need, fn($x) => !str_contains($txt, str_replace('−', '-', $x))));
+    $made = fn(array $over) => ReportPdf::make(['snapshot_json' => json_encode($over + $sn), 'version_no' => 1, 'seal' => str_repeat('a', 64), 'created_at' => '2026-12-23 06:00:00']);
+    ok('one saved version always gives the same file', ReportPdf::make($rp) === $file1);
+    $x = $read($made(['customer_ref' => 'A ₹5 −3 (x) \\ é', 'review' => ['decision' => 'accepted', 'reviewer' => 'తెలుగు', 'note' => 'Fine: राशि सही है, thanks 漢', 'at' => '2026-12-23 07:00:00 UTC']]));
+    ok('characters the fonts lack are written out', str_contains($x, 'A Rs. 5 -3 (x) \\ é'));
+    ok('other scripts leave a marker and a note, never a gap', str_contains($x, 'Accepted by [Telugu text, ') && str_contains($x, 'Fine: [Hindi or Marathi text, ') && str_contains($x, ', thanks [Other text, 1 character: see the online report]') && str_contains($x, 'Each place is marked') && !str_contains($txt, 'Each place is marked'));
+    $long = $made(['findings' => array_fill(0, 40, ['page_no' => 2, 'title' => 'Long', 'evidence' => str_repeat('W', 300), 'result' => 'warning'] + $sn['findings'][0])]); $x = $read($long);
+    [, $boxes] = Statement::run([Statement::tool('pdftotext'), '-bbox', $t, '-']); preg_match_all('/xMax="([\d.]+)" yMax="([\d.]+)"/', $boxes, $m);
+    ok('long report runs over pages and stays inside them', preg_match('/Page 1 of (\d+)/', $x, $k) && (int)$k[1] > 3 && str_contains($x, "Page $k[1] of $k[1]") && substr_count($x, 'Warning: Long (page 2)') === 40 && max(array_map('floatval', $m[1])) < 549 && max(array_map('floatval', $m[2])) < 815);
+    ok('another organisation cannot download the report', $go("$o/report?format=pdf") === '404');
+    Db::q('UPDATE reports SET snapshot_json=? WHERE id=?', [str_replace('18450.50', '98450.50', $rp['snapshot_json']), $rp['id']]);
+    ok('report changed in the database gives no PDF', $go("$p/report?format=pdf") === '409' && !str_contains($body, '%PDF-'));
+    Db::q('UPDATE verifications SET storage_name=NULL WHERE id=?', [$c['id']]);
+    ok('deleted file has no evidence page', $go("$p/evidence") === '410');
+}
+$p = "/app/verifications/{$good['reference']}/income"; $in = ['applicant' => 'Sample Applicant <b>', 'employer' => 'Example Textiles', 'salary' => '42,000', 'basis' => 'net'];
+$go($p); $bad = $go($p, ['salary' => 'x'] + $in) === '422' && str_contains($body, 'Enter the monthly salary');
+ok('income report compares, escapes, and confirms nothing', $bad && $go($p, $in) === '200' && str_contains($body, 'Indicative only') && str_contains($body, 'Not confirmed.') && substr_count($body, '<td>Not checked</td>') === 6 && !str_contains($body, 'Applicant <b>'));
+$log = Db::all("SELECT target, detail FROM audit_events WHERE action='income_report_made'");
+ok('declared details are not in the audit log', count($log) === 1 && $log[0]['target'] === $good['reference'] && $log[0]['detail'] === '');
+$go('/app/new'); ok('another organisation cannot use a case for income', $go('/app/verifications/' . $up($B['officer'], 'clean.csv', 'LOAN-I')['reference'] . '/income', $in) === '404');
+Auth::enableTwoStep($B['officer'], $secret, $at(0)); Auth::enableTwoStep($me($id), $secret, $at(0));
+$signin($A['admin']['email']); $go('/login/code'); $go('/login/code', ['code' => $shown[1]]); $go('/app/users');
+$go("/app/users/{$B['officer']['id']}/reset-two-step", []); $go('/app/users'); $go("/app/users/{$A['admin']['id']}/reset-two-step", []); $go('/app/users'); $go("/app/users/$id/reset-two-step", []);
+ok('admin resets own organisation only, and not themselves', $me($B['officer']['id'])['totp_secret'] !== null && $me($A['admin']['id'])['totp_secret'] !== null && $me($id)['totp_secret'] === null);
+$go('/app/two-step'); $go('/app/two-step/off', ['password' => 'test-password-1', 'code' => $shown[2]]);
+ok('admin who starts again must set it up again', $me($A['admin']['id'])['totp_secret'] === null && $go('/app') === '/app/two-step');
+[$code] = Statement::run([PHP_BINARY, __DIR__ . '/../bin/reset-two-step.php', $B['officer']['email']]);
+ok('server command resets a locked-out user', $code === 0 && $me($B['officer']['id'])['totp_secret'] === null);
+proc_terminate($srv); proc_close($srv);
+
+// Accuracy measuring tool, on invented files with known answers
+$vd = "$dir-valid"; mkdir($vd);
+putenv("FINTRUST_VALIDATION_OUT=$vd"); $go2 = fn() => Statement::run([PHP_BINARY, __DIR__ . '/validate.php', '--demo'], 180);
+[$vc, $vo] = $go2(); $vp = glob("$vd/v*/results.json")[0] ?? null; $vr = $vp ? json_decode(file_get_contents($vp), true) : null;
+if ($has === 127) echo "skip  accuracy tool: pdftotext not found\n";
+else {
+    $vb = $vr['by_bank']['Invented Bank'] ?? null; $res = array_column($vr['cases'] ?? [], 'result', 'id');
+    ok('accuracy tool: known answers come out right', $vb && $vb['figures_right']['k'] === 2 && $vb['rows_right']['k'] === 64 && $vb['caught']['k'] === 7 && $vb['caught']['n'] === 8 && $res['DEMO-05'] === 'missed');
+    ok('accuracy tool: a miss is a miss, and few files are never a pass', $vc === 1 && $vr['verdicts']['Invented Bank']['caught'] === 'target missed' && $vr['verdicts']['Invented Bank']['figures_right'] === 'too few files');
+    $vh = file_get_contents(dirname($vp) . '/report.html');
+    ok('accuracy report says invented, and holds no descriptions or account numbers', str_contains($vh, 'These files are invented') && !preg_match('/SALARY|GROCERY|4321|EXAMPLE TEXTILES/', $vh . file_get_contents($vp)));
+}
+putenv('FINTRUST_VALIDATION_OUT');
+foreach (glob("$vd/v*/*") as $f) unlink($f); foreach (glob("$vd/v*") as $f) rmdir($f); rmdir($vd);
+
+foreach (glob("$dir/*") as $f) @unlink($f); @rmdir($dir);
+echo "\n$pass passed, $fail failed\n"; exit($fail ? 1 : 0);

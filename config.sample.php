@@ -1,0 +1,21 @@
+<?php
+// bin/install.php writes config.php for you. Copy this by hand only if you prefer.
+return [
+    'db' => [
+        'dsn'  => 'mysql:host=127.0.0.1;port=3306;dbname=fintrust_india;charset=utf8mb4',
+        'user' => 'root',
+        'pass' => '',
+    ],
+    // 32 random bytes, base64. Encrypts stored documents and signs reports.
+    // Lose this key and stored documents cannot be opened again.
+    'app_key'        => '',
+    'storage_dir'    => __DIR__ . '/storage',
+    'max_upload_mb'  => 15,
+    'retention_days' => 90,
+    // Folder holding pdftotext and pdfinfo (Poppler). Blank = look on PATH.
+    // Windows example: 'C:/poppler/Library/bin'
+    'poppler_dir'    => '',
+    // Folder holding tesseract, for scans and photos. Blank = look on PATH. Without it, scans are refused.
+    // Windows example: 'C:/Program Files/Tesseract-OCR'
+    'tesseract_dir'  => '',
+];

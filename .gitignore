@@ -1,0 +1,10 @@
+config.php
+storage/*
+!storage/.gitkeep
+# Backups hold private data and the key.
+backups/
+# Real or masked statements, and copies of programs.
+layout-masked.txt
+Sample PDF's/
+tools/poppler/
+fintrust-v1-source.zip

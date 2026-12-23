@@ -1,0 +1,6 @@
+Require all granted
+Options -Indexes
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1

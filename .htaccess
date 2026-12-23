@@ -1,0 +1,2 @@
+# The web root is public/. Everything above it stays private.
+Require all denied

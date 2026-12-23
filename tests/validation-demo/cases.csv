@@ -1,0 +1,11 @@
+id,bank,kind,file,locked,consent,checked_by,transactions,opening,closing,debits,credits,adds_up,change,rows_file
+DEMO-01,Invented Bank,genuine,01-original.pdf,no,INVENTED,generator,32,25000.00,97493.26,140754.36,213247.62,yes,,01-rows.csv
+DEMO-02,Invented Bank,genuine,02-original-other-customer.pdf,no,INVENTED,generator,32,9000.00,69493.26,140754.36,201247.62,yes,,02-rows.csv
+DEMO-03,Invented Bank,altered,03-salary-raised.pdf,no,INVENTED,generator,32,25000.00,97493.26,140754.36,253247.62,no,Salary raised,
+DEMO-04,Invented Bank,altered,05-all-balances-redone.pdf,no,INVENTED,generator,32,25000.00,137493.26,140754.36,253247.62,no,"Salary raised, balances redone",
+DEMO-05,Invented Bank,altered,06-everything-redone.pdf,no,INVENTED,generator,32,25000.00,137493.26,140754.36,253247.62,yes,Whole statement rebuilt,
+DEMO-06,Invented Bank,altered,07-white-box-new-figure.pdf,no,INVENTED,generator,32,25000.00,97493.26,140754.36,253247.62,no,White box over a figure,
+DEMO-07,Invented Bank,altered,08-one-amount-other-font.pdf,no,INVENTED,generator,32,25000.00,137493.26,140754.36,253247.62,yes,Salary raised in another font,
+DEMO-08,Invented Bank,altered,15-row-removed.pdf,no,INVENTED,generator,31,25000.00,97493.26,129004.36,213247.62,no,EMI row deleted,
+DEMO-09,Invented Bank,altered,19-picture-over-figure.pdf,no,INVENTED,generator,32,25000.00,97493.26,140754.36,253247.62,no,Picture over a figure,
+DEMO-10,Invented Bank,altered,23-future-dates.pdf,no,INVENTED,generator,32,25000.00,97493.26,140754.36,213247.62,yes,Dates moved to 2036,

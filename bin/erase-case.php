@@ -1,0 +1,20 @@
+<?php
+// Erases one case for good: file, transactions, findings, reviews and reports. Run: php bin/erase-case.php FT-IN-...
+// The audit log keeps the reference and the fact of erasure. Backups are not touched.
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') exit;
+require __DIR__ . '/../src/bootstrap.php';
+$v = Db::one('SELECT id,tenant_id,reference,storage_name,created_at FROM verifications WHERE reference=?', [strtoupper($argv[1] ?? '')]);
+if (!$v) exit("No case with that reference.\n");
+echo "This erases {$v['reference']}, uploaded " . ist($v['created_at']) . ". It cannot be undone.\nType the reference again to continue: ";
+if (strtoupper(trim((string)fgets(STDIN))) !== $v['reference']) exit("Nothing was erased.\n");
+$db = Db::pdo();
+$db->beginTransaction();
+try {
+    foreach (['statement_transactions', 'findings', 'reviews', 'reports'] as $t) Db::q("DELETE FROM $t WHERE tenant_id=? AND verification_id=?", [$v['tenant_id'], $v['id']]);
+    Db::q('DELETE FROM verifications WHERE tenant_id=? AND id=?', [$v['tenant_id'], $v['id']]);
+    audit((int)$v['tenant_id'], 'server command', 'case_erased', $v['reference']);
+    $db->commit();
+} catch (Throwable $t) { $db->rollBack(); throw $t; }
+if ($v['storage_name']) Vault::delete($v['storage_name']);
+echo "Erased. Printed reports for this case can no longer be checked on the website.\n";

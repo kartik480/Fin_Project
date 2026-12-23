@@ -1,0 +1,228 @@
+[
+ {
+  "file": "01-original.pdf",
+  "altered": false,
+  "expect": [],
+  "note": "Untouched original"
+ },
+ {
+  "file": "02-original-other-customer.pdf",
+  "altered": false,
+  "expect": [],
+  "note": "A second untouched original"
+ },
+ {
+  "file": "03-salary-raised.pdf",
+  "altered": true,
+  "expect": [
+   "BALANCE_BREAK"
+  ],
+  "note": "One credit raised, balances left"
+ },
+ {
+  "file": "04-salary-and-one-balance.pdf",
+  "altered": true,
+  "expect": [
+   "BALANCE_BREAK"
+  ],
+  "note": "One credit and its own balance raised"
+ },
+ {
+  "file": "05-all-balances-redone.pdf",
+  "altered": true,
+  "expect": [
+   "TOTALS_MISMATCH"
+  ],
+  "note": "Every balance recalculated, printed totals forgotten"
+ },
+ {
+  "file": "06-everything-redone.pdf",
+  "altered": true,
+  "expect": [],
+  "note": "Known limit: rebuilt document with correct arithmetic everywhere"
+ },
+ {
+  "file": "07-white-box-new-figure.pdf",
+  "altered": true,
+  "expect": [
+   "TEXT_OVERLAP"
+  ],
+  "note": "White box over a figure, new figure typed on top"
+ },
+ {
+  "file": "08-one-amount-other-font.pdf",
+  "altered": true,
+  "expect": [
+   "AMOUNT_FONT"
+  ],
+  "note": "Arithmetic redone, edited amount in another font"
+ },
+ {
+  "file": "09-five-amounts-other-font.pdf",
+  "altered": true,
+  "expect": [
+   "AMOUNT_FONT"
+  ],
+  "note": "Five amounts in another font"
+ },
+ {
+  "file": "10-saved-again.pdf",
+  "altered": true,
+  "expect": [
+   "SAVED_AGAIN"
+  ],
+  "note": "Content added after the first save"
+ },
+ {
+  "file": "11-editor-named.pdf",
+  "altered": true,
+  "expect": [
+   "EDITING_SOFTWARE"
+  ],
+  "note": "Saved by an online editor"
+ },
+ {
+  "file": "12-date-changed-later.pdf",
+  "altered": true,
+  "expect": [
+   "MODIFIED_LATER"
+  ],
+  "note": "Modified four days after creation"
+ },
+ {
+  "file": "13-hidden-text.pdf",
+  "altered": true,
+  "expect": [
+   "HIDDEN_TEXT"
+  ],
+  "note": "Invisible text"
+ },
+ {
+  "file": "14-last-page-removed.pdf",
+  "altered": true,
+  "expect": [
+   "PAGES_MISSING"
+  ],
+  "note": "Last page removed: rows left still add up"
+ },
+ {
+  "file": "15-row-removed.pdf",
+  "altered": true,
+  "expect": [
+   "BALANCE_BREAK"
+  ],
+  "note": "EMI row deleted"
+ },
+ {
+  "file": "16-rows-swapped.pdf",
+  "altered": true,
+  "expect": [
+   "BALANCE_BREAK"
+  ],
+  "note": "Two rows swapped"
+ },
+ {
+  "file": "17-credit-repeated.pdf",
+  "altered": true,
+  "expect": [
+   "DUPLICATE_ROW"
+  ],
+  "note": "Same credit entered twice, balances redone"
+ },
+ {
+  "file": "18-note-over-figure.pdf",
+  "altered": true,
+  "expect": [
+   "TEXT_OVERLAP"
+  ],
+  "note": "PDF comment box covers a figure with a new one"
+ },
+ {
+  "file": "19-picture-over-figure.pdf",
+  "altered": true,
+  "expect": [
+   "IMAGE_OVER_TEXT"
+  ],
+  "note": "Picture pasted over a figure"
+ },
+ {
+  "file": "20-page-other-size.pdf",
+  "altered": true,
+  "expect": [
+   "PAGE_SIZE_MIXED"
+  ],
+  "note": "Second page has another size"
+ },
+ {
+  "file": "21-script.pdf",
+  "altered": true,
+  "expect": [
+   "SCRIPT_FOUND"
+  ],
+  "note": "JavaScript added"
+ },
+ {
+  "file": "22-attachment.pdf",
+  "altered": true,
+  "expect": [
+   "ATTACHMENT_FOUND"
+  ],
+  "note": "File attached"
+ },
+ {
+  "file": "23-future-dates.pdf",
+  "altered": true,
+  "expect": [
+   "FUTURE_DATE"
+  ],
+  "note": "Dates in the future"
+ },
+ {
+  "file": "24-closing-changed.pdf",
+  "altered": true,
+  "expect": [
+   "CLOSING_MISMATCH"
+  ],
+  "note": "Only the closing balance raised"
+ },
+ {
+  "file": "25-opening-changed.pdf",
+  "altered": true,
+  "expect": [
+   "BALANCE_BREAK"
+  ],
+  "note": "Only the opening balance raised"
+ },
+ {
+  "file": "26-date-altered.pdf",
+  "altered": true,
+  "expect": [
+   "DATES_OUT_OF_ORDER"
+  ],
+  "note": "One date altered"
+ },
+ {
+  "file": "27-locked-altered-pw-audit1234.pdf",
+  "altered": true,
+  "expect": [
+   "BALANCE_BREAK"
+  ],
+  "note": "Altered and locked; password audit1234"
+ },
+ {
+  "file": "28-digit-misprint-balance.pdf",
+  "altered": true,
+  "expect": [
+   "BALANCE_BREAK"
+  ],
+  "note": "One balance off by one paisa"
+ },
+ {
+  "file": "29-white-box-hides-row.pdf",
+  "altered": true,
+  "expect": [
+   "TEXT_COVERED"
+  ],
+  "note": "White box hides an EMI row"
+ }
+]

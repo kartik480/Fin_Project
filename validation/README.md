@@ -1,0 +1,64 @@
+# Real bank statement validation
+
+Measures how well the program reads real statements and catches altered ones. Only results from here count as evidence for a bank. Everything in this folder except the instructions stays out of the repository.
+
+## Before you start
+
+- Get written consent from each account owner. It must cover testing, making altered copies, and the date the file will be deleted.
+- Use an encrypted, password-protected computer. Do not send statements by chat or email, and do not use online PDF tools.
+- Decide the targets first. They are at the top of `tests/validate.php`. The current ones are proposals; change them before a run, never after seeing results.
+
+## Add a statement
+
+1. Copy `cases.example.csv` to `cases.csv`. Remove the two example lines.
+2. Put the statement in `validation/files/`. Use the original download, not a copy saved by another program.
+3. Add one line to `cases.csv`:
+
+| Column | What to write |
+|---|---|
+| `id` | A short code such as `HDFC-001`. Never an account number or a name |
+| `bank` | Bank name, spelled the same way each time |
+| `kind` | `genuine` or `altered` |
+| `file` | File name in `validation/files/` |
+| `locked` | `yes` if it has a password. You type it during the run; it is not saved |
+| `consent` | Number of the consent record |
+| `checked_by` | Initials of the person who read the figures |
+| `transactions`, `opening`, `closing`, `debits`, `credits` | Read these **from the statement itself**. Leave `opening` empty if it is not printed |
+| `adds_up` | `yes` if the figures a person sees are consistent, otherwise `no` |
+| `change` | For altered files: what was changed |
+| `rows_file` | Optional: the same statement downloaded from the bank as CSV or .xlsx, in `validation/files/`. It allows a check of every row |
+
+**Never copy the figures from this program's own result.** That would only compare the program with itself. For an altered file, write the figures as the altered page shows them, and add up `debits` and `credits` yourself.
+
+## Make altered files
+
+Someone who did not write the program should make them, from consented statements, without telling the developer how. Mix the methods: one amount, one amount with its balances, a removed row or page, a covered figure, a picture over a figure, changed dates, a full rebuild, and a print that is scanned again. Never use or share them outside this test.
+
+## Run it
+
+```
+C:\xampp\php\php.exe tests\validate.php --demo
+C:\xampp\php\php.exe tests\validate.php
+```
+
+The first uses invented files, to try the tool. The second uses your register. Each run makes a folder in `validation/results/` with `report.html` and `results.json`. They hold case codes, file fingerprints and results, but no names, account numbers or descriptions.
+
+## What is measured
+
+| Measure | Proposed target |
+|---|---|
+| Genuine files with count, opening, closing and both totals all exact | 100% |
+| Rows with date, debit, credit and balance all exact | at least 99.9% |
+| Adding-up judged correctly, genuine and altered | 100% |
+| Genuine files with a false alarm | at most 5% |
+| Altered files caught | at least 90% |
+| Genuine files that could not be read | at most 5% |
+
+A pass also needs 30 genuine and 30 altered files of that bank. Thirty clean files out of 30 still leaves room for a true error rate of about 11%, so more files give stronger evidence.
+
+## Rules that keep the result honest
+
+- Keep every case in the register, also the ones that fail.
+- Split the files: fix the program with one part, and judge it with files the developer has not seen. After fixing on a file, it no longer counts as unseen.
+- Run again after every program change. The report records a fingerprint of the code.
+- Delete the statements on the date the consent says.

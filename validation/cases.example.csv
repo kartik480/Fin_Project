@@ -1,0 +1,3 @@
+id,bank,kind,file,locked,consent,checked_by,transactions,opening,closing,debits,credits,adds_up,change,rows_file
+HDFC-001,HDFC Bank,genuine,hdfc-001.pdf,yes,CONSENT-014,Your initials,182,"12,400.00","39,150.00","1,45,250.00","1,72,000.00",yes,,hdfc-001.csv
+HDFC-001-A,HDFC Bank,altered,hdfc-001-a.pdf,no,CONSENT-014,Your initials,182,"12,400.00","39,150.00","1,45,250.00","2,12,000.00",no,Salary on 5 April raised by 40000,

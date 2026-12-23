@@ -1,0 +1,70 @@
+# Developer checklist
+
+Plan agreed on 23 December 2026: keep PHP and MySQL for the pilot, India only. Tick a box only when its proof exists. "Owner" means YEEDI, not the developer.
+
+## 1. Real statements: HDFC, SBI, ICICI
+
+- [x] Measuring tool, register and evidence report (`php tests/validate.php --demo`)
+- [x] Federal Bank layout read correctly on one real file, outside this tool
+- [ ] Owner: consent form checked by a lawyer
+- [ ] Owner: agree the targets at the top of `tests/validate.php`
+- [ ] Owner: 3 genuine files per bank, to find layout problems
+- [ ] Fix each layout, with an invented copy and a test for each
+- [ ] Owner: 30 genuine and 30 altered files per bank that the developer has not seen
+- [ ] **Proof:** a report with "Target met" on every line for each bank
+
+## 2. Scans and image checks
+
+- [x] Scanned PDF, JPG and PNG through Tesseract; every scan goes to a reviewer
+- [ ] Measure on real paper scans and phone photos, listed as their own cases
+- [ ] Straighten and clean crooked or dark photos before reading
+- [ ] Image checks: copied areas, repeated compression, uneven noise. Report them as reasons to look, never as proof
+- [ ] **Proof:** scan results in the validation report, with false alarms measured on genuine scans
+
+## 3. Fraud rules
+
+- [x] Repeat file, future dates, duplicate rows, returned payments, difference from an earlier file
+- [ ] Salary that starts just before the application, or changes sender
+- [ ] Large credits just before the statement ends
+- [ ] Money that leaves and returns between the same parties
+- [ ] Cash deposits out of pattern, and round amounts out of pattern
+- [ ] Average balance raised for a few days
+- [ ] **Proof:** each rule has a test and a measured false-alarm rate on genuine files
+
+## 4. Secure server
+
+- [ ] Owner: choose a server in India and a domain name
+- [ ] HTTPS only; web root is `public/`; PHP runs under Apache or Nginx, not `php -S`
+- [ ] MySQL user with only the rights it needs; database not reachable from the internet
+- [ ] `config.php` readable by the web user only; `app_key` also kept in a separate safe place
+- [ ] Virus scan of each upload (audit blocker 6)
+- [ ] Limits on how long transaction descriptions are kept, and encryption for them (defect 15)
+- [ ] Last audit entry copied outside the database each day (defect 14)
+- [ ] PDF programs run under an account no one else can watch (defect 16)
+- [ ] Daily encrypted backup, `bin/purge.php` daily, alerts for errors and full disk
+- [ ] All tests run on that server with its MySQL version
+- [ ] **Proof:** a backup restored on a second machine, with a stored document opened
+
+## 5. Outside review
+
+- [ ] Owner: security test by an outside company, on the server from step 4
+- [ ] Owner: legal review of consent, retention, the DPDP Act and customer contracts
+- [ ] Fix the findings and have them tested again
+- [ ] **Proof:** both final reports
+
+## 6. Bank data
+
+- [ ] Owner: ask a lawyer whether YEEDI or the lender can be an Account Aggregator data user
+- [ ] Owner: agreement with a provider, and sandbox access
+- [ ] Connector labelled "sandbox" until a live agreement exists
+- [ ] **Proof:** the signed agreement, before any screen says "bank confirmed"
+
+Start the conversations early, because contracts take longer than code.
+
+## 7. Pilot
+
+- [ ] Steps 1, 4 and 5 have their proof
+- [ ] Owner: one lender, a written pilot agreement, and a person responsible on each side
+- [ ] Lender's own check runs beside the program; the program alone decides no loan
+- [ ] Record each disagreement, its cause and the time saved
+- [ ] **Proof:** a pilot report with the measured results, including the misses

@@ -1,0 +1,3 @@
+<h1>Your account</h1><p class="sub"><?= e($u['name']) ?>, <?= e($u['email']) ?>. <?= e(Auth::ROLES[$u['role']]) ?>.</p>
+<h2>Change password</h2><form method="post" class="form"><?= csrf_field() ?><label>Current password<input type="password" name="password" required autocomplete="current-password"></label><label>New password<input type="password" name="new_password" required minlength="12" autocomplete="new-password"><span class="hint">At least 12 characters.</span></label><button class="btn">Change password</button></form>
+<h2>Two-step sign-in</h2><p><?= $u['totp_secret'] !== null ? 'On.' : 'Off.' ?> <a href="/app/two-step"><?= $u['totp_secret'] !== null ? 'Manage it' : 'Turn it on' ?></a></p>

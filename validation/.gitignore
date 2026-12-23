@@ -1,0 +1,6 @@
+# Real statements and results never go into the repository.
+*
+!.gitignore
+!.htaccess
+!README.md
+!cases.example.csv
