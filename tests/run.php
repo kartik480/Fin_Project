@@ -4,7 +4,7 @@
 declare(strict_types=1);
 $dir = sys_get_temp_dir() . '/ft-test-' . bin2hex(random_bytes(4)); mkdir($dir);
 $dsn = getenv('FINTRUST_TEST_DSN') ?: "sqlite:$dir/t.db";
-file_put_contents("$dir/config.php", '<?php return ' . var_export(['db' => ['dsn' => $dsn, 'user' => getenv('FINTRUST_TEST_USER') ?: '', 'pass' => getenv('FINTRUST_TEST_PASS') ?: ''], 'app_key' => base64_encode(random_bytes(32)), 'storage_dir' => $dir, 'max_upload_mb' => 15, 'retention_days' => 90, 'tesseract_dir' => getenv('TESSERACT_DIR') ?: (is_file('C:/Program Files/Tesseract-OCR/tesseract.exe') ? 'C:/Program Files/Tesseract-OCR' : ''), 'poppler_dir' => getenv('POPPLER_DIR') ?: (PHP_OS_FAMILY === 'Windows' ? glob(__DIR__ . '/../tools/poppler/*/Library/bin')[0] ?? '' : '')], true) . ';');
+file_put_contents("$dir/config.php", '<?php return ' . var_export(['db' => ['dsn' => $dsn, 'user' => getenv('FINTRUST_TEST_USER') ?: '', 'pass' => getenv('FINTRUST_TEST_PASS') ?: ''], 'app_key' => base64_encode(random_bytes(32)), 'storage_dir' => $dir, 'max_upload_mb' => 15, 'retention_days' => 90, 'review_all' => false, 'tesseract_dir' => getenv('TESSERACT_DIR') ?: (is_file('C:/Program Files/Tesseract-OCR/tesseract.exe') ? 'C:/Program Files/Tesseract-OCR' : ''), 'poppler_dir' => getenv('POPPLER_DIR') ?: (PHP_OS_FAMILY === 'Windows' ? glob(__DIR__ . '/../tools/poppler/*/Library/bin')[0] ?? '' : '')], true) . ';');
 putenv("FINTRUST_CONFIG=$dir/config.php");
 require __DIR__ . '/../src/bootstrap.php';
 ini_set('session.use_cookies', '0'); session_cache_limiter(''); session_save_path($dir); session_start(); ob_start(); // buffered, so the sign-in tests can still change the session
@@ -85,6 +85,26 @@ else {
     $r = Statement::read($scanned, 'pdf'); $ra = Analyzer::analyse($r);
     ok('real scan with an altered salary breaks at that row', $ra['breaks'] === [8] && $ra['rows'][8]['balance'] - $ra['rows'][8]['expected'] === -4000000);
     ok('real photo gives the figures of page 1', $money(Statement::read("$dir/scan.png", 'png')['rows']) === $money(array_values(array_filter($pdfRows, fn($r) => $r['page'] === 1))));
+    // One statement's page, as a picture, laid over the text of another
+    $over = function (string $text, string $picture) use ($dir): array {
+        Statement::run([Statement::tool('pdftocairo'), '-jpeg', '-r', '200', $picture, "$dir/ov"]); $pics = glob("$dir/ov*.jpg"); sort($pics, SORT_NATURAL);
+        $src = file_get_contents($text); preg_match_all('/(\d+) 0 obj\s*(.*?)\s*endobj/s', $src, $m, PREG_SET_ORDER); $o = array_column($m, 2, 1); $n = max(array_keys($o)); $b = "%PDF-1.4\n"; $off = [];
+        foreach (array_keys(array_filter($o, fn($x) => preg_match('~/Type\s*/Page\b(?!s)~', $x))) as $i => $k) {
+            [$w, $h] = getimagesize($pics[$i]); $j = file_get_contents($pics[$i]); unlink($pics[$i]);
+            preg_match('~/MediaBox\s*\[\s*\S+\s+\S+\s+([\d.]+)\s+([\d.]+)~', $o[$k] . $src, $box); $c = "q $box[1] 0 0 $box[2] 0 0 cm /Pic Do Q"; [$x, $y] = [$n + 1, $n + 2]; $n += 2;
+            $o[$x] = "<</Type/XObject/Subtype/Image/Width $w/Height $h/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " . strlen($j) . ">>stream\n$j\nendstream"; $o[$y] = '<</Length ' . strlen($c) . ">>stream\n$c\nendstream";
+            $o[$k] = preg_replace(['~/Contents\s+(\d+ 0 R)~', '~/Resources\s*<<~'], ["/Contents [$1 $y 0 R]", "/Resources <</XObject<</Pic $x 0 R>>"], $o[$k], 1);
+        }
+        foreach ($o as $k => $x) { $off[$k] = strlen($b); $b .= "$k 0 obj\n$x\nendobj\n"; }
+        $x = ''; for ($k = 1; $k <= $n; $k++) $x .= isset($off[$k]) ? sprintf("%010d 00000 n \n", $off[$k]) : "0000000000 00000 f \n";
+        preg_match('~/Root\s+(\d+ 0 R)~', $src, $root); file_put_contents("$dir/over.pdf", "{$b}xref\n0 " . ($n + 1) . "\n0000000000 65535 f \n{$x}trailer<</Size " . ($n + 1) . "/Root $root[1]>>\nstartxref\n" . strlen($b) . "\n%%EOF\n");
+        return array_column(array_reverse(Forensics::pdf("$dir/over.pdf", '')), null, 'code'); // the first of each kind
+    };
+    $AU = __DIR__ . '/audit'; $x = $over("$AU/06-everything-redone.pdf", "$AU/01-original.pdf");
+    ok('figures hidden behind a page picture are found', str_contains($x['PICTURE_DIFFERS'][5] ?? '', 'the page shows 52000.00, the text behind the picture says 92000.00') && !isset($x['NO_EDITING_SIGNS']) && $x['PICTURE_DIFFERS'][8]);
+    ok('a page picture that shows the same figures is no alarm', !array_intersect(['PICTURE_DIFFERS', 'PAGES_UNREAD'], array_keys($over("$AU/01-original.pdf", "$AU/01-original.pdf"))));
+    $GLOBALS['config']['tesseract_dir'] = "$dir/none"; $x = array_column(Forensics::pdf("$dir/over.pdf", ''), null, 'code'); $GLOBALS['config']['tesseract_dir'] = $was;
+    ok('a page picture that cannot be read is never a pass', isset($x['PAGES_UNREAD']) && !isset($x['NO_EDITING_SIGNS']));
     ok('damaged picture is refused', throws(fn() => Statement::read("$dir/x.jpg", 'jpg'), 'could not be opened'));
 }
 ok('no scan pages are left behind', !glob(sys_get_temp_dir() . '/ft-scan-*'));
@@ -223,6 +243,9 @@ $good = Verification::find((int)$A['officer']['tenant_id'], Verification::create
 $bad = Verification::find((int)$A['officer']['tenant_id'], Verification::create($who($A['admin']), $file('altered.csv'), $meta, ''));
 ok('CSV goes to review, clean or altered', $good['status'] === 'pending_review' && $bad['status'] === 'pending_review');
 if ($has !== 127) ok('clean PDF completes', Verification::find((int)$B['officer']['tenant_id'], Verification::create($who($B['officer']), $file('clean.pdf'), ['customer_ref' => 'LOAN-P'] + $meta, ''))['status'] === 'completed');
+unset($GLOBALS['config']['review_all']);
+if ($has !== 127) { $x = Verification::snapshot(Verification::find((int)$B['officer']['tenant_id'], Verification::create($who($B['officer']), $file('clean.pdf'), ['customer_ref' => 'LOAN-PR'] + $meta, ''))); ok('without the setting, a person reviews a clean PDF too', $x['status'] === 'pending_review' && $x['results']['human_review'] === 'manual_review_required'); }
+$GLOBALS['config']['review_all'] = false;
 $cmp = fn(array $v) => array_values(array_filter(Verification::findingsFor($v), fn($f) => str_contains($f['title'], 'earlier file')))[0] ?? null;
 ok('changed row is found against the earlier file', $cmp($good) === null && ($c = $cmp($bad)) && $c['result'] === 'warning' && str_contains($c['evidence'], $good['reference']) && str_contains($c['evidence'], 'First: transaction 9 here, 9 there; credit 82,000.00 here, 42,000.00 there.'));
 $up = fn($u, $f, $ref) => Verification::find((int)$u['tenant_id'], Verification::create($who($u), $file($f), ['customer_ref' => $ref] + $meta, ''));
@@ -309,7 +332,33 @@ unset($_SERVER['REMOTE_ADDR']);
 $_SESSION['pending']['at'] -= 601; ok('code page expires', Auth::pending() === null);
 Auth::disableTwoStep($me($id), 'admin');
 ok('reset removes the secret and codes', $me($id)['totp_secret'] === null && !Db::all('SELECT * FROM recovery_codes WHERE user_id=?', [$id]) && Auth::login($mail, 'test-password-1') === null && Auth::user()['id'] == $id);
+$_SESSION['began'] -= 36001; Auth::login($mail, 'test-password-1'); $fresh = Auth::user(); $_SESSION['began'] -= 36001; (new ReflectionProperty('Auth', 'user'))->setValue(null, null);
+ok('a session ends after 10 hours even when it is used', $fresh && Auth::user() === null);
+for ($i = 0; $i < 20; $i++) { $_SERVER['REMOTE_ADDR'] = "203.0.113.$i"; $said = Auth::login($mail, 'wrong'); }
+$_SERVER['REMOTE_ADDR'] = '203.0.113.99';
+ok('guessing from many addresses is stopped', !str_contains($said, 'Too many') && str_contains((string)Auth::login($mail, 'test-password-1'), 'Too many') && Auth::login($A['admin']['email'], 'test-password-1') === null);
+Db::q('DELETE FROM login_attempts'); $GLOBALS['config']['trusted_proxies'] = ['10.1.0.0/20', '2001:db8::/33'];
+$from = function (string $peer, string $fwd = '', string $proto = '') { $_SERVER['REMOTE_ADDR'] = $peer; $_SERVER['HTTP_X_FORWARDED_FOR'] = $fwd; $_SERVER['HTTP_X_FORWARDED_PROTO'] = $proto; return [ip(), https()]; };
+ok('own proxy is believed, and only for the last outside address', $from('10.1.15.9', '1.1.1.1, 198.51.100.7, 10.1.2.3', 'https') === ['198.51.100.7', true] && $from('2001:db8:1::5', '198.51.100.8') === ['198.51.100.8', false] && $from('10.1.0.1', 'junk') === ['10.1.0.1', false]);
+ok('anyone else cannot fake an address or HTTPS', $from('10.1.16.1', '198.51.100.7', 'https') === ['10.1.16.1', false] && $from('2001:db8:8000::1', '1.1.1.1', 'https') === ['2001:db8:8000::1', false]);
+unset($GLOBALS['config']['trusted_proxies'], $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_X_FORWARDED_PROTO']);
+ok('without a proxy setting the header is ignored', $from('10.1.0.1', '1.1.1.1', 'https') === ['10.1.0.1', false]);
+unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_X_FORWARDED_PROTO']);
 session_write_close();
+
+// Database changes, on a made-up table
+$mg = "$dir-mig"; mkdir($mg); putenv("FINTRUST_MIGRATIONS=$mg");
+$mig = fn(string $do) => Statement::run([PHP_BINARY, __DIR__ . '/../bin/migrate.php', $do]);
+$has2 = function (string $c): bool { try { Db::all("SELECT $c FROM mig_probe"); return true; } catch (PDOException) { return false; } };
+file_put_contents("$mg/001_probe.up.sql", "-- made up\nCREATE TABLE mig_probe (a INT NOT NULL);"); file_put_contents("$mg/001_probe.down.sql", 'DROP TABLE mig_probe;');
+file_put_contents("$mg/002_more.up.sql", 'ALTER TABLE mig_probe ADD COLUMN b INT NULL;'); file_put_contents("$mg/002_more.down.sql", 'ALTER TABLE mig_probe DROP COLUMN b;');
+$first = str_contains($mig('status')[1], '2 change(s) waiting') && !$has2('a');
+ok('database changes run in order, once', $first && $mig('up')[0] === 0 && $has2('b') && str_contains($mig('up')[1], 'Nothing to do'));
+ok('the newest change is undone first', str_contains($mig('down')[1], 'Undone: 002_more') && $has2('a') && !$has2('b') && str_contains($mig('status')[1], '1 change(s) waiting'));
+file_put_contents("$mg/002_more.up.sql", 'ALTER TABLE no_such_table ADD COLUMN b INT NULL;');
+ok('a failed change stops and is not marked as done', $mig('up')[0] === 1 && str_contains($mig('status')[1], 'waiting 002_more'));
+$mig('down'); ok('all changes can be undone, and a new installation marks them only', !$has2('a') && $mig('mark')[0] === 0 && !$has2('a') && str_contains($mig('status')[1], '0 change(s) waiting'));
+Db::pdo()->exec('DROP TABLE schema_migrations'); putenv('FINTRUST_MIGRATIONS'); foreach (glob("$mg/*") as $f) unlink($f); rmdir($mg);
 
 // The same rules through the real pages
 $sock = stream_socket_server('tcp://127.0.0.1:0'); $host = stream_socket_get_name($sock, false); fclose($sock);
@@ -348,7 +397,9 @@ $go('/app/two-step'); $go('/app/two-step', ['password' => 'test-password-1', 'co
 preg_match_all('/[0-9a-f]{5}-[0-9a-f]{5}/', $body, $m); $shown = $m[0]; $go('/app/two-step');
 ok('recovery codes are shown once, then the site opens', count($shown) === 10 && !str_contains($body, $shown[0]) && $go('/app') === '200');
 ok('sign-in asks for the code', $signin($A['admin']['email']) === '/login/code' && $go('/app') === '/login' && $go('/login/code') === '200' && $go('/login/code', ['code' => '12']) === '401' && $go('/login/code', ['code' => $shown[0]]) === '/app' && $go('/app') === '200');
-$signin($mail); ok('other roles are not forced', $go('/app') === '200' && $go('/app/users') === '403');
+$signin($mail); ok('other roles must set it up too', $go('/app') === '/app/two-step' && $go('/app/new') === '/app/two-step');
+$oc = Auth::enableTwoStep($me($id), $secret, $at(0)); $signin($mail); $go('/login/code'); $go('/login/code', ['code' => $oc[0]]);
+ok('an officer then works, without admin pages', $go('/app') === '200' && $go('/app/users') === '403');
 $c = $new($A['officer']); $step($A['reviewer'], $c, 'returned'); $go('/app'); $listed = str_contains($body, 'needs information from you') && str_contains($body, $c['reference']);
 $go("/app/verifications/{$c['reference']}"); $types = preg_match('/By type.*?<tbody>(.*?)<\/tbody>/s', $body, $m) ? $m[1] : ''; preg_match_all('/<tr><td>([^<]+)/', $types, $m);
 ok('types are listed largest amount first', $m[1] === ['Salary', 'Other debit', 'Emi', 'Cash withdrawal', 'Other credit', 'Interest', 'Bank charge']);

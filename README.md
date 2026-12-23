@@ -13,7 +13,7 @@ C:\xampp\php\php.exe bin\install.php
 C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 ```
 
-4. Open http://localhost:8000 and sign in with the administrator you created. Administrators must set up two-step sign-in with an authenticator app; other roles can turn it on under **Your account**.
+4. Open http://localhost:8000 and sign in with the administrator you created. Everyone must set up two-step sign-in with an authenticator app at their first sign-in.
 5. Under **Users**, add a second person as Reviewer. Nobody can decide a case they uploaded.
 6. Upload `samples/altered.pdf`. It should fail at transaction 9. All samples are invented. CSV and Excel files always go to a reviewer, even when nothing is wrong, because anyone can edit one.
 

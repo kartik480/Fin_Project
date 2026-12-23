@@ -27,7 +27,7 @@ set_exception_handler(function (Throwable $t) use ($isApi) {
 require __DIR__ . '/../src/routes.php';
 
 if (!$isApi) {
-    $https = ($_SERVER['HTTPS'] ?? 'off') !== 'off' && !empty($_SERVER['HTTPS']);
+    $https = https();
     if ($https) header('Strict-Transport-Security: max-age=31536000');
     session_name('fintrust');
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => $https, 'path' => '/']);

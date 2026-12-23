@@ -20,4 +20,6 @@ return [
     'tesseract_dir'  => '',
     // true: a person decides every case. false: a PDF with no warning completes by itself.
     'review_all'     => true,
+    // Addresses of your own load balancer or proxy, such as ['10.0.0.0/16']. Leave empty without one: others could then fake their address.
+    'trusted_proxies' => [],
 ];

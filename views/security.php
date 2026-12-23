@@ -4,7 +4,7 @@
   <dt>Encrypted files</dt><dd>Documents are stored with AES-256-GCM, outside the web folder.</dd>
   <dt>Separate customers</dt><dd>Every lookup is limited to your organisation, and the database links enforce the same rule.</dd>
   <dt>Four roles</dt><dd>Admin, officer, reviewer and auditor. Nobody can decide a case they uploaded.</dd>
-  <dt>Two-step sign-in</dt><dd>A code from an authenticator app as well as the password. Required for administrators, optional for everyone else.</dd>
+  <dt>Two-step sign-in</dt><dd>A code from an authenticator app as well as the password. Required for everyone.</dd>
   <dt>Audit trail</dt><dd>Views, downloads, decisions and sign-ins are recorded in a linked chain. A changed entry breaks the chain and shows on the audit page.</dd>
   <dt>Deletion</dt><dd>Documents are removed after the retention period your administrator sets.</dd>
 </dl>

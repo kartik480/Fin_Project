@@ -22,7 +22,8 @@ final class Auth
         if (self::$user) return self::$user;
         $id = $_SESSION['uid'] ?? null;
         if (!$id) return null;
-        if (time() - ($_SESSION['seen'] ?? 0) > 1800) { self::logout(); return null; }
+        // Signed out after 30 minutes without use, or 10 hours in all.
+        if (time() - ($_SESSION['seen'] ?? 0) > 1800 || time() - ($_SESSION['began'] ?? 0) > 36000) { self::logout(); return null; }
         $_SESSION['seen'] = time();
         $u = Db::one('SELECT u.*, t.name AS tenant_name FROM users u JOIN tenants t ON t.id=u.tenant_id WHERE u.id=? AND u.is_active=1 AND t.is_active=1', [$id]);
         // A password or two-step change signs out every other session.
@@ -38,7 +39,7 @@ final class Auth
     public static function need(?string $what = null, bool $setup = false): array
     {
         $u = self::user() ?? redirect('/login');
-        if (!$setup && $u['role'] === 'admin' && $u['totp_secret'] === null) redirect('/app/two-step');
+        if (!$setup && $u['totp_secret'] === null) redirect('/app/two-step');
         if ($what && !self::can($what)) fail(403, 'You do not have access', 'Your role does not allow this. Ask your administrator if you need it.');
         return $u;
     }
@@ -50,7 +51,8 @@ final class Auth
         $since = gmdate('Y-m-d H:i:s', time() - 900);
         $byUser = Db::one('SELECT COUNT(*) c FROM login_attempts WHERE created_at>? AND ip=? AND email=?', [$since, ip(), $email])['c'];
         $byIp = Db::one('SELECT COUNT(*) c FROM login_attempts WHERE created_at>? AND ip=?', [$since, ip()])['c'];
-        if ($byUser >= 5 || $byIp >= 30) return 'Too many failed attempts. Wait 15 minutes and try again.';
+        $everywhere = Db::one('SELECT COUNT(*) c FROM login_attempts WHERE created_at>? AND email=?', [$since, $email])['c']; // guesses spread over many addresses
+        if ($byUser >= 5 || $byIp >= 30 || $everywhere >= 20) return 'Too many failed attempts. Wait 15 minutes and try again.';
 
         $u = Db::one('SELECT u.* FROM users u JOIN tenants t ON t.id=u.tenant_id WHERE u.email=? AND u.is_active=1 AND t.is_active=1', [$email]);
         // Always run one hash check so timing does not reveal which emails exist.
@@ -145,7 +147,7 @@ final class Auth
     public static function start(array $u): void
     {
         session_regenerate_id(true);
-        $_SESSION = ['uid' => $u['id'], 'seen' => time(), 'pw' => self::stamp($u)];
+        $_SESSION = ['uid' => $u['id'], 'began' => time(), 'seen' => time(), 'pw' => self::stamp($u)];
         self::$user = null;
     }
 

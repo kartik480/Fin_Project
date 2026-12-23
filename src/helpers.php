@@ -4,7 +4,35 @@ declare(strict_types=1);
 function config(string $key): mixed { return $GLOBALS['config'][$key] ?? null; }
 function e(mixed $v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function now(): string { return gmdate('Y-m-d H:i:s'); }
-function ip(): string { return $_SERVER['REMOTE_ADDR'] ?? 'cli'; }
+
+/** The visitor's address. A forwarded address counts only when our own load balancer passed it on. */
+function ip(): string
+{
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'cli';
+    foreach (array_reverse(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')) as $x) {
+        if (!our_proxy($ip) || !filter_var($x = trim($x), FILTER_VALIDATE_IP)) break;
+        $ip = $x;
+    }
+    return $ip;
+}
+
+/** True for an address listed in trusted_proxies, such as 10.0.0.0/16. */
+function our_proxy(string $ip): bool
+{
+    $a = @inet_pton($ip);
+    foreach (config('trusted_proxies') ?? [] as $range) {
+        [$net, $bits] = explode('/', "$range/"); $b = @inet_pton($net);
+        if (!$a || !$b || strlen($a) !== strlen($b)) continue;
+        $bits = $bits === '' ? 8 * strlen($a) : (int)$bits; $whole = intdiv($bits, 8); $mask = 0xff00 >> $bits % 8 & 0xff;
+        if (substr($a, 0, $whole) === substr($b, 0, $whole) && (!$mask || (ord($a[$whole]) & $mask) === (ord($b[$whole]) & $mask))) return true;
+    }
+    return false;
+}
+
+function https(): bool
+{
+    return !in_array(strtolower($_SERVER['HTTPS'] ?? ''), ['', 'off'], true) || our_proxy($_SERVER['REMOTE_ADDR'] ?? '') && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
 function clip(string $s, int $n): string { return mb_substr($s, 0, $n); }
 
 /** Show a UTC database time in Indian time. */
