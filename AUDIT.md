@@ -15,7 +15,7 @@ What works does real work: no made-up results, random scores or fake provider re
 
 | Test | Result | How to repeat |
 |---|---|---|
-| Automated tests | 155 passed, 0 failed; 157 after defect 17 was fixed, 166 with the PDF report, 179 with scans, 182 with the accuracy tool | `php tests/run.php` |
+| Automated tests | 155 passed, 0 failed; 157 after defect 17 was fixed, 166 with the PDF report, 179 with scans, 182 with the accuracy tool, 196 after pilot block 1 | `php tests/run.php` |
 | Altered copies | 26 of 27 caught | `php tests/audit.php` |
 | Untouched originals | 2 of 2 with no false alarm | same |
 | Broken or unsupported files | 7 of 7 refused with a reason | same |
@@ -45,6 +45,14 @@ Before the fixes, 146 automated tests passed and 1 failed, and 7 of the 27 alter
 | 14 | Deleting the newest audit log entry in the database is not noticed | Medium | **Open.** Needs a copy of the last entry kept outside the database |
 | 15 | Transaction descriptions stay in the database without encryption or an expiry date | High | **Open.** Needs a retention decision |
 | 16 | The PDF password is visible to other accounts on the server for a moment | Medium | **Open.** Poppler accepts it only this way |
+| 18 | A picture over the whole page could hide other figures, and the file completed as clean | Critical | Fixed: the page is read and compared with its text. Letters drawn as shapes over the text are not covered yet |
+| 19 | A clean PDF completed without a person, although a perfect fake also looks clean | High | Fixed: a person reviews every case unless `review_all` is off |
+| 20 | Password guessing from many addresses was not limited | High | Fixed: 20 failures in 15 minutes stop sign-in for that email |
+| 21 | Behind a load balancer, visitors would share one address and cookies would not be marked secure | High | Fixed: `trusted_proxies`. Tested with made-up requests, not a real load balancer |
+| 22 | The app used the MySQL `root` account without a password | High | Partly fixed: own limited login. `root` still has no password on the owner's PC, and MySQL still listens on every address, because other projects use that server |
+| 23 | No way to change the database step by step and undo it | High | Fixed: `bin/migrate.php` |
+| 24 | No version control | High | Fixed: Git, on this PC only |
+| 25 | Two-step sign-in was optional for officers and reviewers, and sessions had no total limit | Medium | Fixed: required for everyone; sessions end after 10 hours |
 | 17 | A CSV or Excel file completes without review, although anyone can edit one | Medium | Fixed after the audit: every such case goes to a reviewer, and the headline still says "unable to verify" |
 
 ## Feature matrix

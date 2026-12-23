@@ -39,9 +39,9 @@ flowchart TD
   C -- yes --> D[Read rows and recalculate every balance]
   D --> E[Check PDF structure and repeat files]
   E --> F[Encrypt the file; save case, rows, findings, audit entry and sealed report]
-  F --> G{Any failed or warning result, or a CSV or Excel file?}
-  G -- no --> H[Completed]
-  G -- yes --> I[Pending review]
+  F --> G{review_all switched off, and a PDF with no warning?}
+  G -- yes --> H[Completed]
+  G -- no --> I[Pending review]
   I --> J{Step by someone other than the uploader}
   J -- return --> M[Info requested]
   M -- uploader replies --> I

@@ -15,7 +15,7 @@ C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 
 4. Open http://localhost:8000 and sign in with the administrator you created. Everyone must set up two-step sign-in with an authenticator app at their first sign-in.
 5. Under **Users**, add a second person as Reviewer. Nobody can decide a case they uploaded.
-6. Upload `samples/altered.pdf`. It should fail at transaction 9. All samples are invented. CSV and Excel files always go to a reviewer, even when nothing is wrong, because anyone can edit one.
+6. Upload `samples/altered.pdf`. It should fail at transaction 9. All samples are invented. Every case goes to a reviewer, even when nothing is wrong. Setting `review_all` to `false` in `config.php` lets a clean PDF complete by itself; CSV, Excel and scanned files never do.
 
 ## Commands
 
@@ -28,6 +28,7 @@ C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 | `php bin/add-organisation.php` | Adds another customer organisation |
 | `php bin/demo-requests.php` | Lists website enquiries |
 | `php bin/reset-two-step.php EMAIL` | Turns off two-step sign-in for a locked-out administrator |
+| `php bin/migrate.php status` | Shows database changes; `up` runs them, `down` undoes the newest. See [database/migrations](database/migrations/README.md) |
 | `php bin/purge.php` | Deletes documents past `retention_days`; schedule it daily |
 
 On Windows the tests use the Poppler in `tools/poppler`; set `POPPLER_DIR` to use another one. To run `tests/run.php` on MySQL, create an empty database and set `FINTRUST_TEST_DSN`, `FINTRUST_TEST_USER` and `FINTRUST_TEST_PASS`.
@@ -49,7 +50,8 @@ Copy `integrations/FinTrustClient.php` into it and create a key under **API keys
 ## Before real customers use it
 
 - Test each bank's layout with statements you are allowed to use. Bank names are recognised, but only the Federal Bank layout has been compared with a real statement (one file).
-- Serve only the `public` folder, over HTTPS, with a MySQL user that is not root.
+- Serve only the `public` folder, over HTTPS, with a MySQL user that may only read and change rows of this database.
+- Behind a load balancer, list its addresses in `trusted_proxies`. Otherwise all visitors share one address and can lock each other out.
 - Back up the database, `storage/`, and `app_key` from `config.php`. Without the key, stored documents cannot be opened and two-step sign-in stops working.
 - Get a legal review and an independent security test.
 
