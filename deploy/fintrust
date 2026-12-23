@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Runs a program from bin/ as the website account, such as: fintrust add-organisation     fintrust reset-two-step person@example.com
+# erase-case and migrate need more rights than the website has, so they use the database's root login.
+set -euo pipefail
+app=/srv/fintrust/app; job=${1:-}
+[ "$(id -u)" = 0 ] || { echo "Run this with sudo." >&2; exit 1; }
+[[ $job =~ ^[a-z-]+$ && -f $app/bin/$job.php ]] || { echo "Choose one of: $(cd $app/bin; ls -- *.php | sed 's/\.php//' | tr '\n' ' ')" >&2; exit 1; }
+export FINTRUST_CONFIG=/etc/fintrust/config.php; shift
+case $job in
+    erase-case|migrate) FINTRUST_DB_USER=root FINTRUST_DB_PASS='' exec php "$app/bin/$job.php" "$@" ;;
+    *) exec runuser -u fintrust -- php "$app/bin/$job.php" "$@" ;;
+esac

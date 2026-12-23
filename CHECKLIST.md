@@ -41,6 +41,8 @@ Plan agreed on 23 December 2026: keep PHP and MySQL for the pilot, India only. T
 
 ## 4. Secure server
 
+The guide and setup files are written ([SERVER.md](SERVER.md)) but not yet run on a server, so nothing below is ticked.
+
 - [ ] Owner: choose a server in India and a domain name
 - [ ] HTTPS only; web root is `public/`; PHP runs under Apache or Nginx, not `php -S`
 - [ ] MySQL user with only the rights it needs; database not reachable from the internet

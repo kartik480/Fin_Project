@@ -3,7 +3,6 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit;
 require_once __DIR__ . '/../src/bootstrap.php';
-foreach (['user', 'pass'] as $k) if (($x = getenv('FINTRUST_DB_' . strtoupper($k))) !== false) $GLOBALS['config']['db'][$k] = $x;
 $dir = getenv('FINTRUST_MIGRATIONS') ?: APP_ROOT . '/database/migrations'; // the tests use their own
 $do = $argv[1] ?? 'status';
 if (!in_array($do, ['status', 'up', 'down', 'mark'], true)) { echo "Use status, up or down.\n"; exit(1); }

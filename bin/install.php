@@ -8,7 +8,7 @@ function ask(string $q, string $d = ''): string { echo $q . ($d !== '' ? " [$d]"
 foreach (['pdo_mysql', 'openssl', 'mbstring'] as $x) if (!extension_loaded($x)) exit("PHP extension $x is missing. Enable it in php.ini.\n");
 if (PHP_VERSION_ID < 80100) exit("PHP 8.1 or newer is needed. You have " . PHP_VERSION . ".\n");
 
-if (!is_file("$root/config.php")) {
+if (!is_file(getenv('FINTRUST_CONFIG') ?: "$root/config.php")) {
     echo "MySQL connection. Start MySQL first. XAMPP usually uses root with an empty password.\n";
     $host = ask('Host', '127.0.0.1'); $port = ask('Port', '3306'); $user = ask('User', 'root'); $pass = ask('Password'); $name = ask('Database name', 'fintrust_india');
     if (!preg_match('/^\w{1,60}$/', $name)) exit("Use letters, digits and _ for the database name.\n");

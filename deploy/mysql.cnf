@@ -1,0 +1,7 @@
+[mysqld]
+# Programs on this server use the local socket. Nothing listens on the network.
+skip_networking = ON
+mysqlx = OFF
+local_infile = OFF
+# The change log holds readable customer data, so keep it only as long as a repair needs.
+binlog_expire_logs_seconds = 604800

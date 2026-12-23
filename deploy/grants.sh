@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Gives the website's database login its rights. Run as root after setup and after every database change.
+# It can add audit entries and reports but never change or delete them, so nobody can rewrite history through the website.
+set -euo pipefail
+db=${1:-fintrust_india}; who="'${2:-fintrust_app}'@'localhost'"
+{
+    for t in $(mysql -N -e "SELECT table_name FROM information_schema.tables WHERE table_schema='$db'"); do
+        case $t in
+            users|api_keys|verifications|findings|tenants) r="SELECT, INSERT, UPDATE" ;; # tenants: only to lock a row while the audit log is written
+            api_requests|login_attempts|recovery_codes) r="SELECT, INSERT, DELETE" ;;
+            schema_migrations) r="SELECT" ;;
+            *) r="SELECT, INSERT" ;;
+        esac
+        echo "GRANT $r ON \`$db\`.\`$t\` TO $who;"
+    done
+} | mysql
+echo "Rights set for $who."

@@ -523,6 +523,17 @@ ok('admin who starts again must set it up again', $me($A['admin']['id'])['totp_s
 ok('server command resets a locked-out user', $code === 0 && $me($B['officer']['id'])['totp_secret'] === null);
 proc_terminate($srv); proc_close($srv);
 
+ok('install uses the settings file it is given', str_contains(Statement::run([PHP_BINARY, __DIR__ . '/../bin/install.php'])[1], 'Already installed'));
+// The daily data check finds each kind of damage
+$cd = fn() => Statement::run([PHP_BINARY, __DIR__ . '/../bin/check-data.php']);
+Db::q('DELETE FROM reports'); Db::q('DELETE FROM audit_events'); Db::q('UPDATE verifications SET storage_name=NULL'); // the tests above damaged some on purpose
+$u = $B['officer']; $one = Verification::find((int)$u['tenant_id'], Verification::create($who($u), $file('clean.csv'), ['customer_ref' => 'LOAN-CD'] + $meta, '')); [$c0, $o0] = $cd();
+ok('data check passes on whole data and prints no contents', $c0 === 0 && str_contains($o0, 'Checked 1 document(s), 1 report(s)') && !preg_match('/LOAN-CD|SALARY/', $o0));
+$p = "$dir/{$one['storage_name']}"; $keep = file_get_contents($p); file_put_contents($p, strrev($keep)); [$c1, $o1] = $cd(); unlink($p); [$c2, $o2] = $cd(); file_put_contents($p, $keep);
+ok('data check finds a damaged and a missing document', $c1 === 1 && $c2 === 1 && str_contains($o1, "{$one['reference']}: the document cannot be opened") && str_contains($o2, "{$one['reference']}: the document cannot be opened"));
+Db::q('UPDATE reports SET snapshot_json=?', ['{}']); Db::q("UPDATE audit_events SET actor='x'"); Db::q("UPDATE verifications SET created_at='2020-01-01 00:00:00' WHERE id=?", [$one['id']]); [$c3, $o3] = $cd();
+ok('data check finds a changed report, a changed audit log and an overdue file', $c3 === 1 && str_contains($o3, 'changed after it was sealed') && str_contains($o3, 'audit log broken at entry') && str_contains($o3, '1 document(s) are past the retention'));
+
 // Accuracy measuring tool, on invented files with known answers
 $vd = "$dir-valid"; mkdir($vd);
 putenv("FINTRUST_VALIDATION_OUT=$vd"); $go2 = fn() => Statement::run([PHP_BINARY, __DIR__ . '/validate.php', '--demo'], 180);

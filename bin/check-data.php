@@ -1,0 +1,22 @@
+<?php
+// Proves that the saved data is whole: php bin/check-data.php    It prints counts and references, never contents.
+// Run it after a restore, and daily with the backup.
+// shortcut: opens every file each time, sample them when a run takes over an hour
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') exit;
+require __DIR__ . '/../src/bootstrap.php';
+$bad = []; $files = $reports = $late = 0;
+$limit = gmdate('Y-m-d H:i:s', time() - ((int)config('retention_days') + 2) * 86400);
+foreach (Db::all('SELECT reference,storage_name,sha256,created_at FROM verifications WHERE storage_name IS NOT NULL') as $v) {
+    $files++; if ($v['created_at'] < $limit) $late++;
+    try { if (hash('sha256', @Vault::get($v['storage_name'], $v['reference'])) !== $v['sha256']) $bad[] = "{$v['reference']}: the document is not the one that was uploaded"; }
+    catch (Throwable) { $bad[] = "{$v['reference']}: the document cannot be opened"; }
+}
+foreach (Db::all('SELECT id FROM reports') as $r) {
+    $reports++; $x = Db::one('SELECT version_no,snapshot_json,seal FROM reports WHERE id=?', [$r['id']]);
+    if (!hash_equals($x['seal'], Verification::sealOf($x['snapshot_json'], (int)$x['version_no']))) $bad[] = "Report {$r['id']}: changed after it was sealed";
+}
+foreach (Db::all('SELECT id FROM tenants') as $t) if ($e = audit_broken_at((int)$t['id'])) $bad[] = "Organisation {$t['id']}: audit log broken at entry $e";
+if ($late) $bad[] = "$late document(s) are past the retention period. Is bin/purge.php running each day?";
+echo "Checked $files document(s), $reports report(s) and the audit log.\n", $bad ? 'PROBLEM: ' . implode("\nPROBLEM: ", $bad) . "\n" : "All of it is whole.\n";
+exit($bad ? 1 : 0);

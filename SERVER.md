@@ -1,0 +1,201 @@
+# Secure server guide
+
+How to put the program on one Linux server for a supervised pilot. The setup files are in [deploy](deploy).
+
+**Status:** written from what the code needs. **Not yet run on a real server.** The program was tested on PHP 8.2 with MariaDB 10.4; this server has PHP 8.5 and MySQL 8.4. Step 4 runs all tests there. Do not put customer data on the server until every step passes.
+
+## What you get
+
+```
+Internet -> Nginx (HTTPS) -> PHP, as its own account -> MySQL, on a local socket only
+                                 |-> Poppler and Tesseract, without any network
+```
+
+| Protection | How |
+|---|---|
+| Only `public/` is served, and only one program can run | `deploy/nginx.conf` |
+| The website cannot change its own code | Code belongs to root |
+| A harmful PDF cannot call out or read backups | `deploy/php-service.conf` |
+| Opened statements stay in memory, not on the disk | `deploy/php-service.conf` |
+| The website cannot change or delete audit entries or reports | `deploy/grants.sh` |
+| Backups cannot be read on the server that makes them | `deploy/backup.sh` |
+| Logs hold no search words, and are kept 180 days | `deploy/nginx.conf`, `deploy/journald.conf` |
+
+**One server is enough for a pilot.** Uploaded files, sessions and temporary files are on its disk, so a second server needs program changes first.
+
+## What you need first
+
+| Item | Suggestion |
+|---|---|
+| Server in India | Ubuntu 26.04 LTS, 4 processors, 8 GB memory, 80 GB encrypted disk. New and empty |
+| Domain name | A name such as `statements.yourcompany.in` that points to the server |
+| A second computer | Holds the private backup key. Never the server |
+| A safe place for `app_key` | A password manager or a secrets service. Not next to the backups |
+| Two people | One to upload, another to decide |
+
+Why Ubuntu 26.04: it comes with MySQL 8.4. [Oracle's normal support for MySQL 8.0 ended in April 2026](https://www.mysql.com/support/eol-notice.html).
+
+## Step 1. Firewall
+
+Allow only this, in your hosting company's firewall:
+
+| Port | From |
+|---|---|
+| 443 and 80 | Everyone. Port 80 only forwards to HTTPS and renews the certificate |
+| 22 | Your own address only, with a key and never a password. On AWS use Session Manager and leave it closed |
+
+## Step 2. Copy the program
+
+On this PC, in the project folder. Git leaves out `config.php`, `storage/` and every real statement. Replace `SERVER` with the server's name.
+
+```powershell
+git archive --format=tar -o fintrust.tar HEAD
+```
+
+```powershell
+scp fintrust.tar ubuntu@SERVER:/tmp/
+```
+
+On the server:
+
+```bash
+sudo mkdir -p /srv/fintrust/app
+sudo tar -xf /tmp/fintrust.tar -C /srv/fintrust/app
+```
+
+## Step 3. Set it up
+
+```bash
+sudo bash /srv/fintrust/app/deploy/setup.sh statements.yourcompany.in
+```
+
+It installs the programs, makes the accounts, database, key and settings, and gets the certificate. Certbot asks for your email address and shows its terms; reading and accepting them is your decision. The script stops at the first error and does not run twice. If it stops half way, start again with a new empty server.
+
+Then create your organisation and its administrator:
+
+```bash
+sudo fintrust install
+```
+
+**Now copy `app_key`** from `/etc/fintrust/config.php` to your safe place. Without it no stored document can ever be opened again.
+
+## Step 4. Run every test on the server
+
+These use invented files and a throwaway database. The website's data is not touched.
+
+```bash
+cd /srv/fintrust/app
+php tests/run.php
+php tests/audit.php
+```
+
+Expect `0 failed` and `Unexpected results: 0`. Then the same tests on this server's MySQL:
+
+```bash
+sudo mysql -e "CREATE DATABASE fintrust_test; CREATE USER 'fintrust_test'@'localhost' IDENTIFIED BY 'CHOOSE-ONE'; GRANT ALL ON fintrust_test.* TO 'fintrust_test'@'localhost'"
+FINTRUST_TEST_DSN='mysql:unix_socket=/run/mysqld/mysqld.sock;dbname=fintrust_test;charset=utf8mb4' FINTRUST_TEST_USER=fintrust_test FINTRUST_TEST_PASS=CHOOSE-ONE php tests/run.php
+sudo mysql -e "DROP DATABASE fintrust_test; DROP USER 'fintrust_test'@'localhost'"
+```
+
+If anything fails, stop and send the output to the developer.
+
+## Step 5. Backup
+
+On the **second computer**, make a key with a strong password. Keep the private key there and in one more safe place:
+
+```bash
+gpg --quick-generate-key "FinTrust backup" default default never
+gpg --armor --export "FinTrust backup" > backup-public.asc
+```
+
+Copy only `backup-public.asc` to the server, as `/etc/fintrust/backup-public.asc`. Then make the first backup:
+
+```bash
+sudo bash /srv/fintrust/app/deploy/backup.sh
+```
+
+It must end with "is complete". From now on it runs at 02:15 each day and keeps 14 days.
+
+**Keep a second copy away from the server.** On AWS, set `S3_BUCKET` in `/etc/fintrust/server.env` and install the `awscli` package. Elsewhere, fetch the files in `/var/backups/fintrust` from another computer each day.
+
+## Step 6. Prove a restore
+
+Do this before the first customer, and then every three months. On the second computer, with the same programs installed and one day's two backup files:
+
+```bash
+bash deploy/restore.sh /path/fintrust-20261223-021500 fintrust_restored /path/to/restored
+```
+
+Make a `config.php` there with the restored database, the restored `storage` folder and the saved `app_key`. Then:
+
+```bash
+FINTRUST_CONFIG=/path/to/that/config.php php bin/check-data.php
+```
+
+It opens every document and checks every report and the audit log. It prints counts, never contents. "All of it is whole" is the proof. Delete the restored copy afterwards; it is customer data.
+
+## Step 7. Alerts
+
+`deploy/check.sh` runs every 15 minutes. It looks at the website, disk space, the age of the last good backup, and the certificate. Put the address of a "tell me when it stops calling" monitoring service in `ALERT_URL`. It is called only when all is well, so you also hear when the whole server is down. No customer data is sent.
+
+| To see | Command |
+|---|---|
+| Problems found | `sudo journalctl -t fintrust-check --since today` |
+| Backups | `sudo journalctl -t fintrust-backup` |
+| Deleted old documents | `sudo journalctl -t fintrust-purge` |
+| Visits and web errors | `sudo journalctl -t fintrust_web` |
+
+## Step 8. Check from outside
+
+- `http://` forwards to `https://`, and the browser shows a valid certificate.
+- `https://YOUR-DOMAIN/config.php`, `/src/Db.php` and `/.git/config` all say "Page not found".
+- Upload `samples/altered.pdf` as one person. It must fail at transaction 9 and wait for a second person.
+- Upload `samples/altered-scan.pdf`. It must be read, not refused.
+- Ask an outside company for a security test before real customers.
+
+## Daily work
+
+| Task | Command |
+|---|---|
+| Add an organisation | `sudo fintrust add-organisation` |
+| Someone lost their phone and codes | `sudo fintrust reset-two-step person@example.com` |
+| Erase one case for good | `sudo fintrust erase-case FT-IN-...` |
+| Check all saved data | `sudo fintrust check-data` |
+
+Security updates for Ubuntu install themselves. Restart the server once a month so that they all take effect.
+
+### Update the program
+
+1. Make a backup and see "is complete".
+2. Copy the new `fintrust.tar` to the server and unpack it into a new folder, `/srv/fintrust/new`.
+3. Run `sudo mv /srv/fintrust/app /srv/fintrust/old`, then `sudo mv /srv/fintrust/new /srv/fintrust/app`.
+4. Run `sudo fintrust migrate status`. If changes are waiting: `sudo fintrust migrate up`, then `sudo bash /srv/fintrust/app/deploy/grants.sh`.
+5. Run `sudo systemctl reload php8.5-fpm`, then the tests from step 4, and open one case.
+
+To go back: `sudo fintrust migrate down` once for each change made, swap the folders again, and reload.
+
+## On AWS
+
+| Part | Use |
+|---|---|
+| Region | Mumbai, `ap-south-1` |
+| Server | One EC2 instance. Its disk encrypted with your own KMS key |
+| Access | Session Manager. No SSH port |
+| Second backup copy | A private S3 bucket: public access blocked, versioning, Object Lock, KMS encryption, and a rule that deletes after 35 days |
+| Rights of the server | An IAM role that may only add files to that bucket. It cannot read or delete them |
+| `app_key` copy | Secrets Manager, readable by you and not by the server |
+| Alarms | CloudWatch for the instance, and `ALERT_URL` |
+
+**Not needed yet:** RDS, a load balancer, several servers, and S3 for the documents, which the program already encrypts. The audit suggested RDS. For a pilot I now suggest MySQL on the same server, because the program cannot yet force an encrypted database connection, and a local socket does not need one. If you add a load balancer later, list its addresses in `trusted_proxies`, or all visitors share one address and can lock each other out.
+
+## Still open
+
+| Gap | What it means |
+|---|---|
+| No virus scan | The PDF programs are locked in, but files are not scanned. Backlog task 16 |
+| Descriptions readable in MySQL | The disk and the backups are encrypted, the table is not. Backlog task 15 |
+| PDF password visible for a moment | Only to accounts on this server. Give nobody else an account |
+| Database change log | Holds readable data for 7 days, on the encrypted disk |
+| Erased cases stay in backups | For 14 days on the server and 35 in S3. Say so in the customer contract |
+| One server | If it fails, the site is down until you restore. Everything since the last backup, up to a day, is lost |
+| Log retention, incident reporting | 180 days is a starting point. A lawyer must confirm what applies |

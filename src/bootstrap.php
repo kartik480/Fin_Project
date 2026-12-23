@@ -11,6 +11,8 @@ if (!is_file($configFile)) {
     exit("Not installed yet. Run: php bin/install.php\n");
 }
 $GLOBALS['config'] = require $configFile;
+// Commands that need more rights than the website has can use another database login.
+if (PHP_SAPI === 'cli') foreach (['user', 'pass'] as $k) if (($x = getenv('FINTRUST_DB_' . strtoupper($k))) !== false) $GLOBALS['config']['db'][$k] = $x;
 
 foreach (['helpers', 'Db', 'Totp', 'Auth', 'Money', 'Xlsx', 'Scan', 'Statement', 'Analyzer', 'Figures', 'Rules', 'Income', 'Forensics', 'Vault', 'Verification', 'ReportPdf'] as $f) {
     require_once __DIR__ . "/$f.php";

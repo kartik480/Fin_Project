@@ -1,0 +1,5 @@
+# Times are the server's own time zone. See the output with: journalctl -t fintrust-backup
+PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+15 2 * * * root bash /srv/fintrust/app/deploy/backup.sh 2>&1 | logger -t fintrust-backup
+30 3 * * * root fintrust purge 2>&1 | logger -t fintrust-purge
+*/15 * * * * root bash /srv/fintrust/app/deploy/check.sh 2>&1 | logger -t fintrust-check
