@@ -7,11 +7,12 @@ putenv("FINTRUST_CONFIG=$dir/config.php");
 require __DIR__ . '/../src/bootstrap.php';
 Db::createSchema();
 $D = __DIR__ . '/audit'; $bad = 0; $t = ['caught' => 0, 'missed' => 0, 'clean' => 0, 'false alarm' => 0];
-$who = ['tenant_id' => Db::insert('tenants', ['name' => 'Audit', 'created_at' => now()]), 'created_by' => null, 'api_key_id' => null, 'actor' => 'audit'];
-$run = fn(string $f, string $pw = '') => Verification::create($who, ['name' => $f, 'tmp_name' => "$D/$f", 'size' => filesize("$D/$f"), 'error' => 0], ['customer_ref' => "CASE-$f", 'legal_basis' => 'consent', 'consent_note' => 'Synthetic'], $pw);
+$who = ['created_by' => null, 'api_key_id' => null, 'actor' => 'audit'];
+// Each file gets its own organisation. Otherwise a copy would be caught only because its original is there too.
+$run = fn(string $f, string $pw = '') => Verification::create($who + ['tenant_id' => Db::insert('tenants', ['name' => 'Audit', 'created_at' => now()])], ['name' => $f, 'tmp_name' => "$D/$f", 'size' => filesize("$D/$f"), 'error' => 0], ['customer_ref' => "CASE-$f", 'legal_basis' => 'consent', 'consent_note' => 'Synthetic'], $pw);
 foreach (json_decode(file_get_contents("$D/manifest.json"), true) as $c) {
     try {
-        $v = Verification::find($who['tenant_id'], $run($c['file'], preg_match('/pw-(\w+)\./', $c['file'], $m) ? $m[1] : ''));
+        $v = (fn(string $ref) => Verification::find((int)Db::one('SELECT tenant_id FROM verifications WHERE reference=?', [$ref])['tenant_id'], $ref))($run($c['file'], preg_match('/pw-(\w+)\./', $c['file'], $m) ? $m[1] : ''));
         $f = Verification::findingsFor($v); $codes = [];
         foreach ($f as $x) if (in_array($x['result'], ['failed', 'warning'], true)) $codes[$x['reason_code']] = true;
         $codes = array_keys($codes); $final = Verification::finalStatus($f);

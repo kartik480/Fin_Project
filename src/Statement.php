@@ -332,7 +332,17 @@ final class Statement
         if (!$rows) throw new StatementError('No transactions could be read from this file. Its layout is not supported yet.');
         [$bank, $basis] = self::bank($head);
         $acct = preg_match('/(?:a\/?c|account)\s*(?:no|number|num)?\.?\s*[:\-]?\s*([\dXx*]{6,20})\b/i', $head, $m) ? 'XXXX' . substr($m[1], -4) : null;
-        return compact('format', 'rows', 'skipped', 'opening', 'closing', 'inferred', 'totals', 'bank', 'basis') + ['account' => $acct];
+        return compact('format', 'rows', 'skipped', 'opening', 'closing', 'inferred', 'totals', 'bank', 'basis') + ['account' => $acct, 'period' => self::period($head)];
+    }
+
+    /** The period printed above the transactions, as [from, to], or null. */
+    private static function period(string $head): ?array
+    {
+        // A scan loses the dash between the two dates.
+        $d = '(' . substr(self::DATE, 1, -1) . '|[A-Za-z]{3,9} \d{1,2},? \d{4})'; $flat = preg_replace('/\s+/u', ' ', $head);
+        if (!preg_match("/\\b(?:from|period)(?: of| from)? ?:? ?$d ?(?:to|till|-|–)? ?:? ?$d(?!\d)/iu", $flat, $m) && !preg_match("/\\b(?:start|from) date ?:? ?$d.{0,60}?\\b(?:end|to) date ?:? ?$d(?!\d)/iu", $flat, $m)) return null;
+        [$from, $to] = [self::date($m[1]), self::date($m[2])];
+        return $from && $to && $from <= $to ? [$from, $to] : null;
     }
 
     private static function bank(string $head): array
@@ -356,7 +366,8 @@ final class Statement
         elseif (preg_match('/^(\d{1,2})[ -]([A-Za-z]{3})[a-z]*[ ,-]+(\d{4}|\d{2})\b/', $s, $m)) {
             $mo = array_search(strtolower($m[2]), ['', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], true);
             [$d, $y] = [(int)$m[1], (int)$m[3]];
-        } else return null;
+        } elseif (preg_match('/^([A-Za-z]{3})[a-z]* (\d{1,2}),? (\d{4})\b/', $s, $m)) return self::date("$m[2] $m[1] $m[3]"); // April 01, 2026
+        else return null;
         if ($y < 100) $y += 2000;
         return $mo && checkdate($mo, $d, $y) ? sprintf('%04d-%02d-%02d', $y, $mo, $d) : null;
     }

@@ -14,7 +14,15 @@ These rules point a reviewer to payments worth a question. They never say that a
 | `RETURNED_PAYMENT` | A description mentions a returned cheque or mandate. The fee for it is not counted | Medium; high from 3 | Medium | Short of money for a day | Ask why, and whether it was paid later |
 | `UNUSUAL_NARRATION` | A description has no words, or misspells salary, interest, transfer or payment. UPI notes are skipped, because customers type them | Low | Low | Misread scan, customer's own note | Compare with the page |
 
-Older rules in `src/Verification.php` still apply: repeat file, difference from an earlier file, future dates, duplicate rows, and balances or totals that do not add up.
+Other rules in `src/Verification.php`:
+
+| Rule code | Raised when | Severity | Ordinary reasons |
+|---|---|---|---|
+| `SAME_ROWS_OTHER_CUSTOMER` | At least 3 transactions have the same date, amount and balance as another customer's case in the same organisation | Medium; high if the account numbers differ | Joint account, second application |
+| `OUTSIDE_PERIOD` | Transactions lie outside the printed period | Medium | Misread date |
+| `PERIOD_GAP` | More than 31 days at one end of the printed period hold no transactions | Medium | Little-used account |
+
+Older rules there still apply: repeat file, difference from an earlier file, future dates, duplicate rows, and balances or totals that do not add up.
 
 ## What each finding holds
 

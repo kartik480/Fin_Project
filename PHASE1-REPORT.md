@@ -22,12 +22,31 @@ Defects 1, 2 and 3 are fixed. **Sections 3 to 7 below show the results before th
 
 - Refusals rose because three partly read photos are now refused with advice, instead of becoming cases with missing rows. The limit is more than 1 unread line in 10. It is a chosen limit, not one measured on real files.
 - A small file can be refused for one unread line, for example 1 of 5.
-- Every unaltered file still fails the full check, because the printed period is not read (defect 4). Defects 4 to 11 are open.
 - Six new tests failed before the fix and pass now. All tests: 244 passed on SQLite, 245 on MariaDB, 0 failed. `tests/audit.php`: 26 caught, 1 missed, 0 false alarms.
 - Saved cases were not changed. A case saved before the fix may still show an old reading fault; upload the file again to check it.
-- Results after the fix: [tests/phase1-results.json](tests/phase1-results.json), code fingerprint `5b852d2410fae0b97505dae034ab7c1b366928d9b808dd180aff711b85c1fcfe`.
+- Results of block A alone are in Git, commit `68271b9`.
 
 **This is still no evidence about real statements.**
+
+## Update: block B is done
+
+Defects 4 and 5 are fixed, with no database change.
+
+| Invented files, three banks | After A | After B |
+|---|---|---|
+| Printed period read right, both dates | Not read | 20 of 20 |
+| Unaltered files that pass every check | 0 of 26 | 5 of 26 |
+| Altered files caught by signs in the file itself | 15 of 29 | 18 of 29 |
+| Duplicate tests passed | 12 of 18 | 18 of 18 |
+| False alarms | 0 of 20 | 0 of 20 |
+
+- `PERIOD_GAP`: more than 31 days at one end of the printed period hold no transactions. `OUTSIDE_PERIOD`: transactions lie outside it. A changed period with a smaller gap, or a gap in the middle, is not noticed.
+- `SAME_ROWS_OTHER_CUSTOMER`: at least 3 transactions have the same date, amount and balance as another customer's case in the same organisation. It does not count as catching an altered file above.
+- That check looks closer only at cases with the same last 4 account digits or an equal opening, closing or total figure, and at the 20 newest of them. If all of these were changed, it finds nothing. Two uploads at the same moment do not see each other.
+- Joint accounts and second applications also raise it. The limits are chosen, not measured on real files.
+- All tests: 255 passed on SQLite, 256 on MariaDB, 0 failed. `tests/audit.php`: 26 caught, 1 missed, 0 false alarms. It now puts each file in its own organisation, so that a copy cannot be caught through its original.
+- Results: [tests/phase1-results.json](tests/phase1-results.json), code fingerprint `aa297a7edd275b6bb8b7805dca13fb32e7d0ab156f064b60a65cce00841306c8`.
+- Defects 6 to 11 are open. Defect 7 matters most: when an EMI is not recognised, the report shows "EMIs each month 0.00".
 
 ## 1. Backup
 

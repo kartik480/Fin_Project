@@ -23,7 +23,7 @@
 <?php endif ?></ul></section>
 <aside><h2>Results</h2><dl class="results"><?php foreach ($results as $d => $r): ?><div><dt><?= e(words($d)) ?></dt><dd class="t-<?= e($r) ?>"><?= e(words($r)) ?></dd></div><?php endforeach ?></dl>
 <h2>Document</h2><dl class="results">
-<div><dt>Bank named</dt><dd><?= e($v['bank_name'] ?? 'Not recognised') ?></dd></div><div><dt>Account</dt><dd><?= e($v['account_mask'] ?? 'Not found') ?></dd></div><div><dt>Period</dt><dd><?= day($v['period_from']) ?> – <?= day($v['period_to']) ?></dd></div><div><dt>Legal basis</dt><dd><?= e(Verification::BASIS[$v['legal_basis']]) ?>: <?= e($v['consent_note']) ?></dd></div></dl></aside>
+<div><dt>Bank named</dt><dd><?= e($v['bank_name'] ?? 'Not recognised') ?></dd></div><div><dt>Account</dt><dd><?= e($v['account_mask'] ?? 'Not found') ?></dd></div><div><dt>First and last transaction</dt><dd><?= day($v['period_from']) ?> – <?= day($v['period_to']) ?></dd></div><div><dt>Printed period</dt><dd><?= !empty($sum['printed_period']) ? day($sum['printed_period'][0]) . ' – ' . day($sum['printed_period'][1]) : 'Not found' ?></dd></div><div><dt>Legal basis</dt><dd><?= e(Verification::BASIS[$v['legal_basis']]) ?>: <?= e($v['consent_note']) ?></dd></div></dl></aside>
 </div>
 <?php uasort($sum['categories'], fn($a, $b) => $b['credit'] + $b['debit'] <=> $a['credit'] + $a['debit']) ?>
 <section><h2>Money summary</h2>

@@ -37,7 +37,7 @@ final class ReportPdf
         // Reports sealed before the ID existed are drawn as they were.
         if (isset($d['report_id'])) { $this->pair('Report ID', $d['report_id']); $this->pair('Report made', ist(substr($d['report_made_at'], 0, 19))); }
         foreach (['Reference' => "{$d['reference']}, version {$r['version_no']}", 'Final status' => $final ? words($final) . '. ' . Verification::FINAL[$final][0] : 'Not recorded', 'Case status' => words($d['status']), 'Customer reference' => $d['customer_ref'],
-            'Checked' => ist(substr($d['created_at'], 0, 19)), 'Bank named' => $d['bank_name'] ?? 'Not recognised', 'Account' => $d['account'] ?? 'Not found', 'Statement period' => day($d['period_from']) . ' to ' . day($d['period_to'])] as $k => $x) $this->pair($k, $x);
+            'Checked' => ist(substr($d['created_at'], 0, 19)), 'Bank named' => $d['bank_name'] ?? 'Not recognised', 'Account' => $d['account'] ?? 'Not found', 'First and last transaction' => day($d['period_from']) . ' to ' . day($d['period_to'])] + (!empty($d['printed_period']) ? ['Printed period' => day($d['printed_period']['from']) . ' to ' . day($d['printed_period']['to'])] : []) as $k => $x) $this->pair($k, $x);
 
         $this->heading('Figures (INR)');
         $cols = ['Opening' => 'opening_balance', 'Credits' => 'total_credits', 'Debits' => 'total_debits', 'Closing' => 'closing_balance']; $i = 0; $head = $line = [];

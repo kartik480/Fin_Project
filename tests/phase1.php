@@ -201,7 +201,7 @@ unset($res['facts']['Register (SHA-256)']);
 Db::createSchema(); $who = ['tenant_id' => Db::insert('tenants', ['name' => 'Phase 1', 'created_at' => now()]), 'created_by' => null, 'api_key_id' => null, 'actor' => 'phase1'];
 foreach ($dup as $code => $list) foreach ($list as $i => [$path, $cust, $want, $what]) {
     $t = microtime(true); $v = Verification::find($who['tenant_id'], Verification::create($who, ['name' => basename($path), 'tmp_name' => $path, 'size' => filesize($path), 'error' => 0], ['customer_ref' => "$code-$cust", 'legal_basis' => 'consent', 'consent_note' => 'Invented'], ''));
-    $got = array_values(array_intersect(array_column(Verification::findingsFor($v), 'reason_code'), ['REPEAT_FILE', 'DIFFERS_FROM_EARLIER_FILE', 'MATCHES_EARLIER_FILE']));
+    $got = array_values(array_intersect(array_column(Verification::findingsFor($v), 'reason_code'), ['REPEAT_FILE', 'DIFFERS_FROM_EARLIER_FILE', 'MATCHES_EARLIER_FILE', 'SAME_ROWS_OTHER_CUSTOMER']));
     $res['duplicates'][] = ['id' => "$code-DUP-$i", 'what' => $what, 'signs' => $got, 'pass' => $want === null ? !$got : ($want === '*' ? (bool)$got : in_array($want, $got, true)), 'seconds' => round(microtime(true) - $t, 2)];
 }
 file_put_contents(__DIR__ . '/phase1-results.json', json_encode($res, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");

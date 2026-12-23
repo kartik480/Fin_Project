@@ -26,7 +26,7 @@ const TARGETS = [
     'refused'        => 5.0,    // genuine files that could not be read, at most
 ];
 // These warnings describe reading quality or the customer's payments. They do not count as catching an alteration.
-const NOT_ALARM = ['ROWS_UNREAD', 'COLUMNS_INFERRED', 'SCAN_AMOUNT_UNSURE', 'REPEAT_FILE', ...Rules::CODES];
+const NOT_ALARM = ['ROWS_UNREAD', 'COLUMNS_INFERRED', 'SCAN_AMOUNT_UNSURE', 'REPEAT_FILE', 'SAME_ROWS_OTHER_CUSTOMER', ...Rules::CODES];
 // These depend on reading correctly, so a misread file does not count as caught when they are the only signs.
 const ARITHMETIC = ['BALANCE_BREAK', 'BALANCE_BREAK_MORE', 'CLOSING_MISMATCH', 'TOTALS_MISMATCH', 'DATES_OUT_OF_ORDER', 'DUPLICATE_ROW', 'FUTURE_DATE'];
 const SUMS = ['BALANCE_BREAK', 'BALANCE_BREAK_MORE', 'CLOSING_MISMATCH', 'TOTALS_MISMATCH'];
@@ -123,7 +123,8 @@ foreach ($cases as $n => $c) {
         $said = array_column($f, 'evidence', 'reason_code');
         $ifsc = preg_match('/IFSC code (\w{11})/', $said['BANK_NAMED'] ?? '', $x) ? $x[1] : '';
         foreach (['bank_shown' => (string)$v['bank_name'], 'account_last4' => substr((string)$v['account_mask'], -4), 'ifsc_shown' => $ifsc] as $k => $x) if ($c[$k] !== '') $r['named_right'][$k] = $c[$k] === $x;
-        foreach (['period_from', 'period_to'] as $k) if ($c[$k] !== '') $r['named_right'][$k] = Statement::date($c[$k]) === $v[$k];
+        $p = json_decode($v['summary_json'], true)['printed_period'] ?? [$v['period_from'], $v['period_to']];
+        foreach (['period_from', 'period_to'] as $i => $k) if ($c[$k] !== '') $r['named_right'][$k] = Statement::date($c[$k]) === $p[$i];
         foreach (['salary_rows' => 'salary', 'emi_rows' => 'emi'] as $k => $x) if ($c[$k] !== '') $r['named_right'][$k] = ($c[$k] === 'none' ? '' : $c[$k]) === implode(' ', array_column(array_filter($tx, fn($t) => $t['category'] === $x), 'seq'));
         if (preg_match('/Lowest confidence (\d+)%, average (\d+)%/', $said['SCAN_READ'] ?? '', $x)) $r['scan_confidence'] = ['lowest' => (int)$x[1], 'average' => (int)$x[2]];
         $signs = array_values(array_unique(array_column(array_filter($f, fn($x) => in_array($x['result'], ['failed', 'warning'], true)), 'reason_code')));

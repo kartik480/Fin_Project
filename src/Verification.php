@@ -37,11 +37,11 @@ final class Verification
         // shortcut: one fixed limit for every bank and format, measure it on real files
         $unread = count($s['skipped']); $lines = $unread + count($s['rows']);
         if ($unread * 10 > $lines) throw new StatementError("$unread of $lines transaction lines could not be read, so the results would be wrong. Upload the original PDF or Excel file from the bank’s website, or a sharper, straight picture.");
-        $a = Analyzer::analyse($s);
+        $a = Analyzer::analyse($s); $a['summary']['printed_period'] = $s['period'];
         $bytes = file_get_contents($path);
         $sha = hash('sha256', $bytes);
         $earlier = Db::one('SELECT reference, customer_ref FROM verifications WHERE tenant_id=? AND sha256=? ORDER BY id LIMIT 1', [$tenant, $sha]);
-        $findings = self::findings($s, $a, $type === 'pdf' ? Forensics::pdf($path, $password) : null, $earlier, self::compare($tenant, $meta['customer_ref'], $s['account'], $s['format'], $sha, $a['rows']));
+        $findings = self::findings($s, $a, $type === 'pdf' ? Forensics::pdf($path, $password) : null, $earlier, self::compare($tenant, $meta['customer_ref'], $s['account'], $s['format'], $sha, $a['rows']), self::shared($tenant, $meta['customer_ref'], $s['account'], $sha, $a));
         // A check that could not run is not a pass, so a person must look.
         $review = (bool)array_filter($findings, fn($f) => in_array($f[1], ['failed', 'warning', 'manual_review_required'], true) || in_array($f['code'], ['DETAILS_UNREAD', 'TEXT_UNREAD', 'PAGES_UNREAD', 'SIGNATURE_UNREAD'], true));
         $all = config('review_all') ?? true; // a clean result cannot rule out a perfect fake
@@ -113,7 +113,7 @@ final class Verification
         throw new StatementError('Upload a PDF, CSV, Excel (.xlsx), JPG or PNG statement.');
     }
 
-    private static function findings(array $s, array $a, ?array $forensic, ?array $earlier, ?array $compared): array
+    private static function findings(array $s, array $a, ?array $forensic, ?array $earlier, ?array $compared, ?array $shared = null): array
     {
         $rows = $a['rows']; [$kind, $a_kind] = $s['format'] === 'csv' ? ['CSV', 'a CSV'] : ['Excel', 'an Excel file'];
         if (isset($s['scan'])) {
@@ -151,11 +151,14 @@ final class Verification
             : ['code' => 'BALANCES_FOLLOW', 'reconciliation', 'passed', 'none', 'medium', 'Balances follow from the first row', 'No opening balance is printed, so it was worked out from transaction 1.', 'The first transaction itself could not be checked.'];
         if ($a['out_of_order']) $f[] = ['code' => 'DATES_OUT_OF_ORDER', 'reconciliation', 'warning', 'low', 'high', 'Dates are out of order', 'At least one date is earlier than the one above it.', 'Some banks print by value date. Check the sequence.'];
 
+        $f[] = self::period($s['period'] ?? null, array_column($rows, 'date'));
+
         $before = count($f);
         $late = array_filter($rows, fn($r) => $r['date'] > gmdate('Y-m-d', time() + 86400));
         if ($late) $f[] = ['code' => 'FUTURE_DATE', 'fraud_indicators', 'warning', 'high', 'high', count($late) . ' transaction(s) dated in the future', 'First: transaction ' . (array_key_first($late) + 1) . ', ' . day($late[array_key_first($late)]['date']) . '.', 'A statement cannot list payments that have not happened. A date read in the wrong order can also cause this.', $late[array_key_first($late)]['page']];
         if ($earlier) $f[] = ['code' => 'REPEAT_FILE', 'fraud_indicators', 'warning', 'medium', 'high', 'Same file submitted before', "Matches {$earlier['reference']} (customer reference {$earlier['customer_ref']}).", 'It may be a repeat upload, or one statement used for two customers.'];
         if ($compared) $f[] = $compared;
+        if ($shared) $f[] = $shared;
         foreach (array_slice($a['duplicates'], 0, 10) as [$x, $y]) $f[] = ['code' => 'DUPLICATE_ROW', 'fraud_indicators', 'warning', 'low', 'medium', 'Possible duplicate transaction', 'Transactions ' . ($x + 1) . ' and ' . ($y + 1) . ' have the same date, amount and description.', 'Two equal payments on one day can be real.', $rows[$y]['page']];
         $patterns = Rules::check($a); $f = [...$f, ...array_filter($patterns, fn($x) => $x[1] === 'warning')];
         if (count($f) === $before) $f[] = ['code' => 'NO_INDICATORS', 'fraud_indicators', 'passed', 'none', 'low', 'No indicators from the current rules', 'Checked repeat files, future dates, duplicate rows, returned payments, negative balance, cash, round trips, sudden credits, salary changes and descriptions.', 'The limits are not yet measured on real statements. Absence of a flag is not proof.'];
@@ -164,6 +167,37 @@ final class Verification
         foreach (['identity_consistency' => 'Identity', 'account_ownership' => 'Account ownership', 'source_authentication' => 'Source login', 'official_confirmation' => 'Bank confirmation', 'risk_assessment' => 'Risk score'] as $d => $label)
             $f[] = ['code' => 'NOT_CHECKED', $d, 'not_checked', 'none', 'high', "$label not checked", 'No authorised provider is connected.', 'This needs a contract with a permitted provider.'];
         return $f;
+    }
+
+    /** Compares the printed period with the first and last transaction. */
+    private static function period(?array $p, array $dates): array
+    {
+        if (!$p) return ['code' => 'PERIOD_NOT_FOUND', 'reconciliation', 'not_checked', 'none', 'high', 'Printed period not found', 'No start and end date were found above the transactions.', 'Compare the period on the page with the first and last transaction.'];
+        [$from, $to] = $p; $first = min($dates); $last = max($dates); $printed = 'Printed: ' . day($from) . ' to ' . day($to) . '. Transactions: ' . day($first) . ' to ' . day($last) . '.';
+        $out = count(array_filter($dates, fn($d) => $d < $from || $d > $to));
+        if ($out) return ['code' => 'OUTSIDE_PERIOD', 'reconciliation', 'warning', 'medium', 'high', 'Transactions outside the printed period', "$printed $out transaction(s) are outside.", 'The period or a date may have been changed, or a date was misread.'];
+        $days = fn(string $a, string $b) => (int)round((strtotime($b) - strtotime($a)) / 86400); $gap = max($days($from, $first), $days($last, $to));
+        // shortcut: 31 days for every account, measure it on real statements
+        if ($gap > 31) return ['code' => 'PERIOD_GAP', 'reconciliation', 'warning', 'medium', 'medium', 'Part of the printed period has no transactions', "$printed No transactions for $gap days at one end.", 'Pages may be missing or the period may have been changed. A little-used account can also cause this.'];
+        return ['code' => 'PERIOD_COVERED', 'reconciliation', 'passed', 'none', 'medium', 'Transactions fit the printed period', $printed, 'Both come from the document. A gap in the middle is not checked.'];
+    }
+
+    /** Looks for the same transactions in another customer's case. Date, amount and running balance together hardly ever repeat by chance. */
+    private static function shared(int $tenant, string $customer, ?string $account, string $sha, array $a): ?array
+    {
+        $key = fn(string $d, int ...$m) => $d . '|' . implode('|', $m); $dates = array_column($a['rows'], 'date'); $n = count($a['rows']);
+        $mine = array_fill_keys(array_map(fn($r) => $key($r['date'], $r['debit'], $r['credit'], $r['balance']), $a['rows']), true);
+        // One equal figure is enough to look closer, because a name, account number or salary may have been changed. Zero is too common.
+        $fig = array_map(fn($k) => $a[$k] ? Money::dec($a[$k]) : null, ['opening', 'closing', 'debits', 'credits']); $best = 0;
+        // shortcut: the 20 newest candidates, add an index on date, amount and balance when an organisation has many thousands of cases
+        foreach (Db::all('SELECT id, tenant_id, reference, customer_ref, account_mask FROM verifications WHERE tenant_id=? AND customer_ref<>? AND sha256<>? AND period_from<=? AND period_to>=? AND (account_mask=? OR opening_balance=? OR closing_balance=? OR total_debits=? OR total_credits=?) ORDER BY id DESC LIMIT 20', [$tenant, $customer, $sha, max($dates), min($dates), $account, ...$fig]) as $c) {
+            $theirs = array_fill_keys(array_map(fn($t) => $key($t['txn_date'], ...array_map(fn($k) => Money::parse((string)$t[$k]), ['debit', 'credit', 'balance'])), self::transactions($c)), true);
+            if (($same = count(array_intersect_key($mine, $theirs))) > $best) { $best = $same; $v = $c; }
+        }
+        if ($best < 3) return null;
+        $other = $account && $v['account_mask'] && $account !== $v['account_mask'];
+        return ['code' => 'SAME_ROWS_OTHER_CUSTOMER', 'fraud_indicators', 'warning', $other ? 'high' : 'medium', 'high', 'Same transactions in another customer’s case', "$best of $n transactions have the same date, amount and balance as {$v['reference']} (customer reference {$v['customer_ref']})." . ($other ? ' The account numbers differ.' : ''),
+            'One statement may have been used for two people. A joint account or a second application by the same person can also cause this.'];
     }
 
     /** Compares the rows with this customer's last different file for the same account, where the dates overlap. */
@@ -295,11 +329,11 @@ final class Verification
     /** What the API returns and what each report version freezes. */
     public static function snapshot(array $v): array
     {
-        $f = self::findingsFor($v); $rv = self::lastReview($v); $fig = json_decode((string)$v['summary_json'], true)['figures'] ?? null;
+        $f = self::findingsFor($v); $rv = self::lastReview($v); $sum = json_decode((string)$v['summary_json'], true); $fig = $sum['figures'] ?? null; $p = $sum['printed_period'] ?? null;
         return [
             'reference' => $v['reference'], 'division' => 'YEEDI FINTRUST INDIA', 'service' => 'bank_statement', 'customer_ref' => $v['customer_ref'], 'status' => $v['status'],
             'created_at' => $v['created_at'] . ' UTC', 'document_sha256' => $v['sha256'], 'file_type' => $v['file_type'],
-            'bank_name' => $v['bank_name'], 'account' => $v['account_mask'], 'period_from' => $v['period_from'], 'period_to' => $v['period_to'], 'currency' => 'INR',
+            'bank_name' => $v['bank_name'], 'account' => $v['account_mask'], 'period_from' => $v['period_from'], 'period_to' => $v['period_to'], 'printed_period' => $p ? ['from' => $p[0], 'to' => $p[1]] : null, 'currency' => 'INR',
             'opening_balance' => Money::dec(Money::parse((string)$v['opening_balance'])), 'total_credits' => Money::dec(Money::parse((string)$v['total_credits'])),
             'total_debits' => Money::dec(Money::parse((string)$v['total_debits'])), 'closing_balance' => Money::dec(Money::parse((string)$v['closing_balance'])),
             'final_status' => self::finalStatus($f), 'results' => self::results($f), 'findings' => $f,

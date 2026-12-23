@@ -8,7 +8,7 @@
   <dt>PDF editing signs</dt><dd>Repeat saves, editing software, later changes, hidden or overlapping text, amounts in a different font, scripts, attachments, and whether a digital signature still matches the file.</dd>
   <dt>Money summary</dt><dd>Salary, cash, EMI, returned payments, charges and interest. Loans, refunds and own transfers are kept out of the income figure.</dd>
   <dt>Salary comparison</dt><dd>A declared salary is compared with the salary credits in the statement. It does not confirm the employer.</dd>
-  <dt>Repeat submissions</dt><dd>The same file sent twice in your organisation is flagged.</dd>
+  <dt>Repeat submissions</dt><dd>The same file sent twice in your organisation is flagged, and so are the same transactions under another customer reference.</dd>
   <dt>Review and report</dt><dd>Two-person decisions, and a sealed report that anyone holding it can check.</dd>
 </dl>
 <h2>Not available yet</h2>
