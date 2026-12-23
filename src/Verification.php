@@ -5,6 +5,7 @@ final class Verification
 {
     public const DIMENSIONS = ['document_integrity', 'format_recognition', 'extraction_quality', 'digital_signature', 'reconciliation', 'identity_consistency', 'account_ownership', 'source_authentication', 'official_confirmation', 'fraud_indicators', 'risk_assessment', 'human_review'];
     public const BASIS = ['consent' => 'Customer consent', 'contract' => 'Contract with the customer', 'legal_duty' => 'Legal duty'];
+    public const CONFIDENCE = 'Confidence says how directly a finding was seen: high, medium or low. It is set for each rule and was not measured. It is not the chance that a statement is false.';
     public const STATUSES = ['completed', 'pending_review', 'info_requested', 'escalated', 'accepted', 'rejected'];
     /** One headline for the document, worst first. The first status with a matching reason code wins. */
     public const FINAL = [
@@ -314,20 +315,22 @@ final class Verification
     private static function seal(int $tenant, int $id): void
     {
         $v = Db::one('SELECT * FROM verifications WHERE tenant_id=? AND id=?', [$tenant, $id]);
-        $json = json_encode(self::snapshot($v), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $ver = (int)Db::one('SELECT COALESCE(MAX(version_no),0)+1 n FROM reports WHERE verification_id=?', [$id])['n'];
-        Db::insert('reports', ['tenant_id' => $tenant, 'verification_id' => $id, 'version_no' => $ver, 'snapshot_json' => $json, 'seal' => self::sealOf($json, $ver), 'created_at' => now()]);
+        $ver = (int)Db::one('SELECT COALESCE(MAX(version_no),0)+1 n FROM reports WHERE verification_id=?', [$id])['n']; $now = now();
+        $json = json_encode(['report_id' => "{$v['reference']}-V$ver", 'report_made_at' => "$now UTC"] + self::snapshot($v), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        Db::insert('reports', ['tenant_id' => $tenant, 'verification_id' => $id, 'version_no' => $ver, 'snapshot_json' => $json, 'seal' => self::sealOf($json, $ver), 'created_at' => $now]);
     }
 
     public static function sealOf(string $json, int $ver): string { return hash_hmac('sha256', "$ver|$json", Vault::key('reports')); }
     public static function report(array $v): array { return Db::one('SELECT * FROM reports WHERE tenant_id=? AND verification_id=? ORDER BY version_no DESC LIMIT 1', [$v['tenant_id'], $v['id']]); }
 
-    /** Public report check. Returns only what the holder of the report already has on paper. */
+    /** Public report check, by report ID or by reference alone. Returns only what the holder of the report already has on paper. */
     public static function checkReport(string $ref, string $code): ?array
     {
         $code = strtolower(preg_replace('/[^a-f0-9]/i', '', $code));
         if (strlen($code) !== 24) return null;
-        foreach (Db::all('SELECT r.* FROM reports r JOIN verifications v ON v.id=r.verification_id WHERE v.reference=? ORDER BY r.version_no DESC', [strtoupper($ref)]) as $i => $r) {
+        preg_match('/^(.*?)(?:-V(\d+))?$/', strtoupper($ref), $m); // a report ID is the reference and the version
+        foreach (Db::all('SELECT r.* FROM reports r JOIN verifications v ON v.id=r.verification_id WHERE v.reference=? ORDER BY r.version_no DESC', [$m[1]]) as $i => $r) {
+            if (($m[2] ?? '') !== '' && (int)$m[2] !== (int)$r['version_no']) continue;
             if (hash_equals(substr($r['seal'], 0, 24), $code) && hash_equals($r['seal'], self::sealOf($r['snapshot_json'], (int)$r['version_no'])))
                 return ['latest' => $i === 0, 'version' => $r['version_no'], 'data' => json_decode($r['snapshot_json'], true)];
         }

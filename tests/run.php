@@ -331,6 +331,8 @@ $bad = Verification::find((int)$bad['tenant_id'], $bad['reference']); $new = Ver
 ok('reviewer decision saved, new report version', $bad['status'] === 'rejected' && $new['version_no'] == 2);
 ok('second decision refused', throws(fn() => Verification::decide($A['reviewer'], $bad, 'accepted', 'changed mind'), 'already decided'));
 ok('report code: new is current, old is superseded', Verification::checkReport($bad['reference'], Verification::code($new['seal']))['latest'] === true && Verification::checkReport($bad['reference'], Verification::code($old['seal']))['latest'] === false);
+$cd = Verification::code($new['seal']); $nv = $new['version_no'];
+ok('report ID checks out, and a wrong version in it does not', Verification::checkReport("{$bad['reference']}-V$nv", $cd)['latest'] === true && Verification::checkReport(strtolower("{$bad['reference']}-V$nv"), $cd) !== null && Verification::checkReport("{$bad['reference']}-V" . ($nv - 1), $cd) === null && Verification::checkReport("{$bad['reference']}-V", $cd) === null);
 Db::q('UPDATE reports SET snapshot_json=? WHERE id=?', [str_replace('rejected', 'accepted', $new['snapshot_json']), $new['id']]);
 ok('edited report no longer checks out', Verification::checkReport($bad['reference'], Verification::code($new['seal'])) === null);
 // Return, reply, escalate
@@ -478,7 +480,7 @@ if ($has !== 127) {
     $rp = Verification::report($c); $sn = json_decode($rp['snapshot_json'], true); $go("$p/report"); $button = str_contains($body, 'href="?format=pdf"');
     $status = $go("$p/report?format=pdf"); $file1 = $body; $txt = $read($file1);
     ok('report PDF downloads and is in the audit log', $button && $status === '200' && str_starts_with($file1, '%PDF-') && count(Db::all("SELECT id FROM audit_events WHERE action='report_downloaded' AND target=?", [$c['reference']])) === 1);
-    preg_match('/Check code ([0-9A-F-]{27})/', $txt, $m); $chk = Verification::checkReport($c['reference'], $m[1] ?? '');
+    preg_match('/Check code ([0-9A-F-]{27})/', $txt, $m); $chk = Verification::checkReport($c['reference'], $m0 = $m[1] ?? '');
     ok('check code printed in the PDF passes the report check', $chk && $chk['latest'] && $chk['data'] == $sn);
     $need = [$c['reference'] . ', version ' . $rp['version_no'], 'Financial data mismatch', '18,450.50', $sn['document_sha256'], 'Rejected by reviewer', 'Figures do not add up', 'The issuing bank did not confirm it', 'Page 1 of '];
     foreach ($sn['results'] as $k => $x) $need[] = words($k) . ' ' . words($x);
@@ -492,8 +494,10 @@ if ($has !== 127) {
     $mf = $sn['monthly_figures']; $miss = array_filter($mf['figures'], fn($x) => !str_contains($txt, $x['name']) && !str_contains($txt, explode(' ', $x['name'])[0]) || !str_contains($txt, $x['result']));
     ok('PDF holds the monthly figures, months and a warning when in doubt', $mf['in_doubt'] === true && count($mf['figures']) === 12 && !$miss && str_contains($txt, 'Monthly figures (INR)') && str_contains($txt, 'Apr 2026, May 2026, Jun 2026') && str_contains($txt, 'Do not rely on these figures yet') && !str_contains($read($made(['monthly_figures' => ['in_doubt' => false] + $mf])), 'Do not rely on these'));
     $go("$p/report"); $page = html_entity_decode($body, ENT_QUOTES | ENT_HTML5); ok('online report holds the same figures and methods', !array_filter($mf['figures'], fn($x) => !str_contains($page, $x['result']) || !str_contains($page, $x['method'])) && str_contains($page, 'Do not rely on these figures yet'));
-    $was2 = $sn; unset($was2['monthly_figures']); $x = $read(ReportPdf::make(['snapshot_json' => json_encode($was2)] + $rp));
-    ok('older sealed report is drawn without them, and an older case decided now says why', !str_contains($x, 'Monthly figures') && str_contains($x, 'Results') && str_contains($read($made(['monthly_figures' => null])), 'Not worked out. This case was checked before'));
+    ok('PDF and page print the report ID, time and confidence', $sn['report_id'] === "{$c['reference']}-V{$rp['version_no']}" && $sn['report_made_at'] === "{$rp['created_at']} UTC" && !array_filter([$txt, preg_replace('/\s+/u', ' ', strip_tags($page))], fn($s) => substr_count($s, $sn['report_id']) < 2 || !str_contains($s, 'Report made ' . ist($rp['created_at'])) && !str_contains($s, 'Report made' . ist($rp['created_at'])) || !str_contains(strtolower($s), 'high severity, high confidence') || !str_contains($s, 'It is not the chance that a statement is false')));
+    $go('/check-report'); $go('/check-report', ['reference' => $sn['report_id'], 'code' => $m0]); ok('check page accepts the printed report ID', str_contains($body, 'This report matches our record and is current'));
+    $was2 = $sn; unset($was2['monthly_figures'], $was2['report_id'], $was2['report_made_at']); $x = $read(ReportPdf::make(['snapshot_json' => json_encode($was2)] + $rp));
+    ok('older sealed report is drawn without them, and an older case decided now says why', !str_contains($x, 'Monthly figures') && !str_contains($x, 'Report ID') && !str_contains($x, 'confidence') && str_contains($x, 'Results') && str_contains($read($made(['monthly_figures' => null])), 'Not worked out. This case was checked before'));
     $long = $made(['findings' => array_fill(0, 40, ['page_no' => 2, 'title' => 'Long', 'evidence' => str_repeat('W', 300), 'result' => 'warning'] + $sn['findings'][0])]); $x = $read($long);
     [, $boxes] = Statement::run([Statement::tool('pdftotext'), '-bbox', $t, '-']); preg_match_all('/xMax="([\d.]+)" yMax="([\d.]+)"/', $boxes, $m);
     ok('long report runs over pages and stays inside them', preg_match('/Page 1 of (\d+)/', $x, $k) && (int)$k[1] > 3 && str_contains($x, "Page $k[1] of $k[1]") && substr_count($x, 'Warning: Long (page 2)') === 40 && max(array_map('floatval', $m[1])) < 549 && max(array_map('floatval', $m[2])) < 815);

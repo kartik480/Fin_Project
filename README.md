@@ -35,7 +35,7 @@ On Windows the tests use the Poppler in `tools/poppler`; set `POPPLER_DIR` to us
 
 ## Report files
 
-A report can be downloaded as a PDF or JSON file. Its check code can be entered under **Check a report** on the website. The PDF cannot show Indian scripts; it marks each place, and the **Print** button shows them.
+A report can be downloaded as a PDF or JSON file. Its report ID and check code can be entered under **Check a report** on the website. The PDF cannot show Indian scripts; it marks each place, and the **Print** button shows them.
 
 ## Scans and photos
 

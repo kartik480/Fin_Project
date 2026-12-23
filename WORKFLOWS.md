@@ -105,6 +105,7 @@ Limits of the PDF checks:
 
 **Download PDF** on the report page. `src/ReportPdf.php` draws it from the saved snapshot only, so one report version always gives the same file, and every download is in the audit log.
 
+- Each version has its own report ID: the case reference and `-V` with the version number. The ID, the time it was made, and the confidence of each finding are inside the seal. Reports sealed before 23 December 2026 do not have an ID and are drawn as they were.
 - If the saved report no longer matches its seal, no PDF is made.
 - The PDF leaves out "Prepared for", because the organisation's name is not in the snapshot.
 - `₹` is written as `Rs.`. Text in Indian or other scripts is replaced by a marker such as `[Telugu text, 7 characters: see the online report]`, with a note at the top. The **Print** button shows that text in full.

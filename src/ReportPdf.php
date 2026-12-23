@@ -34,6 +34,8 @@ final class ReportPdf
         $this->y -= 10;
         if ($this->marked) $this->row([[self::LEFT, 'Some text in this report is in a script this PDF cannot show. Each place is marked in square brackets. The online report shows it in full.', 'F2', 9]], 6);
         $final = $d['final_status'] ?? null;
+        // Reports sealed before the ID existed are drawn as they were.
+        if (isset($d['report_id'])) { $this->pair('Report ID', $d['report_id']); $this->pair('Report made', ist(substr($d['report_made_at'], 0, 19))); }
         foreach (['Reference' => "{$d['reference']}, version {$r['version_no']}", 'Final status' => $final ? words($final) . '. ' . Verification::FINAL[$final][0] : 'Not recorded', 'Case status' => words($d['status']), 'Customer reference' => $d['customer_ref'],
             'Checked' => ist(substr($d['created_at'], 0, 19)), 'Bank named' => $d['bank_name'] ?? 'Not recognised', 'Account' => $d['account'] ?? 'Not found', 'Statement period' => day($d['period_from']) . ' to ' . day($d['period_to'])] as $k => $x) $this->pair($k, $x);
 
@@ -61,7 +63,7 @@ final class ReportPdf
         foreach ($d['findings'] as $f) if (!in_array($f['result'], ['not_checked', 'not_applicable'], true)) {
             $this->space(40);
             $this->row([[self::LEFT, words($f['result']) . ': ' . $f['title'] . ($f['page_no'] ? " (page {$f['page_no']})" : ''), 'F2', 9.5]], 0);
-            if (isset($f['evidence_id'], $f['reason_code'])) $this->row([[self::LEFT, "{$f['evidence_id']}  {$f['reason_code']}", 'F3', 8]], 0);
+            if (isset($f['evidence_id'], $f['reason_code'])) $this->row([[self::LEFT, "{$f['evidence_id']}  {$f['reason_code']}" . (isset($d['report_id']) ? '  ' . ($f['severity'] !== 'none' ? "{$f['severity']} severity, " : '') . "{$f['confidence']} confidence" : ''), 'F3', 8]], 0);
             $this->row([[self::LEFT, "{$f['evidence']} {$f['explanation']}", 'F1', 9]], 7);
         }
         if ($d['review']) {
@@ -69,9 +71,11 @@ final class ReportPdf
             $this->row([[self::LEFT, words($d['review']['decision']) . " by {$d['review']['reviewer']}, " . ist(substr($d['review']['at'], 0, 19)) . ". {$d['review']['note']}", 'F1', 9.5]]);
         }
         $this->heading('Limits of this report');
+        if (isset($d['report_id'])) $this->row([[self::LEFT, Verification::CONFIDENCE, 'F1', 9.5]]);
         $this->row([[self::LEFT, 'These checks cover the document only. The issuing bank did not confirm it. Passing results do not prove that the statement is genuine, and warnings do not prove fraud.', 'F1', 9.5]]);
         $this->heading('Check this report');
         $this->pair('Where', 'Open "Check a report" on the website');
+        if (isset($d['report_id'])) $this->pair('Report ID', $d['report_id'], 'F3');
         $this->pair('Check code', Verification::code($r['seal']), 'F3');
         $this->pair('Document SHA-256', $d['document_sha256'], 'F3');
     }

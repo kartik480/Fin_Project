@@ -15,7 +15,7 @@ Status words: **Done** = works and has tests. **Partly** = some of it works. **B
 >
 > Task 11 is built: see `FRAUD-RULES.md`. Its limits are chosen by judgement and its false alarms are not measured, so it is **not complete** until it has run on real files. Tests then: 218 passed, 0 failed.
 >
-> Task 12 is built: see `FINANCIAL-FIGURES.md`. Several accounts together stay in task 22. The figures are also in the online report, the PDF, and the API as `monthly_figures`. That is part of task 13; confidence, generation time and a single report ID are still open. Tests now: 230 passed, 0 failed. No real statement has been measured yet. The rest of this file shows the state before those fixes.
+> Task 12 is built: see `FINANCIAL-FIGURES.md`. Several accounts together stay in task 22. The figures are also in the online report, the PDF, and the API as `monthly_figures`. Task 13 is done: reports also print one report ID, the time they were made, and the severity and confidence of each finding. Tests now: 233 passed, 0 failed. No real statement has been measured yet. The rest of this file shows the state before those fixes.
 
 ## A. Architecture and technology
 

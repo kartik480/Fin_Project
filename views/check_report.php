@@ -7,6 +7,6 @@
 Compare these with your copy.</div>
 <?php endif ?>
 <form method="post" class="form"><?= csrf_field() ?>
-<label>Report reference<input name="reference" required placeholder="FT-IN-20260101-0A1B2C3D4E" value="<?= e(input('reference')) ?>"></label>
+<label>Report ID or reference<input name="reference" required placeholder="FT-IN-20260101-0A1B2C3D4E-V1" value="<?= e(input('reference')) ?>"></label>
 <label>Check code<input name="code" required placeholder="6 characters, 4 groups" value="<?= e(input('code')) ?>"></label>
 <button class="btn">Check report</button></form></section>
