@@ -1,0 +1,51 @@
+name: Tests
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04 # comes with PHP 8.3 and the extensions used here
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes' # empty throwaway database, so no secret is needed
+          MYSQL_DATABASE: fintrust_test
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        shell: bash # stops when any part of a pipe fails
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Poppler and Tesseract
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq poppler-utils tesseract-ocr tesseract-ocr-eng
+          php -v && pdftotext -v && tesseract --version
+      - name: PHP syntax
+        run: git ls-files -z '*.php' | xargs -0 -n1 php -l
+      # A test that was left out must not look like a pass, so skipped tests fail the step.
+      - name: Tests on SQLite
+        run: |
+          php tests/run.php | tee "$RUNNER_TEMP/sqlite.txt"
+          ! grep -E '^(skip|NOT RUN)' "$RUNNER_TEMP/sqlite.txt"
+      - name: Tests on MySQL 8
+        env:
+          FINTRUST_TEST_DSN: mysql:host=127.0.0.1;port=3306;dbname=fintrust_test;charset=utf8mb4
+          FINTRUST_TEST_USER: root
+        run: |
+          php tests/run.php | tee "$RUNNER_TEMP/mysql.txt"
+          ! grep -E '^(skip|NOT RUN)' "$RUNNER_TEMP/mysql.txt"
+      - name: Altered statements
+        run: php tests/audit.php
