@@ -12,7 +12,7 @@ stop() { echo "$1" >&2; exit 1; }
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -yq nginx php-fpm php-cli php-mysql php-mbstring php-xml php-sqlite3 mysql-server poppler-utils tesseract-ocr certbot gpg cron chrony curl unattended-upgrades
+apt-get install -yq nginx php-fpm php-cli php-mysql php-mbstring php-xml php-sqlite3 mysql-server poppler-utils tesseract-ocr clamav-daemon clamav-freshclam certbot gpg cron chrony curl unattended-upgrades
 v=$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')
 
 # The website account owns its data and nothing else. The program itself belongs to root, so the website cannot change it.
@@ -25,6 +25,16 @@ install -d -o root -g root -m 700 /var/backups/fintrust
 install -o root -g root -m 600 "$here/server.env.example" /etc/fintrust/server.env
 sed -i "s/^DOMAIN=.*/DOMAIN=$domain/" /etc/fintrust/server.env
 
+# Malware scanner. It starts only after its virus list has arrived, and no list means no setup.
+systemctl stop clamav-freshclam
+freshclam
+bash "$here/clamd-settings.sh"
+install -d /etc/systemd/system/clamav-daemon.service.d
+install -m 644 "$here/clamd-service.conf" /etc/systemd/system/clamav-daemon.service.d/fintrust.conf
+systemctl daemon-reload
+systemctl enable -q clamav-daemon clamav-freshclam
+systemctl restart clamav-freshclam clamav-daemon.socket clamav-daemon
+
 # Database: reached through a local socket only. The website's login gets exactly the rights in grants.sh.
 install -m 644 "$here/mysql.cnf" /etc/mysql/mysql.conf.d/zz-fintrust.cnf
 systemctl restart mysql
@@ -35,10 +45,11 @@ mysql <<< "CREATE USER 'fintrust_app'@'localhost' IDENTIFIED BY '$pass'"
 (umask 027; DBPASS=$pass php -r '
 $c = ["db" => ["dsn" => "mysql:unix_socket=/run/mysqld/mysqld.sock;dbname=fintrust_india;charset=utf8mb4", "user" => "fintrust_app", "pass" => getenv("DBPASS")],
     "app_key" => base64_encode(random_bytes(32)), "storage_dir" => "/var/lib/fintrust/storage", "max_upload_mb" => 15, "retention_days" => 90,
-    "poppler_dir" => "", "tesseract_dir" => "", "review_all" => true, "trusted_proxies" => []];
+    "poppler_dir" => "", "tesseract_dir" => "", "clamd_address" => "unix:///run/clamav/clamd.ctl", "review_all" => true, "trusted_proxies" => []];
 echo "<?php\n// Private. Keep a copy of app_key in a safe place away from this server.\nreturn ", var_export($c, true), ";\n";' > /etc/fintrust/config.php)
 chown root:fintrust /etc/fintrust/config.php; chmod 640 /etc/fintrust/config.php
 install -m 755 "$here/fintrust" /usr/local/bin/fintrust
+fintrust check-scanner 240 || stop "Setup stopped: the malware scanner does not work. See: journalctl -u clamav-daemon"
 fintrust migrate mark
 bash "$here/grants.sh"
 

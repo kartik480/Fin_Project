@@ -47,7 +47,8 @@ The guide and setup files are written ([SERVER.md](SERVER.md)) and passed a tria
 - [ ] HTTPS only; web root is `public/`; PHP runs under Apache or Nginx, not `php -S`
 - [ ] MySQL user with only the rights it needs; database not reachable from the internet
 - [ ] `config.php` readable by the web user only; `app_key` also kept in a separate safe place
-- [ ] Virus scan of each upload (audit blocker 6)
+- [x] Malware scan of each upload in the program, with tests (audit blocker 6). See [SERVER.md](SERVER.md#malware-scanner)
+- [ ] Malware scan proven on the real server: `fintrust check-scanner` passes and its memory use is measured
 - [ ] Limits on how long transaction descriptions are kept, and encryption for them (defect 15)
 - [ ] Last audit entry copied outside the database each day (defect 14)
 - [ ] PDF programs run under an account no one else can watch (defect 16)

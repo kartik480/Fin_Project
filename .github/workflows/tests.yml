@@ -33,6 +33,17 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -yq poppler-utils tesseract-ocr tesseract-ocr-eng
           php -v && pdftotext -v && tesseract --version
+      # The real ClamAV with our settings. Its one-line list knows only the EICAR test text, because the full list is a large download on every push.
+      - name: Start ClamAV
+        run: |
+          sudo apt-get install -yq clamav-daemon
+          sudo systemctl stop clamav-freshclam clamav-daemon.socket clamav-daemon
+          sudo rm -f /var/lib/clamav/*
+          echo '44d88612fea8a8f36de82e1278abb02f:68:Eicar-Test' | sudo tee /var/lib/clamav/test.hdb
+          sudo bash deploy/clamd-settings.sh
+          sudo install -d -o clamav -g clamav /run/clamav
+          sudo clamd
+          test -S /run/clamav/clamd.ctl
       - name: PHP syntax
         run: git ls-files -z '*.php' | xargs -0 -n1 php -l
       # A test that was left out must not look like a pass, so skipped tests fail the step.

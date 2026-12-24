@@ -37,6 +37,7 @@ Plain PHP 8.1+ and MySQL 8 or MariaDB 10.4+. No framework, no Composer packages.
 | Phase 1, block B | The printed period is checked, and one statement used for two customers is found |
 | Phase 1, block C | Clean descriptions, likely salary and likely EMI marked as a guess, small reading faults |
 | Phase 1, block D | Clear advice when a photo is too poor to read. Photos are not read any better than before |
+| Malware scan | ClamAV checks every upload before any other program opens it. Needs ClamAV on the server; on a development PC without it, the case says "not checked" |
 | Income report | Compares a declared salary with the statement, and now also shows regular credits it did not count |
 
 Every step is in the Git history. The details are in [PHASE1-REPORT.md](PHASE1-REPORT.md).
@@ -47,7 +48,7 @@ Every step is in the Git history. The details are in [PHASE1-REPORT.md](PHASE1-R
 
 | Check | Result |
 |---|---|
-| Automatic tests | 280 passed on SQLite, 281 on MariaDB, 0 failed |
+| Automatic tests | 295 passed on SQLite, 296 on MariaDB, 0 failed. A real ClamAV was not on this PC, so its 3 tests did not run |
 | Unaltered files that pass every check | 14 of 26 |
 | Altered files caught by signs in the file itself, bank set | 18 of 29 |
 | Altered PDFs caught, older set | 26 of 27 |
@@ -66,7 +67,7 @@ After that:
 
 1. Fix what the real layouts show, then collect 30 unaltered and 30 altered statements for each bank and measure the accuracy.
 2. Set up a real server in India with [SERVER.md](SERVER.md).
-3. Decide how long descriptions are kept, and add a malware scan.
+3. Decide how long descriptions are kept.
 4. Get an independent security test and a legal review.
 5. Run a pilot with one lender.
 
@@ -100,6 +101,7 @@ C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 | `php bin/reset-two-step.php EMAIL` | Turns off two-step sign-in for a locked-out administrator |
 | `php bin/migrate.php status` | Shows database changes; `up` runs them, `down` undoes the newest. See [database/migrations](database/migrations/README.md) |
 | `php bin/check-data.php` | Proves that every document opens, and that no report or audit entry was changed |
+| `php bin/check-scanner.php` | Proves that the malware scanner answers and finds a harmless test text |
 | `php bin/purge.php` | Deletes documents past `retention_days`; schedule it daily |
 
 On Windows the tests use the Poppler in `tools/poppler`; set `POPPLER_DIR` to use another one. To run `tests/run.php` on MySQL, create an empty database and set `FINTRUST_TEST_DSN`, `FINTRUST_TEST_USER` and `FINTRUST_TEST_PASS`.
@@ -131,6 +133,6 @@ See [CHECKLIST.md](CHECKLIST.md) for the work left before a pilot, [AUDIT.md](AU
 
 ## Not built
 
-Real old Excel files (.xls; only text files with that name are read), malware scanning, a trusted issuer list and revocation checks for digital signatures, webhooks, billing, any outside data source (PAN, Aadhaar, GST, bank, bureau, Account Aggregator), and all countries other than India. The PDF password is passed to Poppler on the command line, so other accounts on the same server could see it for a moment.
+Real old Excel files (.xls; only text files with that name are read), a trusted issuer list and revocation checks for digital signatures, webhooks, billing, any outside data source (PAN, Aadhaar, GST, bank, bureau, Account Aggregator), and all countries other than India. The PDF password is passed to Poppler on the command line, so other accounts on the same server could see it for a moment.
 
 Transaction descriptions are stored readable in MySQL; only the uploaded files are encrypted.

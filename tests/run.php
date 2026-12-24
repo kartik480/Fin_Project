@@ -417,7 +417,7 @@ Db::pdo()->exec('DROP TABLE schema_migrations'); putenv('FINTRUST_MIGRATIONS'); 
 
 // The same rules through the real pages
 $sock = stream_socket_server('tcp://127.0.0.1:0'); $host = stream_socket_get_name($sock, false); fclose($sock);
-$srv = proc_open([PHP_BINARY, '-S', $host, '-t', __DIR__ . '/../public', __DIR__ . '/../public/index.php'], [['pipe', 'r'], ['file', "$dir/srv.log", 'w'], ['file', "$dir/srv.log", 'a']], $pp, null, null, ['bypass_shell' => true]);
+$srv = proc_open([PHP_BINARY, '-d', 'opcache.enable=0', '-S', $host, '-t', __DIR__ . '/../public', __DIR__ . '/../public/index.php'], [['pipe', 'r'], ['file', "$dir/srv.log", 'w'], ['file', "$dir/srv.log", 'a']], $pp, null, null, ['bypass_shell' => true]);
 register_shutdown_function(fn() => is_resource($srv) && proc_terminate($srv));
 for ($i = 0; $i < 50 && !($x = @stream_socket_client("tcp://$host")); $i++) usleep(100000);
 $cookie = ''; $body = '';
@@ -486,7 +486,7 @@ if ($has !== 127) {
     $need = [$c['reference'] . ', version ' . $rp['version_no'], 'Financial data mismatch', '18,450.50', $sn['document_sha256'], 'Rejected by reviewer', 'Figures do not add up', 'The issuing bank did not confirm it', 'Page 1 of '];
     foreach ($sn['results'] as $k => $x) $need[] = words($k) . ' ' . words($x);
     foreach ($sn['findings'] as $f) if (!in_array($f['result'], ['not_checked', 'not_applicable'], true)) array_push($need, $f['title'] . ($f['page_no'] ? " (page {$f['page_no']})" : ''), $f['evidence_id'] . ' ' . $f['reason_code']);
-    ok('PDF holds the figures, 12 results, findings, decision, limits and hash', count($sn['results']) === 12 && !array_filter($need, fn($x) => !str_contains($txt, str_replace('−', '-', $x))));
+    ok('PDF holds the figures, 13 results, findings, decision, limits and hash', count($sn['results']) === 13 && !array_filter($need, fn($x) => !str_contains($txt, str_replace('−', '-', $x))));
     $made = fn(array $over) => ReportPdf::make(['snapshot_json' => json_encode($over + $sn), 'version_no' => 1, 'seal' => str_repeat('a', 64), 'created_at' => '2026-12-23 06:00:00']);
     ok('one saved version always gives the same file', ReportPdf::make($rp) === $file1);
     $x = $read($made(['customer_ref' => 'A ₹5 −3 (x) \\ é', 'review' => ['decision' => 'accepted', 'reviewer' => 'తెలుగు', 'note' => 'Fine: राशि सही है, thanks 漢', 'at' => '2026-12-23 07:00:00 UTC']]));
@@ -522,6 +522,7 @@ $go('/app/two-step'); $go('/app/two-step/off', ['password' => 'test-password-1',
 ok('admin who starts again must set it up again', $me($A['admin']['id'])['totp_secret'] === null && $go('/app') === '/app/two-step');
 [$code] = Statement::run([PHP_BINARY, __DIR__ . '/../bin/reset-two-step.php', $B['officer']['email']]);
 ok('server command resets a locked-out user', $code === 0 && $me($B['officer']['id'])['totp_secret'] === null);
+require __DIR__ . '/malware.php';
 proc_terminate($srv); proc_close($srv);
 
 ok('install uses the settings file it is given', str_contains(Statement::run([PHP_BINARY, __DIR__ . '/../bin/install.php'])[1], 'Already installed'));

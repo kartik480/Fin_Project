@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class Verification
 {
-    public const DIMENSIONS = ['document_integrity', 'format_recognition', 'extraction_quality', 'digital_signature', 'reconciliation', 'identity_consistency', 'account_ownership', 'source_authentication', 'official_confirmation', 'fraud_indicators', 'risk_assessment', 'human_review'];
+    public const DIMENSIONS = ['malware_scan', 'document_integrity', 'format_recognition', 'extraction_quality', 'digital_signature', 'reconciliation', 'identity_consistency', 'account_ownership', 'source_authentication', 'official_confirmation', 'fraud_indicators', 'risk_assessment', 'human_review'];
     public const BASIS = ['consent' => 'Customer consent', 'contract' => 'Contract with the customer', 'legal_duty' => 'Legal duty'];
     public const CONFIDENCE = 'Confidence says how directly a finding was seen: high, medium or low. It is set for each rule and was not measured. It is not the chance that a statement is false.';
     public const STATUSES = ['completed', 'pending_review', 'info_requested', 'escalated', 'accepted', 'rejected'];
@@ -33,16 +33,18 @@ final class Verification
         $tenant = (int)$who['tenant_id'];
 
         $path = $file['tmp_name'];
+        $bytes = file_get_contents($path);
+        $sha = hash('sha256', $bytes);
+        $malware = self::malware($who, $sha, $bytes, $password); // before any other program opens the file
         $s = Statement::read($path, $type, $password);
         $unread = count($s['skipped']);
         if ($why = self::tooManyUnread($unread, $unread + count($s['rows']), $s['format'])) throw new StatementError($why);
         $a = Analyzer::analyse($s); $a['summary']['printed_period'] = $s['period'];
-        $bytes = file_get_contents($path);
-        $sha = hash('sha256', $bytes);
         $earlier = Db::one('SELECT reference, customer_ref FROM verifications WHERE tenant_id=? AND sha256=? ORDER BY id LIMIT 1', [$tenant, $sha]);
         $findings = self::findings($s, $a, $type === 'pdf' ? Forensics::pdf($path, $password) : null, $earlier, self::compare($tenant, $meta['customer_ref'], $s['account'], $s['format'], $sha, $a['rows']), self::shared($tenant, $meta['customer_ref'], $s['account'], $sha, $a));
+        $findings[] = $malware;
         // A check that could not run is not a pass, so a person must look.
-        $review = (bool)array_filter($findings, fn($f) => in_array($f[1], ['failed', 'warning', 'manual_review_required'], true) || in_array($f['code'], ['DETAILS_UNREAD', 'TEXT_UNREAD', 'PAGES_UNREAD', 'SIGNATURE_UNREAD'], true));
+        $review = (bool)array_filter($findings, fn($f) => in_array($f[1], ['failed', 'warning', 'manual_review_required'], true) || in_array($f['code'], ['DETAILS_UNREAD', 'TEXT_UNREAD', 'PAGES_UNREAD', 'SIGNATURE_UNREAD', 'MALWARE_LOCKED'], true));
         $all = config('review_all') ?? true; // a clean result cannot rule out a perfect fake
         $findings[] = $review || $all
             ? ['code' => 'HUMAN_REVIEW', 'human_review', 'manual_review_required', 'none', 'high', 'Waiting for a reviewer', $review ? 'One or more checks raised a warning or could not run.' : 'No check raised a warning, but every case is reviewed by a person.', 'A person other than the one who uploaded it must decide.']
@@ -75,6 +77,19 @@ final class Verification
             throw $t;
         }
         return $ref;
+    }
+
+    /** The scan's finding. An infected file is refused, and only its hash and the threat's name are kept, in the audit log. */
+    private static function malware(array $who, string $sha, string $bytes, string $password): array
+    {
+        if (!Malware::ready()) return ['code' => 'MALWARE_NOT_CHECKED', 'malware_scan', 'not_checked', 'none', 'high', 'Malware scan not checked', 'No scanner is set on this development PC.', 'A server refuses files without a scanner.'];
+        if (($threat = Malware::threat($bytes)) !== null) {
+            audit((int)$who['tenant_id'], $who['actor'], 'malware_refused', $sha, "threat=$threat");
+            throw new StatementError("The malware scanner found a threat in this file ($threat), so it was refused. Nothing from the file was saved. Do not open it.");
+        }
+        // ClamAV cannot look inside a PDF that needs a password, and still answers OK.
+        if ($password !== '' && str_contains($bytes, '/Encrypt')) return ['code' => 'MALWARE_LOCKED', 'malware_scan', 'inconclusive', 'none', 'high', 'Malware scan could not see inside', 'The file has a password. The scanner found no known threat in the parts it can read.', 'Open the original file with care.'];
+        return ['code' => 'MALWARE_NOT_FOUND', 'malware_scan', 'passed', 'none', 'high', 'No known malware found', 'ClamAV checked the whole file before it was opened.', 'It knows only the threats on its list. This says nothing about whether the statement is genuine.'];
     }
 
     /** A PAN, or 12 digits that pass Aadhaar's checksum. */

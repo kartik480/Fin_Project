@@ -95,7 +95,7 @@ function routes(): array
             try {
                 $ref = Verification::create(['tenant_id' => $u['tenant_id'], 'created_by' => $u['id'], 'api_key_id' => null, 'actor' => $u['email']], $_FILES['statement'] ?? [],
                     ['customer_ref' => input('customer_ref', 80), 'legal_basis' => input('legal_basis', 30), 'consent_note' => input('consent_note')], $pw);
-            } catch (StatementError $x) { http_response_code(422); view('new', ['title' => 'New verification', 'error' => $x->getMessage()]); return; }
+            } catch (StatementError $x) { http_response_code($x->getCode() ?: 422); view('new', ['title' => 'New verification', 'error' => $x->getMessage()]); return; }
             redirect("/app/verifications/$ref");
         }],
         ['GET', '/app/verifications/' . REF, function (string $ref) {
@@ -277,7 +277,7 @@ function routes(): array
             try {
                 $ref = Verification::create(['tenant_id' => $t, 'created_by' => null, 'api_key_id' => $k['id'], 'actor' => 'api:' . $k['label']], $_FILES['statement'] ?? [],
                     ['customer_ref' => input('customer_ref', 80), 'legal_basis' => input('legal_basis', 30), 'consent_note' => input('consent_note')], (string)($_POST['pdf_password'] ?? ''), $idem);
-            } catch (StatementError $x) { json_out(422, ['error' => 'statement_rejected', 'message' => $x->getMessage()]); }
+            } catch (StatementError $x) { json_out($x->getCode() ?: 422, ['error' => $x->getCode() ? 'scanner_unavailable' : 'statement_rejected', 'message' => $x->getMessage()]); }
             catch (PDOException $x) { if ($v = $same()) json_out(200, Verification::snapshot($v)); throw $x; } // two identical calls at once
             json_out(201, Verification::snapshot(Verification::find($t, $ref)));
         }],

@@ -2,12 +2,13 @@
 
 How to put the program on one Linux server for a supervised pilot. The setup files are in [deploy](deploy).
 
-**Status:** tried on 23 December 2026 in two new Ubuntu 26.04 systems on a PC, with invented data: setup, all tests, website, backup, restore and update. **Not yet run on a real server.** Not tried: the real certificate, the internet firewall, S3 and `ALERT_URL`. Do not put customer data on the server until every step passes there.
+**Status:** tried on 23 December 2026 in two new Ubuntu 26.04 systems on a PC, with invented data: setup, all tests, website, backup, restore and update. **Not yet run on a real server.** Not tried: the real certificate, the internet firewall, S3 and `ALERT_URL`. **The malware scanner was added on 24 December 2026, after that trial, so its part of the setup has never run on a server.** Do not put customer data on the server until every step passes there.
 
 ## What you get
 
 ```
 Internet -> Nginx (HTTPS) -> PHP, as its own account -> MySQL, on a local socket only
+                                 |-> ClamAV, on a local socket, before anything else opens the file
                                  |-> Poppler and Tesseract, without any network
 ```
 
@@ -15,8 +16,10 @@ Internet -> Nginx (HTTPS) -> PHP, as its own account -> MySQL, on a local socket
 |---|---|
 | Only `public/` is served, and only one program can run | `deploy/nginx.conf` |
 | The website cannot change its own code | Code belongs to root |
+| A file with known malware is refused before it is opened | `src/Malware.php`, `deploy/clamd.conf` |
+| The website does not start without a working scanner | `deploy/php-service.conf` |
 | A harmful PDF cannot call out or read backups | `deploy/php-service.conf` |
-| Opened statements stay in memory, not on the disk | `deploy/php-service.conf` |
+| Opened statements stay in memory, not on the disk | `deploy/php-service.conf`, `deploy/clamd-service.conf` |
 | The website cannot change or delete audit entries or reports | `deploy/grants.sh` |
 | Backups cannot be read on the server that makes them | `deploy/backup.sh` |
 | Logs hold no search words, and are kept 180 days | `deploy/nginx.conf`, `deploy/journald.conf` |
@@ -27,7 +30,7 @@ Internet -> Nginx (HTTPS) -> PHP, as its own account -> MySQL, on a local socket
 
 | Item | Suggestion |
 |---|---|
-| Server in India | Ubuntu 26.04 LTS, 4 processors, 8 GB memory, 80 GB encrypted disk. New and empty |
+| Server in India | Ubuntu 26.04 LTS, 4 processors, 8 GB memory (see [Malware scanner](#malware-scanner)), 80 GB encrypted disk. New and empty |
 | Domain name | A name such as `statements.yourcompany.in` that points to the server |
 | A second computer | Holds the private backup key. Never the server |
 | A safe place for `app_key` | A password manager or a secrets service. Not next to the backups |
@@ -69,7 +72,7 @@ sudo tar -xf /tmp/fintrust.tar -C /srv/fintrust/app
 sudo bash /srv/fintrust/app/deploy/setup.sh statements.yourcompany.in
 ```
 
-It installs the programs, makes the accounts, database, key and settings, and gets the certificate. Certbot asks for your email address and shows its terms; reading and accepting them is your decision. The script stops at the first error and does not run twice. If it stops half way, start again with a new empty server.
+It installs the programs, downloads ClamAV's virus list, makes the accounts, database, key and settings, and gets the certificate. Certbot asks for your email address and shows its terms; reading and accepting them is your decision. The script stops at the first error and does not run twice. It also stops when the malware scanner does not find a harmless test text. If it stops half way, start again with a new empty server.
 
 Then create your organisation and its administrator:
 
@@ -136,7 +139,7 @@ It opens every document and checks every report and the audit log. It prints cou
 
 ## Step 7. Alerts
 
-`deploy/check.sh` runs every 15 minutes. It looks at the website, disk space, the age of the last good backup, and the certificate. Put the address of a "tell me when it stops calling" monitoring service in `ALERT_URL`. It is called only when all is well, so you also hear when the whole server is down. No customer data is sent.
+`deploy/check.sh` runs every 15 minutes. It looks at the website, the malware scanner and the age of its virus list, disk space, the age of the last good backup, and the certificate. Put the address of a "tell me when it stops calling" monitoring service in `ALERT_URL`. It is called only when all is well, so you also hear when the whole server is down. No customer data is sent.
 
 | To see | Command |
 |---|---|
@@ -176,6 +179,28 @@ Before the next update, move `/srv/fintrust/old` away.
 
 To go back: `sudo fintrust migrate down` once for each change made, swap the folders again, and reload.
 
+## Malware scanner
+
+[ClamAV](https://docs.clamav.net/) checks every upload before any other program opens it. `setup.sh` does all of this for you.
+
+| Subject | What happens |
+|---|---|
+| Memory | ClamAV's makers advise [at least 3 GB, better 4 GB](https://docs.clamav.net/manual/Installing/Docker.html#memory-ram-requirements). Its virus list alone takes about 1.2 GB, all the time. It normally needs double that while a new list loads; `ConcurrentDatabaseReload no` avoids this |
+| Server size | 8 GB should be enough for ClamAV, MySQL and PHP, which may use at most 60%. This is a calculation, **not a measurement**. Do not use less; take 16 GB if it runs short |
+| While a new list loads | Uploads wait. After 60 seconds they are refused with "Try again in a few minutes" |
+| Virus list | `clamav-freshclam` fetches it. The server must be able to reach the internet for this |
+| Threat found | The file is refused and nothing of it is saved. The audit log gets its SHA-256 and the threat's name, as `malware_refused` |
+| Scanner stopped, silent or unclear | Every upload is refused. The API answers 503, so the sender can try again |
+| File over a scanner limit | Refused, never called clean. This depends on `AlertExceedsMax yes` in `deploy/clamd.conf` |
+| No address in `clamd_address` | Refused under Nginx or Apache. Only PHP's own test server on a development PC accepts files, and the case then says "Malware scan: Not checked" |
+
+| To do | Command |
+|---|---|
+| Prove that it works | `sudo fintrust check-scanner` |
+| See why it does not | `sudo journalctl -u clamav-daemon -u clamav-freshclam --since today` |
+
+**Limits.** It finds only threats on its list. It cannot look inside a PDF that needs a password: such a case says "Malware scan: Inconclusive" and goes to a person. Tell staff to open original files with care.
+
 ## On AWS
 
 | Part | Use |
@@ -194,7 +219,7 @@ To go back: `sudo fintrust migrate down` once for each change made, swap the fol
 
 | Gap | What it means |
 |---|---|
-| No virus scan | The PDF programs are locked in, but files are not scanned. Backlog task 16 |
+| Malware scan has limits | Only known threats are found, and never inside a PDF that needs a password |
 | Descriptions readable in MySQL | The disk and the backups are encrypted, the table is not. Backlog task 15 |
 | PDF password visible for a moment | Only to accounts on this server. Give nobody else an account |
 | Database change log | Holds readable data for 7 days, on the encrypted disk |

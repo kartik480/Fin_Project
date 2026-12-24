@@ -18,6 +18,9 @@ return [
     // Folder holding tesseract, for scans and photos. Blank = look on PATH. Without it, scans are refused.
     // Windows example: 'C:/Program Files/Tesseract-OCR'
     'tesseract_dir'  => '',
+    // Address of ClamAV's service (clamd), such as 'unix:///run/clamav/clamd.ctl' or 'tcp://127.0.0.1:3310'. Keep it on this machine:
+    // files are sent to it unencrypted. Blank = no malware scan, which only a development PC may do; under Apache or Nginx uploads are then refused.
+    'clamd_address'  => '',
     // true: a person decides every case. false: a PDF with no warning completes by itself.
     'review_all'     => true,
     // Addresses of your own load balancer or proxy, such as ['10.0.0.0/16']. Leave empty without one: others could then fake their address.

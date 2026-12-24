@@ -13,7 +13,7 @@ Nothing here is production-approved: there has been no independent security test
 | 2 | Login and division | Partly | Password, two-step sign-in, roles, separation between organisations | SSO, division and country choice, branches, subscription check |
 | 3 | Service selection | Partly | Bank statement checks, PDF editing signs | Every other service; most need a partner |
 | 4 | Request creation | Partly | Customer reference, legal basis, consent record, unique reference, audit entry | Service and customer type, purpose, price estimate, priority, queue |
-| 5 | Document collection | Partly | PDF, CSV and Excel (.xlsx), scans and photos (JPG, PNG), size and type checks, password, SHA-256, repeat-file flag, encryption, API upload | Malware scan, old .xls files, bulk upload, outside sources |
+| 5 | Document collection | Partly | PDF, CSV and Excel (.xlsx), scans and photos (JPG, PNG), size and type checks, password, SHA-256, repeat-file flag, encryption, API upload, malware scan (needs ClamAV on the server) | Old .xls files, bulk upload, outside sources |
 | 6 | Document processing | Partly | Bank name, column layout, dates, amounts, page and line of each row | OCR, language and document type; real bank layouts untested except Federal Bank |
 | 7 | PDF forensics | Partly | Repeat saves, editing software, later changes, overlapping, hidden and covered text, pictures over figures, amount fonts, page sizes, missing pages, scripts, attachments, signature match; severity, confidence, page and position | Image editing, certificate trust; rule ID and engine version |
 | 8 | Transaction analysis | Partly | Every balance in order, printed totals, monthly figures, average daily balance, salary, EMI, cash, returns, UPI merchant types, duplicates, income without loans and transfers | Account holder name, recurring payments, income stability, unusual transactions |
@@ -88,7 +88,7 @@ Status of each section of the forensics specification. Only bank statements (PDF
 | 11 | Evidence | Partly | Page, position, value, reason, confidence; page images with numbered boxes, and the same page without them; evidence ID and reason code | Images for files with a password |
 | 12 | Final statuses | Partly | 7 of 11: modification confirmed, digital signature invalid, tampering suspected, financial data mismatch, review required, unable to verify, no anomalies detected | Integrity checks passed (needs trusted certificates); source verified, source unavailable and identity mismatch (need providers) |
 | 13 | PDF report | Partly | PDF file made from the sealed snapshot, with hash, findings, decision, check code and page numbers; print view; check page | QR code, own digital signature, evidence images inside the PDF |
-| 14 | Security | Partly | Roles, two-step sign-in, encryption, masking, consent, audit log, maker-checker | Processing sandbox, malware scan, legal review |
+| 14 | Security | Partly | Roles, two-step sign-in, encryption, masking, consent, audit log, maker-checker, malware scan (needs ClamAV on the server) | Processing sandbox, legal review |
 | 16 | Accuracy testing | Partly | 27 altered and 2 original invented files, in `tests/audit.php`; `tests/validate.php` measures accuracy, false alarms and time on listed statements | Results on real statements; needs authorised genuine and altered files |
 
 Limits of the PDF checks:

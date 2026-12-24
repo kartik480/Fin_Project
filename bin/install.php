@@ -18,7 +18,7 @@ if (!is_file(getenv('FINTRUST_CONFIG') ?: "$root/config.php")) {
     $poppler = ask('Folder with pdftotext (needed for PDF; blank if on PATH or not installed)');
     $tesseract = ask('Folder with tesseract (needed for scans and photos; blank if on PATH or not installed)');
     $c = ['db' => ['dsn' => "mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", 'user' => $user, 'pass' => $pass], 'app_key' => base64_encode(random_bytes(32)),
-        'storage_dir' => "$root/storage", 'max_upload_mb' => 15, 'retention_days' => 90, 'poppler_dir' => str_replace('\\', '/', $poppler), 'tesseract_dir' => str_replace('\\', '/', $tesseract)];
+        'storage_dir' => "$root/storage", 'max_upload_mb' => 15, 'retention_days' => 90, 'poppler_dir' => str_replace('\\', '/', $poppler), 'tesseract_dir' => str_replace('\\', '/', $tesseract), 'clamd_address' => ''];
     file_put_contents("$root/config.php", "<?php\n// Private. Back up app_key somewhere safe; without it stored documents cannot be opened.\nreturn " . var_export($c, true) . ";\n");
     @chmod("$root/config.php", 0600);
     echo "Wrote config.php\n";
