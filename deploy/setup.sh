@@ -44,7 +44,7 @@ mysql fintrust_india < "$app/database/schema.sql"
 mysql <<< "CREATE USER 'fintrust_app'@'localhost' IDENTIFIED BY '$pass'"
 (umask 027; DBPASS=$pass php -r '
 $c = ["db" => ["dsn" => "mysql:unix_socket=/run/mysqld/mysqld.sock;dbname=fintrust_india;charset=utf8mb4", "user" => "fintrust_app", "pass" => getenv("DBPASS")],
-    "app_key" => base64_encode(random_bytes(32)), "storage_dir" => "/var/lib/fintrust/storage", "max_upload_mb" => 15, "retention_days" => 90,
+    "app_key" => base64_encode(random_bytes(32)), "storage_dir" => "/var/lib/fintrust/storage", "max_upload_mb" => 15, "retention_days" => 90, "description_days" => 90,
     "poppler_dir" => "", "tesseract_dir" => "", "clamd_address" => "unix:///run/clamav/clamd.ctl", "review_all" => true, "trusted_proxies" => []];
 echo "<?php\n// Private. Keep a copy of app_key in a safe place away from this server.\nreturn ", var_export($c, true), ";\n";' > /etc/fintrust/config.php)
 chown root:fintrust /etc/fintrust/config.php; chmod 640 /etc/fintrust/config.php

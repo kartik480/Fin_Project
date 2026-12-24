@@ -138,7 +138,7 @@ function routes(): array
             $u = Auth::need(); $v = owned($u, $ref);
             audit((int)$u['tenant_id'], $u['email'], 'transactions_exported', $ref);
             csv_out("$ref-transactions.csv", ['No', 'Date', 'Description', 'Debit', 'Credit', 'Balance', 'Expected balance', 'Channel', 'Category', 'Page', 'Line'],
-                array_map(fn($t) => [$t['seq'], $t['txn_date'], $t['narration'], $t['debit'], $t['credit'], $t['balance'], $t['expected_balance'], $t['channel'], $t['category'], $t['page_no'], $t['source_line']], Verification::transactions($v)));
+                array_map(fn($t) => [$t['seq'], $t['txn_date'], $t['narration'] ?? '[' . Verification::REMOVED . ']', $t['debit'], $t['credit'], $t['balance'], $t['expected_balance'], $t['channel'], $t['category'], $t['page_no'], $t['source_line']], Verification::transactions($v)));
         }],
         ['GET', '/app/verifications/' . REF . '/report', function (string $ref) {
             $u = Auth::need(); $v = owned($u, $ref); $r = Verification::report($v);

@@ -49,7 +49,8 @@ The guide and setup files are written ([SERVER.md](SERVER.md)) and passed a tria
 - [ ] `config.php` readable by the web user only; `app_key` also kept in a separate safe place
 - [x] Malware scan of each upload in the program, with tests (audit blocker 6). See [SERVER.md](SERVER.md#malware-scanner)
 - [ ] Malware scan proven on the real server: `fintrust check-scanner` passes and its memory use is measured
-- [ ] Limits on how long transaction descriptions are kept, and encryption for them (defect 15)
+- [x] Transaction descriptions encrypted, and removed after `description_days` (defect 15)
+- [ ] Owner: a lawyer confirms how many days descriptions may be kept
 - [ ] Last audit entry copied outside the database each day (defect 14)
 - [ ] PDF programs run under an account no one else can watch (defect 16)
 - [ ] Daily encrypted backup, `bin/purge.php` daily, alerts for errors and full disk

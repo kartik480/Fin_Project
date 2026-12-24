@@ -9,6 +9,7 @@ db=${1:-fintrust_india}; who="'${2:-fintrust_app}'@'localhost'"
             users|api_keys|verifications|findings|tenants) r="SELECT, INSERT, UPDATE" ;; # tenants: only to lock a row while the audit log is written
             api_requests|login_attempts|recovery_codes) r="SELECT, INSERT, DELETE" ;;
             schema_migrations) r="SELECT" ;;
+            statement_transactions) r="SELECT, INSERT, UPDATE (narration, narration_enc)" ;; # to remove old descriptions, never amounts
             *) r="SELECT, INSERT" ;;
         esac
         echo "GRANT $r ON \`$db\`.\`$t\` TO $who;"

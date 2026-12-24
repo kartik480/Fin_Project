@@ -6,6 +6,8 @@ final class Verification
     public const DIMENSIONS = ['malware_scan', 'document_integrity', 'format_recognition', 'extraction_quality', 'digital_signature', 'reconciliation', 'identity_consistency', 'account_ownership', 'source_authentication', 'official_confirmation', 'fraud_indicators', 'risk_assessment', 'human_review'];
     public const BASIS = ['consent' => 'Customer consent', 'contract' => 'Contract with the customer', 'legal_duty' => 'Legal duty'];
     public const CONFIDENCE = 'Confidence says how directly a finding was seen: high, medium or low. It is set for each rule and was not measured. It is not the chance that a statement is false.';
+    /** Shown in place of a description that bin/purge.php removed. */
+    public const REMOVED = 'Removed after the retention period';
     public const STATUSES = ['completed', 'pending_review', 'info_requested', 'escalated', 'accepted', 'rejected'];
     /** One headline for the document, worst first. The first status with a matching reason code wins. */
     public const FINAL = [
@@ -65,8 +67,8 @@ final class Verification
                 'opening_balance' => Money::dec($a['opening']), 'closing_balance' => Money::dec($a['closing']), 'total_credits' => Money::dec($a['credits']), 'total_debits' => Money::dec($a['debits']),
                 'summary_json' => json_encode($a['summary']), 'created_at' => now(),
             ]);
-            $st = $db->prepare('INSERT INTO statement_transactions (tenant_id,verification_id,seq,txn_date,narration,debit,credit,balance,expected_balance,channel,category,page_no,source_line) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
-            foreach ($rows as $i => $r) $st->execute([$tenant, $id, $i + 1, $r['date'], $r['narration'], Money::dec($r['debit']), Money::dec($r['credit']), Money::dec($r['balance']), Money::dec($r['expected']), $r['channel'], $r['category'], $r['page'], $r['line']]);
+            $st = $db->prepare('INSERT INTO statement_transactions (tenant_id,verification_id,seq,txn_date,narration_enc,debit,credit,balance,expected_balance,channel,category,page_no,source_line) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+            foreach ($rows as $i => $r) $st->execute([$tenant, $id, $i + 1, $r['date'], self::lockText($id, $i + 1, $r['narration']), Money::dec($r['debit']), Money::dec($r['credit']), Money::dec($r['balance']), Money::dec($r['expected']), $r['channel'], $r['category'], $r['page'], $r['line']]);
             foreach ($findings as $f) Db::insert('findings', ['tenant_id' => $tenant, 'verification_id' => $id, 'dimension' => $f[0], 'reason_code' => $f['code'], 'result' => $f[1], 'severity' => $f[2], 'confidence' => $f[3], 'title' => $f[4], 'evidence' => clip($f[5], 500), 'explanation' => $f[6], 'page_no' => $f[7] ?? null]);
             audit($tenant, $who['actor'], 'verification_created', $ref, "type=$type transactions=" . count($rows));
             self::seal($tenant, $id);
@@ -215,7 +217,7 @@ final class Verification
         $fig = array_map(fn($k) => $a[$k] ? Money::dec($a[$k]) : null, ['opening', 'closing', 'debits', 'credits']); $best = 0;
         // shortcut: the 20 newest candidates, add an index on date, amount and balance when an organisation has many thousands of cases
         foreach (Db::all('SELECT id, tenant_id, reference, customer_ref, account_mask FROM verifications WHERE tenant_id=? AND customer_ref<>? AND sha256<>? AND period_from<=? AND period_to>=? AND (account_mask=? OR opening_balance=? OR closing_balance=? OR total_debits=? OR total_credits=?) ORDER BY id DESC LIMIT 20', [$tenant, $customer, $sha, max($dates), min($dates), $account, ...$fig]) as $c) {
-            $theirs = array_fill_keys(array_map(fn($t) => $key($t['txn_date'], ...array_map(fn($k) => Money::parse((string)$t[$k]), ['debit', 'credit', 'balance'])), self::transactions($c)), true);
+            $theirs = array_fill_keys(array_map(fn($t) => $key($t['txn_date'], ...array_map(fn($k) => Money::parse((string)$t[$k]), ['debit', 'credit', 'balance'])), Db::all('SELECT txn_date, debit, credit, balance FROM statement_transactions WHERE tenant_id=? AND verification_id=?', [$tenant, $c['id']])), true);
             if (($same = count(array_intersect_key($mine, $theirs))) > $best) { $best = $same; $v = $c; }
         }
         if ($best < 3) return null;
@@ -234,22 +236,24 @@ final class Verification
         // A file may start or stop part way through a day, so an edge day counts only when both files share it.
         $lo = max($from, $v['period_from']); $hi = min($to, $v['period_to']);
         $in = fn(string $d) => $d > $lo && $d < $hi || $d === $lo && $from === $v['period_from'] || $d === $hi && $to === $v['period_to'];
-        $keep = function (array $list) use ($in, $v, $type, $scan): array {
+        $stored = self::transactions($v); $noText = in_array(null, array_column($stored, 'narration'), true);
+        $keep = function (array $list) use ($in, $v, $type, $scan, $noText): array {
             $r = []; $seen = [];
             foreach ($list as [$no, $date, $text, $debit, $credit, $balance, $page]) if ($in($date)) {
                 $x = ['debit' => $debit, 'credit' => $credit, 'balance' => $balance];
-                if ($v['file_type'] === $type && !$scan) $x['description'] = preg_replace('/\s+/', '', $text); // PDF and CSV word these differently
+                if ($v['file_type'] === $type && !$scan && !$noText) $x['description'] = preg_replace('/\s+/', '', $text); // PDF and CSV word these differently
                 $k = $date . json_encode($x); $n = $seen[$k] = ($seen[$k] ?? 0) + 1;
                 $r["$k#$n"] = [$no, $x, $page];
             }
             return $r;
         };
         $new = []; foreach ($rows as $i => $r) $new[] = [$i + 1, $r['date'], $r['narration'], Money::show($r['debit']), Money::show($r['credit']), Money::show($r['balance']), $r['page']];
-        $old = array_map(fn($t) => [(int)$t['seq'], $t['txn_date'], $t['narration'], Money::rupees($t['debit']), Money::rupees($t['credit']), Money::rupees($t['balance']), null], self::transactions($v));
+        $old = array_map(fn($t) => [(int)$t['seq'], $t['txn_date'], $t['narration'], Money::rupees($t['debit']), Money::rupees($t['credit']), Money::rupees($t['balance']), null], $stored);
+        $less = $noText ? ' The descriptions of the earlier file were removed after the retention period, so only dates, amounts and balances were compared.' : '';
         $new = $keep($new); $old = $keep($old);
         $added = array_values(array_diff_key($new, $old)); $gone = array_values(array_diff_key($old, $new));
         if (!$new && !$old) return null;
-        if (!$added && !$gone) return ['code' => 'MATCHES_EARLIER_FILE', 'fraud_indicators', 'passed', 'none', 'medium', 'Same transactions as an earlier file', count($new) . " transactions match {$v['reference']} on the dates both files cover.", 'Both files came from an upload, so this does not confirm either with the bank.'];
+        if (!$added && !$gone) return ['code' => 'MATCHES_EARLIER_FILE', 'fraud_indicators', 'passed', 'none', 'medium', 'Same transactions as an earlier file', count($new) . " transactions match {$v['reference']} on the dates both files cover.", 'Both files came from an upload, so this does not confirm either with the bank.' . $less];
         $say = count($added) . " transaction(s) here are not in {$v['reference']}, and " . count($gone) . ' there are not here.';
         if ($added && $gone) {
             [$no, $x] = $added[0]; [$was, $y] = $gone[0];
@@ -257,7 +261,7 @@ final class Verification
             foreach ($x as $k => $val) if ($val !== $y[$k]) $say .= $k === 'description' ? '; description differs' : "; $k $val here, {$y[$k]} there";
             $say .= '.';
         }
-        return ['code' => 'DIFFERS_FROM_EARLIER_FILE', 'fraud_indicators', 'warning', 'high', 'high', 'Differs from an earlier file for this account', $say, 'At least one of the two files may have been changed. This does not show which. A later download can also include corrected or late entries.' . ($scan ? ' One of them is a scan, so a misread figure can also cause this.' : ''), $added[0][2] ?? null];
+        return ['code' => 'DIFFERS_FROM_EARLIER_FILE', 'fraud_indicators', 'warning', 'high', 'high', 'Differs from an earlier file for this account', $say, 'At least one of the two files may have been changed. This does not show which. A later download can also include corrected or late entries.' . ($scan ? ' One of them is a scan, so a misread figure can also cause this.' : '') . $less, $added[0][2] ?? null];
     }
 
     public static function find(int $tenant, string $ref): ?array { return Db::one('SELECT v.*, u.name AS maker FROM verifications v LEFT JOIN users u ON u.id=v.created_by WHERE v.tenant_id=? AND v.reference=?', [$tenant, $ref]); }
@@ -281,7 +285,29 @@ final class Verification
         usort($f, fn($a, $b) => self::RANK[$b['result']] <=> self::RANK[$a['result']]);
         return $f;
     }
-    public static function transactions(array $v): array { return Db::all('SELECT * FROM statement_transactions WHERE tenant_id=? AND verification_id=? ORDER BY seq', [$v['tenant_id'], $v['id']]); }
+    /** The description is null when it was removed. */
+    public static function transactions(array $v): array
+    {
+        $t = Db::all('SELECT * FROM statement_transactions WHERE tenant_id=? AND verification_id=? ORDER BY seq', [$v['tenant_id'], $v['id']]);
+        foreach ($t as &$r) { $r['narration'] = self::openText($r); unset($r['narration_enc']); }
+        return $t;
+    }
+    /** The case and row are part of the seal, so an encrypted description cannot be moved to another row. */
+    public static function lockText(int $case, int $seq, string $text): string { return base64_encode(Vault::encrypt($text, 'descriptions', "txn:$case:$seq")); }
+    public static function openText(array $row): ?string
+    {
+        // A row from before migration 001 is readable until bin/encrypt-descriptions.php has reached it.
+        return isset($row['narration_enc']) ? Vault::decrypt(base64_decode($row['narration_enc']), 'descriptions', "txn:{$row['verification_id']}:{$row['seq']}") : $row['narration'];
+    }
+    /** Findings no longer quote words from the page. This hides them in older findings too. */
+    public static function withoutQuotes(string $code, string $evidence): string
+    {
+        return match ($code) {
+            'TEXT_OVERLAP' => preg_replace_callback('/^(".*") and (".*") share one place/su', fn($m) => Forensics::quote($m[1]) . ' and ' . Forensics::quote($m[2]) . ' share one place', $evidence),
+            'SCAN_AMOUNT_UNSURE' => Scan::figure($evidence),
+            default => $evidence,
+        };
+    }
     /** The final decision, if there is one. */
     public static function lastReview(array $v): ?array { return Db::one('SELECT r.*, u.name AS reviewer FROM reviews r JOIN users u ON u.id=r.reviewer_id WHERE r.tenant_id=? AND r.verification_id=? AND r.decision IN (\'accepted\',\'rejected\') ORDER BY r.id DESC LIMIT 1', [$v['tenant_id'], $v['id']]); }
 

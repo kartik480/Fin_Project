@@ -6,7 +6,7 @@
   <dt>Four roles</dt><dd>Admin, officer, reviewer and auditor. Nobody can decide a case they uploaded.</dd>
   <dt>Two-step sign-in</dt><dd>A code from an authenticator app as well as the password. Required for everyone.</dd>
   <dt>Audit trail</dt><dd>Views, downloads, decisions and sign-ins are recorded in a linked chain. A changed entry breaks the chain and shows on the audit page.</dd>
-  <dt>Deletion</dt><dd>Documents are removed after the retention period your administrator sets.</dd>
+  <dt>Deletion</dt><dd>Documents and transaction descriptions are removed after the retention periods your administrator sets. Dates, amounts and balances stay.</dd>
 </dl>
 <h2>Compliance</h2>
 <dl class="defs">

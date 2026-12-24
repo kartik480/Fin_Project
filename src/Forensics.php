@@ -110,6 +110,9 @@ final class Forensics
         return ['texts' => $r, 'size' => $size];
     }
 
+    /** Keeps a quoted figure and hides words, because they can be a transaction description. */
+    public static function quote(string $q): string { return preg_match('/^"[\dX\s.,()₹-]+(?:[CcDd][Rr])?"$/uD', $q) ? $q : '[text]'; }
+
     /** The smallest box around some pieces of text. */
     private static function box(array ...$t): array
     {
@@ -129,7 +132,7 @@ final class Forensics
         foreach ($findings as $n => $f) {
             $page = (int)$f['page_no']; $boxes = [];
             if (!isset($doc['size'][$page])) continue;
-            foreach ($again as $a) if ($a[4] === $f['title'] && clip($a[5], 500) === $f['evidence'] && ($a[7] ?? 0) === $page) $boxes = $a[8] ?? [];
+            foreach ($again as $a) if ($a[4] === $f['title'] && clip($a[5], 500) === Verification::withoutQuotes((string)($f['reason_code'] ?? ''), $f['evidence']) && ($a[7] ?? 0) === $page) $boxes = $a[8] ?? [];
             if (preg_match('/^Balance does not follow at transaction (\d+)$/', $f['title'], $m) || preg_match('/First: transaction (\d+) here|^Transactions \d+ and (\d+) have/', $f['evidence'], $m))
                 $boxes = self::row($doc['texts'][$page] ?? [], $txns[(int)end($m) - 1] ?? null);
             if (!$boxes) continue;
@@ -185,7 +188,7 @@ final class Forensics
                 foreach ($texts as $t) if (abs($t['y'] - $d['y']) <= 2 && preg_match('/^-?[\d,]+\.\d{2}( ?(cr|dr))?$/i', $t['t'])) $amounts["$p/{$t['x']}/{$t['y']}"] = [$p, $t];
         }
         array_push($f, ...self::pages($seen), ...self::covered($path, $password, $seen, self::read($path, $password, false)['size'] ?? []));
-        foreach (array_slice($over, 0, 10) as [$p, $a, $b]) $f[] = ['code' => 'TEXT_OVERLAP', 'document_integrity', 'warning', 'high', 'medium', 'Text sits on top of other text', $show($a) . ' and ' . $show($b) . " share one place, {$a['x']} points from the left and {$a['y']} from the top.", 'A figure or name may have been covered with another. A form filled over a template can also do this.', $p, [self::box($a, $b)]];
+        foreach (array_slice($over, 0, 10) as [$p, $a, $b]) $f[] = ['code' => 'TEXT_OVERLAP', 'document_integrity', 'warning', 'high', 'medium', 'Text sits on top of other text', self::quote($show($a)) . ' and ' . self::quote($show($b)) . " share one place, {$a['x']} points from the left and {$a['y']} from the top.", 'A figure or name may have been covered with another. A form filled over a template can also do this.', $p, [self::box($a, $b)]];
         if (count($over) > 10) $f[] = ['code' => 'TEXT_OVERLAP_MORE', 'document_integrity', 'warning', 'high', 'medium', 'More overlapping text', count($over) . ' places in total; the first 10 are listed.', 'Many overlaps can come from the way the file was printed.'];
         $use = array_count_values(array_map(fn($x) => $x[1]['font'], $amounts));
         $odd = [];

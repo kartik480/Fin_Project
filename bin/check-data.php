@@ -12,6 +12,14 @@ foreach (Db::all('SELECT reference,storage_name,sha256,created_at FROM verificat
     try { if (hash('sha256', @Vault::get($v['storage_name'], $v['reference'])) !== $v['sha256']) $bad[] = "{$v['reference']}: the document is not the one that was uploaded"; }
     catch (Throwable) { $bad[] = "{$v['reference']}: the document cannot be opened"; }
 }
+$keep = (int)config('description_days'); $old = 0; $before = gmdate('Y-m-d H:i:s', time() - ($keep + 2) * 86400);
+foreach (Db::all('SELECT id,tenant_id,reference,created_at FROM verifications') as $v) {
+    try { $has = array_filter(array_column(Verification::transactions($v), 'narration'), fn($x) => $x !== null); if ($has && $keep > 0 && $v['created_at'] < $before) $old++; }
+    catch (RuntimeException) { $bad[] = "{$v['reference']}: a transaction description cannot be opened"; }
+}
+if ($old) $bad[] = "$old case(s) keep descriptions past description_days. Is bin/purge.php running each day?";
+if ($k = Db::one('SELECT COUNT(*) c FROM statement_transactions WHERE narration IS NOT NULL')['c']) $bad[] = "$k transaction description(s) are not encrypted. Run bin/encrypt-descriptions.php";
+if ($keep < 1) echo "NOTE: description_days is not set, so descriptions are kept forever.\n";
 foreach (Db::all('SELECT id FROM reports') as $r) {
     $reports++; $x = Db::one('SELECT version_no,snapshot_json,seal FROM reports WHERE id=?', [$r['id']]);
     if (!hash_equals($x['seal'], Verification::sealOf($x['snapshot_json'], (int)$x['version_no']))) $bad[] = "Report {$r['id']}: changed after it was sealed";

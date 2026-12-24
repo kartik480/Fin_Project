@@ -43,7 +43,7 @@ Before the fixes, 146 automated tests passed and 1 failed, and 7 of the 27 alter
 | 12 | The PHP test server showed `public/.htaccess` (no secrets in it) | Low | Fixed |
 | 13 | A fully rebuilt statement with correct arithmetic passes | High | **Open.** Only data from the bank can catch this |
 | 14 | Deleting the newest audit log entry in the database is not noticed | Medium | **Open.** Needs a copy of the last entry kept outside the database |
-| 15 | Transaction descriptions stay in the database without encryption or an expiry date | High | **Open.** Needs a retention decision |
+| 15 | Transaction descriptions stay in the database without encryption or an expiry date | High | **Fixed in the program, 24 December 2026.** Encrypted, and removed after `description_days` (90 by default). An existing database also needs migration 001 and `bin/encrypt-descriptions.php` |
 | 16 | The PDF password is visible to other accounts on the server for a moment | Medium | **Open.** Poppler accepts it only this way |
 | 18 | A picture over the whole page could hide other figures, and the file completed as clean | Critical | Fixed: the page is read and compared with its text. Letters drawn as shapes over the text are not covered yet |
 | 19 | A clean PDF completed without a person, although a perfect fake also looks clean | High | Fixed: a person reviews every case unless `review_all` is off |

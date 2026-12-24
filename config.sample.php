@@ -12,6 +12,9 @@ return [
     'storage_dir'    => __DIR__ . '/storage',
     'max_upload_mb'  => 15,
     'retention_days' => 90,
+    // Transaction descriptions are removed this many days after the upload. Dates, amounts and balances stay.
+    // Leave the line out and nothing is removed.
+    'description_days' => 90,
     // Folder holding pdftotext and pdfinfo (Poppler). Blank = look on PATH.
     // Windows example: 'C:/poppler/Library/bin'
     'poppler_dir'    => '',

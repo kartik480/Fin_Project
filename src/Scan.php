@@ -60,11 +60,14 @@ final class Scan
                 $sure = (int)floor((float)$c[10]); $conf[] = $sure;
                 // The whole line shares one height, because a comma and a capital letter differ in size.
                 $words[] = ['x' => (float)$x, 'r' => (float)($x + $w), 'y' => $line[0] ?? $y + $h / 2, 'h' => max(1, $line[1] ?? $h), 't' => $t];
-                if (preg_match('/\d.*[.,]\s*\w/', $t) && !Statement::date($t) && ($sure < self::UNSURE || $raw !== $t)) $unsure[$i + 1][] = "$raw ($sure%)";
+                if (preg_match('/\d.*[.,]\s*\w/', $t) && !Statement::date($t) && ($sure < self::UNSURE || $raw !== $t)) $unsure[$i + 1][] = self::figure($raw) . " ($sure%)";
             }
             $pages[] = $words;
         }
         if (!$conf) throw new StatementError('No text could be read from this scan or photo. ' . self::ADVICE);
         return [$pages, ['words' => count($conf), 'pages' => count($tsvs), 'lowest' => min($conf), 'average' => intdiv(array_sum($conf), count($conf)), 'unsure' => $unsure]];
     }
+
+    /** Hides letters and long numbers, because a word that looks like an amount can be part of a description. */
+    public static function figure(string $s): string { return preg_replace(['/\p{L}/u', '/\d{9,}/'], '?', $s); }
 }

@@ -80,7 +80,7 @@ Then create your organisation and its administrator:
 sudo fintrust install
 ```
 
-**Now copy `app_key`** from `/etc/fintrust/config.php` to your safe place. Without it no stored document can ever be opened again.
+**Now copy `app_key`** from `/etc/fintrust/config.php` to your safe place. Without it no stored document or transaction description can ever be opened again.
 
 ## Step 4. Run every test on the server
 
@@ -172,12 +172,12 @@ Security updates for Ubuntu install themselves. Restart the server once a month 
 1. Make a backup and see "is complete".
 2. Copy the new `fintrust.tar` to the server and unpack it into a new folder, `/srv/fintrust/new`.
 3. Run `sudo chown -R root:root /srv/fintrust/new` and `sudo chmod -R u=rwX,go=rX /srv/fintrust/new`. Then run `sudo mv /srv/fintrust/app /srv/fintrust/old`, then `sudo mv /srv/fintrust/new /srv/fintrust/app`.
-4. Run `sudo fintrust migrate status`. If changes are waiting: `sudo fintrust migrate up`, then `sudo bash /srv/fintrust/app/deploy/grants.sh`.
+4. Run `sudo fintrust migrate status`. If changes are waiting: `sudo fintrust migrate up`, then `sudo bash /srv/fintrust/app/deploy/grants.sh`. After change `001_encrypted_descriptions`, also run `sudo fintrust encrypt-descriptions`. It can be stopped and started again.
 5. Run `sudo systemctl reload php8.5-fpm`, then the tests from step 4, and open one case.
 
 Before the next update, move `/srv/fintrust/old` away.
 
-To go back: `sudo fintrust migrate down` once for each change made, swap the folders again, and reload.
+To go back past `001_encrypted_descriptions`, first stop the website and run `sudo fintrust encrypt-descriptions undo`; otherwise the database refuses. Then: `sudo fintrust migrate down` once for each change made, swap the folders again, and reload.
 
 ## Malware scanner
 
@@ -220,9 +220,9 @@ To go back: `sudo fintrust migrate down` once for each change made, swap the fol
 | Gap | What it means |
 |---|---|
 | Malware scan has limits | Only known threats are found, and never inside a PDF that needs a password |
-| Descriptions readable in MySQL | The disk and the backups are encrypted, the table is not. Backlog task 15 |
+| Old reports can quote page text | Only reports sealed before 24 December 2026. They are not changed, so that their check codes keep working |
 | PDF password visible for a moment | Only to accounts on this server. Give nobody else an account |
-| Database change log | Holds readable data for 7 days, on the encrypted disk |
+| Database change log | Holds changes for 7 days, on the encrypted disk. Descriptions in it are encrypted, except old rows that `encrypt-descriptions` changed |
 | Erased cases stay in backups | For 14 days on the server and 35 in S3. Say so in the customer contract |
 | One server | If it fails, the site is down until you restore. Everything since the last backup, up to a day, is lost |
 | Log retention, incident reporting | 180 days is a starting point. A lawyer must confirm what applies |
