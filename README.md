@@ -96,6 +96,7 @@ C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 | `php tests/run.php` | Runs the tests on a throwaway database |
 | `php tests/audit.php` | Checks 2 invented originals, 27 altered copies and 7 broken files |
 | `php tests/validate.php` | Measures accuracy on the real statements you list; see [validation/README.md](validation/README.md). Add `--demo` for invented files |
+| `php tests/load.php` | Measures how many uploads this machine handles, in about 22 minutes; see [LOAD-REPORT.md](LOAD-REPORT.md) |
 | `php bin/erase-case.php REFERENCE` | Erases one case for good, after asking |
 | `php bin/add-organisation.php` | Adds another customer organisation |
 | `php bin/demo-requests.php` | Lists website enquiries |

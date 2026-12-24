@@ -1,0 +1,147 @@
+{
+    "started": "2026-12-24 10:18:16 UTC",
+    "php": "8.2.12",
+    "os": "Windows NT 10.0 build 26300 (Windows 11)",
+    "database": "10.4.32-MariaDB",
+    "minutes": 5,
+    "php_processes": 8,
+    "files": {
+        "pdf": 36,
+        "sheet": 18,
+        "scan": 6
+    },
+    "runs": [
+        {
+            "people": 1,
+            "uploads": 256,
+            "cases": 256,
+            "cases_per_minute": 51,
+            "typical_s": 1,
+            "slowest_5pc_s": 4.18,
+            "longest_s": 4.55,
+            "typical_wait_s": 0,
+            "work_by_kind": {
+                "pdf": {
+                    "cases": 179,
+                    "typical_s": 1.02,
+                    "slowest_5pc_s": 1.41
+                },
+                "sheet": {
+                    "cases": 51,
+                    "typical_s": 0.11,
+                    "slowest_5pc_s": 0.16
+                },
+                "scan": {
+                    "cases": 26,
+                    "typical_s": 4.16,
+                    "slowest_5pc_s": 4.47
+                }
+            },
+            "errors": [],
+            "cpu_average_pc": 23,
+            "cpu_peak_pc": 35,
+            "free_mb_start": 4215,
+            "free_mb_lowest": 4100,
+            "checks": "all passed"
+        },
+        {
+            "people": 5,
+            "uploads": 1029,
+            "cases": 1029,
+            "cases_per_minute": 204.8,
+            "typical_s": 1.24,
+            "slowest_5pc_s": 4.88,
+            "longest_s": 6.33,
+            "typical_wait_s": 0,
+            "work_by_kind": {
+                "pdf": {
+                    "cases": 720,
+                    "typical_s": 1.28,
+                    "slowest_5pc_s": 1.87
+                },
+                "sheet": {
+                    "cases": 206,
+                    "typical_s": 0.19,
+                    "slowest_5pc_s": 0.25
+                },
+                "scan": {
+                    "cases": 103,
+                    "typical_s": 4.88,
+                    "slowest_5pc_s": 5.21
+                }
+            },
+            "errors": [],
+            "cpu_average_pc": 63,
+            "cpu_peak_pc": 74,
+            "free_mb_start": 4327,
+            "free_mb_lowest": 3022,
+            "checks": "all passed"
+        },
+        {
+            "people": 10,
+            "uploads": 1426,
+            "cases": 1426,
+            "cases_per_minute": 283.6,
+            "typical_s": 1.79,
+            "slowest_5pc_s": 6.09,
+            "longest_s": 8.89,
+            "typical_wait_s": 0.34,
+            "work_by_kind": {
+                "pdf": {
+                    "cases": 998,
+                    "typical_s": 1.46,
+                    "slowest_5pc_s": 2.13
+                },
+                "sheet": {
+                    "cases": 285,
+                    "typical_s": 0.21,
+                    "slowest_5pc_s": 0.3
+                },
+                "scan": {
+                    "cases": 143,
+                    "typical_s": 5.62,
+                    "slowest_5pc_s": 6.38
+                }
+            },
+            "errors": [],
+            "cpu_average_pc": 81,
+            "cpu_peak_pc": 95,
+            "free_mb_start": 3325,
+            "free_mb_lowest": 2533,
+            "checks": "all passed"
+        },
+        {
+            "people": 20,
+            "uploads": 1327,
+            "cases": 1327,
+            "cases_per_minute": 263.8,
+            "typical_s": 4.22,
+            "slowest_5pc_s": 8.74,
+            "longest_s": 10.99,
+            "typical_wait_s": 2.7,
+            "work_by_kind": {
+                "pdf": {
+                    "cases": 929,
+                    "typical_s": 1.59,
+                    "slowest_5pc_s": 2.4
+                },
+                "sheet": {
+                    "cases": 265,
+                    "typical_s": 0.23,
+                    "slowest_5pc_s": 0.36
+                },
+                "scan": {
+                    "cases": 133,
+                    "typical_s": 5.96,
+                    "slowest_5pc_s": 7.14
+                }
+            },
+            "errors": [],
+            "cpu_average_pc": 85,
+            "cpu_peak_pc": 99,
+            "free_mb_start": 2698,
+            "free_mb_lowest": 2141,
+            "checks": "all passed"
+        }
+    ]
+}
