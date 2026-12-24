@@ -17,7 +17,7 @@ Nothing here is production-approved: there has been no independent security test
 | 6 | Document processing | Partly | Bank name, column layout, dates, amounts, page and line of each row | OCR, language and document type; real bank layouts untested except Federal Bank |
 | 7 | PDF forensics | Partly | Repeat saves, editing software, later changes, overlapping, hidden and covered text, pictures over figures, amount fonts, page sizes, missing pages, scripts, attachments, signature match; severity, confidence, page and position | Image editing, certificate trust; rule ID and engine version |
 | 8 | Transaction analysis | Partly | Every balance in order, printed totals, monthly figures, average daily balance, salary, EMI, cash, returns, UPI merchant types, duplicates, income without loans and transfers | Account holder name, recurring payments, income stability, unusual transactions |
-| 9 | Outside sources | Needs a partner | These checks always show "not checked" | Every connector |
+| 9 | Outside sources | Needs a partner | These checks always show "not checked". PAN, GSTIN and IFSC numbers: format only; official check needs a partner | Every connector |
 | 10 | Fraud and risk engines | Partly | Fixed rules for repeat files, the same transactions under another customer, the printed period, future dates, duplicate rows, returned payments, differences from an earlier file, and [payment patterns](FRAUD-RULES.md): negative balance, cash, round trips, sudden credits, salary changes, descriptions | Risk levels and policy, machine learning, identity and AML engines |
 | 11 | Decision engine | Partly | 12 separate results; passed or sent to review | Fraud investigation route, AML result |
 | 12 | Maker-checker | Partly | Accept, reject, return for information, reply, escalate to an admin; reason required; full history; nobody decides a case they uploaded, replied to or escalated | Assignment, corrections, maker recommendation |
@@ -65,6 +65,7 @@ Checks finish during the request, so there are no queued or running states. The 
 | Decide, return, escalate | `/app/review`, then the case | | `verifications`, `reviews`, `findings`, `reports`, `audit_events` | Admin, reviewer |
 | Reply | `/app`, then the case | | Same as Decide | Uploader; for API cases, admin or officer |
 | Report | `/app/verifications/REF/report` | | `audit_events` | All roles |
+| Number check | `/app/number-check` | | `audit_events` (type and result, never the number) | All roles |
 | Manage | `/app/users`, `/app/api-keys` | | `users`, `api_keys`, `audit_events` | Admin |
 | Delete old files | `bin/purge.php` | | `verifications`, `audit_events` | Server |
 
@@ -131,6 +132,22 @@ Built from the demonstration specification YFAI-EMP-DEMO-007. Open a case and ch
 - **Results:** `indicative_only` (within 5%, at least 3 months, no month missing), `differs` or `inconclusive`. It never says verified.
 - **Always "not checked":** employer registration, employment, salary slip, tenure, address document and address visit. Each needs a source, a document or separate consent.
 - **Not saved:** the declared details stay on the page only, so the report has no check code. Saving them needs a new table.
+
+## Number check
+
+`/app/number-check` tests a PAN, GSTIN or IFSC: **format only; official check needs a partner**. It changes no bank statement result, and "Identity consistency" stays "not checked".
+
+- The number is used for one request only. It is never saved or logged; the page shows its last 4 characters, and none when the length is wrong.
+- 12 digits are refused as a possible Aadhaar number. Nothing is saved, not even an audit entry.
+
+| Rule | Source |
+|---|---|
+| PAN: parts and the ten holder types | [Income Tax Department](https://wm.incometaxindia.gov.in/w/how-pan-is-formed-and-how-it-gets-its-unique-identity-). Its last letter is not tested |
+| GSTIN: state code, PAN, two entity characters, one check character | [CGST Rules, rule 10](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter3/rule10_v1.00.html) |
+| GSTIN: state codes | [The GST portal's registration list](https://reg.gst.gov.in/master/states). Old codes 25 and 28 are not on it and are refused |
+| GSTIN: check character formula | **No official source found.** Luhn mod 36, as in [python-stdnum](https://arthurdejong.org/python-stdnum/doc/stdnum.in_.gstin). It matched all 219 GSTINs on [Airtel's page](https://www.airtel.in/gst-registration) on 24 December 2026 |
+| GSTIN: character 13 any letter or digit, character 14 "Z" | **Not confirmed officially.** All 219 had "Z". Numbers for tax deductors, UN bodies and businesses outside India can differ and may show as wrong |
+| IFSC: 4 letters, 0, 6 characters | [Reserve Bank of India, NEFT questions](https://www.rbi.org.in/scripts/FAQView.aspx?Id=60). Bank names come from our own list of 15 |
 
 ## UPI transaction types
 

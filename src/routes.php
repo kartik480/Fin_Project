@@ -180,6 +180,21 @@ function routes(): array
             view('review', ['title' => 'Review queue', 'u' => $u, 'rows' => Db::all("SELECT v.*, u.name AS maker FROM verifications v LEFT JOIN users u ON u.id=v.created_by WHERE v.tenant_id=? AND v.status IN ('pending_review','escalated','info_requested') ORDER BY v.id LIMIT 200", [$u['tenant_id']])]);
         }],
 
+        ['GET', '/app/number-check', function () { Auth::need(); view('number_check', ['title' => 'Number check', 'type' => '', 'result' => null, 'error' => null]); }],
+        ['POST', '/app/number-check', function () {
+            // The number stays in this request: never in flash(), the audit entry or an error message.
+            $u = Auth::need(); $raw = is_string($_POST['number'] ?? null) ? $_POST['number'] : ''; $type = input('type', 10); $number = NumberCheck::clean($raw); $result = null;
+            $error = match (true) {
+                NumberCheck::mayBeAadhaar($raw) => 'This page does not accept Aadhaar numbers. Nothing was saved.',
+                !isset(NumberCheck::TYPES[$type]) => 'Choose the type of number.',
+                $number === '' => 'Enter a number.',
+                default => null,
+            };
+            if ($error) http_response_code(422);
+            else { $result = NumberCheck::check($type, $number); audit((int)$u['tenant_id'], $u['email'], 'number_format_checked', '', "type=$type result=" . ($result['wrong'] ? 'wrong' : 'right')); }
+            view('number_check', ['title' => 'Number check'] + compact('type', 'result', 'error'));
+        }],
+
         // ---- Administration ----
         ['GET', '/app/users', function () { $u = Auth::need('manage'); view('users', ['title' => 'Users', 'u' => $u, 'rows' => Db::all('SELECT * FROM users WHERE tenant_id=? ORDER BY id', [$u['tenant_id']])]); }],
         ['POST', '/app/users', function () {

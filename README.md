@@ -39,6 +39,7 @@ Plain PHP 8.1+ and MySQL 8 or MariaDB 10.4+. No framework, no Composer packages.
 | Phase 1, block D | Clear advice when a photo is too poor to read. Photos are not read any better than before |
 | Malware scan | ClamAV checks every upload before any other program opens it. Needs ClamAV on the server; on a development PC without it, the case says "not checked" |
 | Descriptions | Transaction descriptions are encrypted in the database and removed after `description_days`, 90 by default. Dates, amounts and balances stay |
+| Number check | Tests the format of a PAN, GSTIN or IFSC. It does not show that a number exists, and does not save it |
 | Income report | Compares a declared salary with the statement, and now also shows regular credits it did not count |
 
 Every step is in the Git history. The details are in [PHASE1-REPORT.md](PHASE1-REPORT.md).
@@ -49,7 +50,7 @@ Every step is in the Git history. The details are in [PHASE1-REPORT.md](PHASE1-R
 
 | Check | Result |
 |---|---|
-| Automatic tests | 311 passed on SQLite, 315 on MariaDB, 0 failed. A real ClamAV was not on this PC, so its 3 tests did not run |
+| Automatic tests | 335 passed on SQLite, 339 on MariaDB, 0 failed. A real ClamAV was not on this PC, so its 3 tests did not run |
 | Unaltered files that pass every check | 14 of 26 |
 | Altered files caught by signs in the file itself, bank set | 18 of 29 |
 | Altered PDFs caught, older set | 26 of 27 |
