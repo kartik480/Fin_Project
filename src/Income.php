@@ -12,12 +12,13 @@ final class Income
     {
         // Banks shorten names, so the first uncommon word is matched. Every row used is listed with its reason.
         $words = array_values(array_filter(preg_split('/[^a-z0-9]+/', strtolower($employer)), fn($w) => strlen($w) >= 4 && !in_array($w, self::COMMON, true)));
-        $rows = []; $months = [];
+        $rows = []; $months = []; $other = [];
         foreach ($txns as $t) {
             $paise = Money::parse(str_replace(',', '', Money::rupees($t['credit'])));
             if (!$paise || $paise < 0) continue;
             $why = $t['category'] === 'salary' ? 'Description mentions salary'
                 : ($words && in_array($t['category'], ['other_credit', 'likely_salary', 'upi_no_merchant_in'], true) && preg_match('/(?<![a-z0-9])' . $words[0] . '(?![a-z0-9])/i', $t['narration']) ? "Description contains “{$words[0]}”" : null);
+            if (!$why && $t['category'] === 'likely_salary') $other[] = $paise;
             if (!$why) continue;
             $rows[] = ['seq' => (int)$t['seq'], 'date' => $t['txn_date'], 'amount' => $paise, 'why' => $why];
             $m = substr($t['txn_date'], 0, 7); $months[$m] = ($months[$m] ?? 0) + $paise;
@@ -37,6 +38,8 @@ final class Income
             $basis === 'gross' && $gap < 0 => ['inconclusive', 'The usual credit is below the declared gross pay. Tax and provident fund deductions may explain this. A salary slip is needed.'],
             default => ['differs', 'The usual monthly credit is more than 5% away from the declared amount.'],
         };
-        return compact('rows', 'months', 'missing', 'typical', 'gap', 'result', 'text');
+        sort($other);
+        $other = $other ? ['count' => count($other), 'typical' => $other[intdiv(count($other), 2)]] : null; // shown, never counted: neither the word nor the employer's name is there
+        return compact('other', 'rows', 'months', 'missing', 'typical', 'gap', 'result', 'text');
     }
 }

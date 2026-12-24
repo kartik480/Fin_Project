@@ -127,6 +127,7 @@ Limits of the PDF checks:
 Built from the demonstration specification YFAI-EMP-DEMO-007. Open a case and choose **Income report**.
 
 - **Works:** compares a declared salary with the credits in that statement. A credit counts when its description mentions salary, or contains the first uncommon word of the employer's name.
+- **Shown, not counted:** regular monthly credits from one payer when neither "salary" nor the employer's name is in the description. They may be salary, rent or a client.
 - **Results:** `indicative_only` (within 5%, at least 3 months, no month missing), `differs` or `inconclusive`. It never says verified.
 - **Always "not checked":** employer registration, employment, salary slip, tenure, address document and address visit. Each needs a source, a document or separate consent.
 - **Not saved:** the declared details stay on the page only, so the report has no check code. Saving them needs a new table.

@@ -37,6 +37,7 @@ Plain PHP 8.1+ and MySQL 8 or MariaDB 10.4+. No framework, no Composer packages.
 | Phase 1, block B | The printed period is checked, and one statement used for two customers is found |
 | Phase 1, block C | Clean descriptions, likely salary and likely EMI marked as a guess, small reading faults |
 | Phase 1, block D | Clear advice when a photo is too poor to read. Photos are not read any better than before |
+| Income report | Compares a declared salary with the statement, and now also shows regular credits it did not count |
 
 Every step is in the Git history. The details are in [PHASE1-REPORT.md](PHASE1-REPORT.md).
 
@@ -46,7 +47,7 @@ Every step is in the Git history. The details are in [PHASE1-REPORT.md](PHASE1-R
 
 | Check | Result |
 |---|---|
-| Automatic tests | 277 passed on SQLite, 278 on MariaDB, 0 failed |
+| Automatic tests | 280 passed on SQLite, 281 on MariaDB, 0 failed |
 | Unaltered files that pass every check | 14 of 26 |
 | Altered files caught by signs in the file itself, bank set | 18 of 29 |
 | Altered PDFs caught, older set | 26 of 27 |
