@@ -125,8 +125,29 @@ final class AccountCheck
         return $go;
     }
 
+    /** Levels 1 and 2, without any provider. Returns what the person should correct. */
+    public static function identify(array $who, string $ref): array
+    {
+        $c = self::find((int)$who['tenant_id'], $ref) ?? throw new StatementError('No account check with that reference.');
+        $r = BankId::check($c['country_code'], $c['identifier_kind'], $c['identifier'], (string)self::number($c));
+        self::record($who, $ref, $r['evidence'], $r['facts']);
+        return $r['wrong'];
+    }
+
+    /** A provider's answer, with our own comparison when it returned a name. $holder is the provider's own yes or no, if it gives one. */
+    public static function answer(array $who, string $ref, string $account, ?string $returned = null, ?bool $holder = null, array $facts = []): void
+    {
+        $c = self::find((int)$who['tenant_id'], $ref) ?? throw new StatementError('No account check with that reference.');
+        $e = ['account' => $account] + ($holder === null ? [] : ['holder' => $holder]); $m = null;
+        if ($account === 'exists' && trim((string)$returned) !== '') {
+            $min = Db::one('SELECT name_partial_min FROM countries WHERE code=?', [$c['country_code']])['name_partial_min'];
+            $m = NameMatch::compare((string)self::holder($c), $returned, $min === null ? null : (int)$min); $e['name'] = $m['result'];
+        }
+        self::record($who, $ref, $e, $facts, $m['names'] ?? null);
+    }
+
     /**
-     * Saves what was found and works out level and status. $facts: bank_name, branch_name, account_status, provider_ref, provider_id.
+     * Saves what was found and works out level and status. $facts: bank_name, branch_name, bank_list, account_status, provider_ref, provider_id.
      * $names: returned, given_normal, returned_normal, method; needed with a name result.
      */
     public static function record(array $who, string $ref, array $evidence, array $facts = [], ?array $names = null): void
@@ -138,7 +159,7 @@ final class AccountCheck
             $answer = array_intersect_key($evidence, ['account' => 1, 'holder' => 1, 'name' => 1]);
             // An answer after consent was withdrawn, or a second answer, changes nothing.
             if ($answer ? $c['status'] !== 'PROCESSING' : !in_array($c['status'], ['PENDING', 'CONSENT_REQUIRED', 'CONSENT_GRANTED', 'FORMAT_VALIDATED', 'BANK_IDENTIFIED'], true)) throw new StatementError('This check does not take this result now.');
-            $e = array_merge(json_decode($c['evidence_json'], true), $evidence);
+            $e = array_merge(json_decode($c['evidence_json'], true), $evidence, array_intersect_key($facts, ['bank_list' => 1]));
             [$level, $status] = self::level($e);
             if (!$answer && $c['method'] !== null && $status !== 'FAILED') $status = $c['status']; // still waiting for consent or the provider
             if ($names) Db::insert('account_names', ['tenant_id' => $c['tenant_id'], 'check_id' => $c['id'], 'method' => $names['method'], 'result' => $e['name'], 'created_at' => now()]
@@ -168,14 +189,14 @@ final class AccountCheck
     /** What the API returns and what each report version freezes. The account number is always masked. */
     public static function snapshot(array $c): array
     {
-        $e = json_decode($c['evidence_json'], true); $k = self::consent($c); $level = (int)$c['level_no'];
+        $e = json_decode($c['evidence_json'], true); $k = self::consent($c); $name = Db::one('SELECT method FROM account_names WHERE tenant_id=? AND check_id=? ORDER BY id DESC LIMIT 1', [$c['tenant_id'], $c['id']]); $level = (int)$c['level_no'];
         $provider = $c['provider_id'] ? Db::one('SELECT name FROM providers WHERE id=?', [$c['provider_id']])['name'] : null;
         $reviewer = $c['reviewer_id'] ? Db::one('SELECT name FROM users WHERE id=? AND tenant_id=?', [$c['reviewer_id'], $c['tenant_id']])['name'] : null;
         return [
             'reference' => $c['reference'], 'service' => 'bank_account', 'organisation' => Db::one('SELECT name FROM tenants WHERE id=?', [$c['tenant_id']])['name'], 'customer_ref' => $c['customer_ref'],
-            'country' => $c['country_code'], 'bank_name' => $c['bank_name'], 'branch_name' => $c['branch_name'], 'identifier_kind' => $c['identifier_kind'], 'identifier' => $c['identifier'],
+            'country' => $c['country_code'], 'bank_name' => $c['bank_name'], 'branch_name' => $c['branch_name'], 'bank_list' => $e['bank_list'] ?? null, 'identifier_kind' => $c['identifier_kind'], 'identifier' => $c['identifier'],
             'account' => 'XXXX' . $c['number_last4'], 'holder_given' => self::holder($c), 'method' => $c['method'], 'provider' => $provider,
-            'status' => $c['status'], 'level' => $level, 'level_name' => self::LEVELS[$level] ?? null, 'steps' => self::steps($e), 'name_result' => $e['name'] ?? 'not_checked',
+            'status' => $c['status'], 'level' => $level, 'level_name' => self::LEVELS[$level] ?? null, 'steps' => self::steps($e), 'name_result' => $e['name'] ?? 'not_checked', 'name_method' => $name['method'] ?? null,
             'account_status' => $c['account_status'], 'provider_ref' => $c['provider_ref'], 'created_at' => $c['created_at'] . ' UTC',
             'consent' => $k ? ['purpose' => $k['purpose'], 'record' => $k['record_ref'], 'given_at' => $k['given_at'] . ' UTC', 'expires_at' => $k['expires_at'] . ' UTC', 'withdrawn_at' => $k['withdrawn_at'] ? $k['withdrawn_at'] . ' UTC' : null] : null,
             'review' => $c['review_decision'] ? ['decision' => $c['review_decision'], 'reviewer' => $reviewer, 'note' => $c['review_note'], 'at' => $c['reviewed_at'] . ' UTC'] : null,

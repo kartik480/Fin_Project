@@ -1,6 +1,6 @@
 # Plan: bank account verification, India and international
 
-Written on 25 December 2026, after inspecting the code. **Status: "India first" approved on 25 December 2026. Block 1 is built; see [Status](#status).** No provider is connected, and none has been asked.
+Written on 25 December 2026, after inspecting the code. **Status: "India first" approved on 25 December 2026. Blocks 1 and 2 are built; see [Status](#status).** No provider is connected, and none has been asked.
 
 ## Short answer
 
@@ -54,6 +54,24 @@ A level is reached only when all levels below it are reached.
 | Others | IBAN, BIC, or own rules | From the country's settings | A list you load |
 
 I have not checked the terms of use of any list. Each country's rule will be read from an official source while building, with source and date saved beside it. Where I find no official source, the check says `not_checked`.
+
+### India: what the rules rest on
+
+| Rule | Source |
+|---|---|
+| IFSC: 4 letters, a zero, 6 letters or digits | RBI, questions and answers on NEFT, updated 20 November 2026 |
+| Account number: 6 to 34 letters or digits | **No official rule was found.** The often quoted 9 to 18 digits come from consumer websites. So level 1 says little about an Indian account number |
+| Bank and branch | RBI's list as on 15 December 2026. RBI allows its material to be reproduced unchanged when RBI is named; every report names the list and its date. Have a lawyer confirm this for commercial use |
+
+### How names are compared
+
+| Result | When | Level |
+|---|---|---|
+| Exact | Same text | 5 |
+| Normalised | Same words after removing capitals, marks and titles and writing out Pvt, Ltd, Co; also other spacing, or another word order for a person | 5 |
+| Partial | Initials, a missing middle or other name, a cut-off name, another legal form, or similar spelling (80 percent for India, **a first choice, not measured**) | 3, manual review |
+| Review | Letters other than Latin that are not identical | 3, manual review |
+| Mismatch | Everything else | 3 |
 
 ## Tables
 
@@ -214,11 +232,11 @@ All 22 cases on your list, plus: no level is ever skipped, a timeout never pays 
 
 | State | What |
 |---|---|
-| Completed | Inspection, this plan, block 0 (backup) and block 1, on invented data |
+| Completed | Inspection, this plan, blocks 0 to 2, on invented data |
 | Completed | Migrations 002 to 006 on `fintrust_india` |
-| Pending | Blocks 2 to 5 for India |
+| Pending | Migration 007 on `fintrust_india`: your approval. RBI's bank list. Blocks 3 to 5 for India |
 | Blocked | Levels 3 to 5 with real data, sandbox, production: no contract or keys. Level 2 outside India: no permitted bank lists |
-| Untested | Blocks 2 to 7. Block 1 on MySQL 8 and on a real server |
+| Untested | Blocks 3 to 7. RBI's real list. Name matching on real names. Blocks 1 and 2 on MySQL 8 and on a real server |
 
 ## Decisions needed
 

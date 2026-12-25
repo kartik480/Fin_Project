@@ -100,6 +100,7 @@ C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 | `php tests/load.php` | Measures how many uploads this machine handles, in about 22 minutes; see [LOAD-REPORT.md](LOAD-REPORT.md) |
 | `php bin/erase-case.php REFERENCE` | Erases one case or account check for good, after asking |
 | `php bin/add-organisation.php` | Adds another customer organisation. With `--operator`: YEEDI's own, whose administrators will manage countries and providers |
+| `php bin/import-banks.php IN ifsc FILE.csv "Reserve Bank of India" DATE` | Replaces India's bank list with a newer one from a CSV file |
 | `php bin/demo-requests.php` | Lists website enquiries |
 | `php bin/reset-two-step.php EMAIL` | Turns off two-step sign-in for a locked-out administrator |
 | `php bin/migrate.php status` | Shows database changes; `up` runs them, `down` undoes the newest. See [database/migrations](database/migrations/README.md) |

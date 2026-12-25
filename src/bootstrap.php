@@ -14,6 +14,6 @@ $GLOBALS['config'] = require $configFile;
 // Commands that need more rights than the website has can use another database login.
 if (PHP_SAPI === 'cli') foreach (['user', 'pass'] as $k) if (($x = getenv('FINTRUST_DB_' . strtoupper($k))) !== false) $GLOBALS['config']['db'][$k] = $x;
 
-foreach (['helpers', 'Db', 'Totp', 'Auth', 'Money', 'Xlsx', 'Scan', 'Statement', 'Analyzer', 'Figures', 'Rules', 'Income', 'Forensics', 'Vault', 'Malware', 'Verification', 'AccountCheck', 'ReportPdf', 'NumberCheck'] as $f) {
+foreach (['helpers', 'Db', 'Totp', 'Auth', 'Money', 'Xlsx', 'Scan', 'Statement', 'Analyzer', 'Figures', 'Rules', 'Income', 'Forensics', 'Vault', 'Malware', 'Verification', 'ReportPdf', 'NumberCheck', 'BankId', 'NameMatch', 'AccountCheck'] as $f) {
     require_once __DIR__ . "/$f.php";
 }

@@ -11,7 +11,7 @@ $high = 0; foreach (['passed', 'failed', 'not_checked'] as $p) foreach (['passed
 }
 ok('no level is skipped in any of the 648 combinations', $high === 0);
 
-Db::insert('countries', ['code' => 'IN', 'name' => 'India', 'currency' => 'INR', 'is_active' => 1]); Db::insert('countries', ['code' => 'ZZ', 'name' => 'Switched off', 'currency' => 'XXX']);
+Db::insert('countries', ['code' => 'ZZ', 'name' => 'Switched off', 'currency' => 'XXX']);
 $prov = Db::insert('providers', ['code' => 'test', 'name' => 'Invented Provider', 'created_at' => now()]);
 $o = $B['officer']; $tid = (int)$o['tenant_id']; $w = $who($o); $rv = $B['reviewer'];
 $in = ['customer_ref' => 'LOAN-AC', 'country' => 'in', 'identifier_kind' => 'ifsc', 'identifier' => 'hdfc0000000', 'number' => '9988 7766-5544', 'holder' => 'Zubeda Inventedname', 'method' => 'penny_drop'];
@@ -61,14 +61,16 @@ $log = implode("\n", array_map(fn($r) => "{$r['action']} {$r['detail']}", Db::al
 ok('every step is in the audit log, without number or name', !array_filter(['account_check_created', 'account_consent_given', 'account_consent_withdrawn', 'account_consent_expired', 'account_check_started', 'account_check_result', 'account_review_accepted'], fn($a) => !str_contains($log, $a)) && !preg_match('/99887766|zubeda/i', $log) && audit_broken_at($tid) === null);
 ok('no table holds a readable account number or name', !preg_match('/998877665544|zubeda/i', $everything()));
 
+require __DIR__ . '/banks.php';
+
 // YEEDI's own administrators
 $mayOperate = function (array $u): bool { Auth::start($u); return Auth::can('operate'); };
 $add = function (array $lines, string ...$more) use ($dir): array { file_put_contents("$dir/in.txt", implode("\n", $lines) . "\n"); $p = proc_open([PHP_BINARY, __DIR__ . '/../bin/add-organisation.php', ...$more], [['file', "$dir/in.txt", 'r'], ['file', "$dir/out.txt", 'w'], ['file', "$dir/out.txt", 'a']], $io, null, null, ['bypass_shell' => true]); return [proc_close($p), file_get_contents("$dir/out.txt")]; };
-$was2 = $_SESSION; $customer = $mayOperate($B['admin']); $made = $add(['Invented Operator', 'Op', 'op@example.test', 'invented-password-1'], '--operator'); $op = Db::one("SELECT * FROM users WHERE email='op@example.test'");
+$was2 = $_SESSION ?? []; session_start(); $customer = $mayOperate($B['admin']); $made = $add(['Invented Operator', 'Op', 'op@example.test', 'invented-password-1'], '--operator'); $op = Db::one("SELECT * FROM users WHERE email='op@example.test'");
 $twice = $add(['Second', 'Op', 'op2@example.test', 'invented-password-1'], '--operator'); $plainOrg = $add(['Customer C', 'C', 'c@example.test', 'invented-password-1']); $cu = Db::one("SELECT * FROM users WHERE email='c@example.test'");
 ok('only an administrator of YEEDI’s own organisation may operate, and there is one such organisation', !$customer && $made[0] === 0 && $op && $mayOperate($op) && !$mayOperate(['role' => 'officer'] + $B['officer']) && $twice[0] === 1 && $plainOrg[0] === 0 && !$mayOperate($cu));
 ok('that administrator sees no customer’s check', AccountCheck::find((int)$op['tenant_id'], $ref) === null);
-Db::q("UPDATE users SET role='reviewer' WHERE id=?", [$op['id']]); ok('another role in that organisation may not operate', !$mayOperate($op)); Auth::logout(); $_SESSION = $was2;
+Db::q("UPDATE users SET role='reviewer' WHERE id=?", [$op['id']]); ok('another role in that organisation may not operate', !$mayOperate($op)); Auth::logout(); session_write_close(); $_SESSION = $was2;
 
 // Data check, retention and erasure
 $cd = fn() => $cmd('check-data')[1]; $x = $cd(); $keep = Db::one('SELECT * FROM account_reports WHERE check_id=? ORDER BY id DESC LIMIT 1', [$c['id']]);
@@ -83,10 +85,12 @@ file_put_contents("$dir/er.csv", file_get_contents("$S/clean.csv") . "\n\n"); $c
 $l1 = $mkc(['case' => $case]); $alone = $mkc(); $e1 = $erase($alone); $still = $see($l1) !== null; $e2 = $erase($case);
 ok('erasing works for one account check, and erasing a statement takes its account checks along', str_contains($e1, 'Erased') && $see($alone) === null && $still && str_contains($e2, 'Erased') && $see($l1) === null && Verification::find($tid, $case) === null && $see($r) !== null && audit_broken_at($tid) === null);
 
-if (Db::isMysql()) { // The five changes give exactly the tables of schema.sql, and each can be undone
+if (Db::isMysql()) { // Without account checks, the changes give exactly the tables of schema.sql, and each can be undone
     $shape = function (): array { $r = []; foreach (Db::all('SELECT table_name AS n FROM information_schema.tables WHERE table_schema=DATABASE() ORDER BY table_name') as ['n' => $t]) if ($t !== 'schema_migrations') $r[$t] = preg_replace('/ AUTO_INCREMENT=\d+/', '', array_values(Db::one("SHOW CREATE TABLE $t"))[1]); return $r; };
-    $new = $shape(); $cmd('migrate', 'mark'); $down = array_map(fn() => $cmd('migrate', 'down')[1], range(1, 5)); $old = $shape(); $kept = Db::one('SELECT COUNT(*) c FROM verifications')['c'];
+    $india = fn() => [Db::all('SELECT * FROM countries'), array_map(fn($r) => array_diff_key($r, ['id' => 1]), Db::all('SELECT * FROM country_rules ORDER BY kind'))]; $new = $shape(); $cmd('migrate', 'mark');
+    $rows = $india(); $no = $cmd('migrate', 'down'); ok('the rules for India are not removed while a check uses them', $no[0] === 1 && $india() == $rows);
+    Db::pdo()->beginTransaction(); foreach (Db::all('SELECT * FROM account_checks') as $x) { Db::lockTenant((int)$x['tenant_id']); AccountCheck::erase($x); } Db::pdo()->commit(); Db::q("DELETE FROM countries WHERE code='ZZ'"); $rows = $india(); $down = array_map(fn() => $cmd('migrate', 'down')[1], range(1, 6)); $old = $shape(); $kept = Db::one('SELECT COUNT(*) c FROM verifications')['c'];
     $up = $cmd('migrate', 'up'); $again = $shape();
-    ok('all five account changes go down and up again, and the other tables keep their rows', str_contains($down[4], 'Undone: 002_operator') && count($new) - count($old) === 12 && !str_contains($old['tenants'], 'is_operator') && $up[0] === 0 && $again === $new && $kept > 0 && Db::one('SELECT COUNT(*) c FROM verifications')['c'] === $kept);
+    ok('all six account changes go down and up again, and the other tables keep their rows', str_contains($down[5], 'Undone: 002_operator') && count($new) - count($old) === 12 && !str_contains($old['tenants'], 'is_operator') && $up[0] === 0 && $again === $new && $india() == $rows && count($rows[1]) === 2 && $kept > 0 && Db::one('SELECT COUNT(*) c FROM verifications')['c'] === $kept);
     Db::pdo()->exec('DROP TABLE schema_migrations');
 } else foreach (['provider_webhooks', 'provider_calls', 'account_reports', 'account_names', 'account_consents', 'account_checks', 'provider_credentials', 'provider_methods', 'providers', 'bank_directory', 'country_rules', 'countries'] as $t) Db::q("DELETE FROM $t");
