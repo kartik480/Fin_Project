@@ -243,8 +243,8 @@ All 22 cases on your list, plus: no level is ever skipped, a timeout never pays 
 | State | What |
 |---|---|
 | Completed | Inspection, this plan, blocks 0 to 3, on invented data |
-| Completed | Migrations 002 to 007 on `fintrust_india` |
-| Pending | Migration 008 on `fintrust_india`: your approval. RBI's bank list. Blocks 4 and 5 for India |
+| Completed | Migrations 002 to 008 on `fintrust_india` |
+| Pending | RBI's bank list. Blocks 4 and 5 for India |
 | Blocked | Levels 3 to 5 with real data, sandbox, production: no contract or keys. Level 2 outside India: no permitted bank lists |
 | Untested | Blocks 4 to 7. Cashfree itself, also its sandbox. RBI's real list. Name matching on real names. Blocks 1 to 3 on MySQL 8 and on a real server |
 
