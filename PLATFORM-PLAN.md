@@ -301,7 +301,7 @@ Together this is **about 24 to 35 hours of my work**, without the unknown lines.
 
 ## Decisions still needed
 
-1. The three open decisions in [VALIDATION-PLAN.md](VALIDATION-PLAN.md).
+1. The two open decisions in [VALIDATION-PLAN.md](VALIDATION-PLAN.md).
 2. Who will find the first lender?
 3. Who will ask penny drop providers for prices and test access?
 

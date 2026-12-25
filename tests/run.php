@@ -608,7 +608,7 @@ ok('data check finds a changed report, a changed audit log and an overdue file',
 
 // Accuracy measuring tool, on invented files with known answers
 $vd = "$dir-valid"; mkdir($vd);
-putenv("FINTRUST_VALIDATION_OUT=$vd"); $go2 = fn() => Statement::run([PHP_BINARY, __DIR__ . '/validate.php', '--demo'], 180);
+putenv("FINTRUST_VALIDATION_OUT=$vd"); $go2 = fn(string ...$more) => Statement::run([PHP_BINARY, __DIR__ . '/validate.php', '--demo', ...$more], 180);
 [$vc, $vo] = $go2(); $vp = glob("$vd/v*/results.json")[0] ?? null; $vr = $vp ? json_decode(file_get_contents($vp), true) : null;
 if ($has === 127) echo "skip  accuracy tool: pdftotext not found\n";
 else {
@@ -625,14 +625,15 @@ $old = 'id,bank,kind,file,locked,consent,checked_by,transactions,opening,closing
 copy("$S/clean.csv", "$vi/files/clean.csv"); $csv = file_get_contents("$S/clean.csv");
 foreach (['03/04/2026,UPI-TEST' => '04/04/2026,UPI-TEST', '"8,750.00","","50,281.72"' => '"8,751.00","","50,281.72"', '"45,281.72"' => '"45,281.73"', 'UPI-DEMO FRIEND-9002,"","1,295.07"' => 'UPI-OTHER FRIEND-9002,"","1,295.07"', '17/04/2026,IMPS P2A SAMPLE RENT,"11,000.00","","35,576.79"' => '18/04/2026,IMPS P2A SAMPLE RENT,"11,000.01","","35,576.78"', 'IMPS P2A SAMPLE RENT,"11,000.00","","50,621.49"' => 'imps  p2a samplerent,"11,000.00","","50,621.49"'] as $a => $b) $csv = str_replace($a, $b, $csv, $hits) and $hits === 1 || exit("Test file changed: $a\n");
 file_put_contents("$vi/files/rows.csv", $csv);
-$case = function (string $text) use ($vi, $vd, $go2): array { file_put_contents("$vi/cases.csv", $text); foreach (glob("$vd/two/v*/*") as $f) unlink($f); foreach (glob("$vd/two/v*") as $f) rmdir($f); $o = $go2()[1]; $p = glob("$vd/two/v*/results.json")[0] ?? ''; return [$o, $p ? json_decode(file_get_contents($p), true) : null]; };
+$case = function (string $text, string ...$more) use ($vi, $vd, $go2): array { file_put_contents("$vi/cases.csv", $text); foreach (glob("$vd/two/v*/*") as $f) unlink($f); foreach (glob("$vd/two/v*") as $f) rmdir($f); $o = $go2(...$more)[1]; $p = glob("$vd/two/v*/results.json")[0] ?? ''; return [$o, $p ? json_decode(file_get_contents($p), true) : null]; };
 [$o1, $x] = $case("$old,bank_shown,account_last4,ifsc_shown\n$line,ICICI Bank,1235,HDFC0000001\n"); $x = $x['by_bank']['Test'] ?? null; $n = array_map(fn($y) => "{$y['k']}/{$y['n']}", $x['fields'] ?? []);
 ok('accuracy tool: a wrong field is counted in that field only', $x && [$n['bank_shown'], $n['account_last4'], $n['ifsc_shown'], $n['transactions'], $n['closing']] === ['0/1', '0/1', '0/1', '1/1', '1/1'] && [$n['date'], $n['amounts'], $n['balance'], $n['narration']] === ['23/25', '23/25', '23/25', '23/25'] && $x['rows_right']['k'] === 21);
 [, $x] = $case("$old\n$line\n"); $x = $x['by_bank']['Test'] ?? null;
 ok('accuracy tool: an older register still works', $x && $x['fields']['ifsc_shown']['n'] === 0 && $x['fields']['date']['n'] === 25 && $x['figures_right']['k'] === 1);
 $new = "$old,bank_shown,account_last4,ifsc_shown,period_from,period_to,salary_rows,emi_rows";
-[, $x] = $case("$new\n$line,HDFC Bank,1234,HDFC0000000,01/04/2026,01/07/2026,1 9 17,3 11 19\nT-3,Test,altered,rows.csv,no,INVENTED,test,25,18450.50,65065.18,83168.82,129783.50,yes,Edited CSV,,,,,,,none,1\n"); $y = $x['cases'] ?? [];
+[, $x] = $case("$new\n$line,HDFC Bank,1234,HDFC0000000,01/04/2026,01/07/2026,1 9 17,3 11 19\nT-3,Test,altered,rows.csv,no,INVENTED,test,25,18450.50,65065.18,83168.82,129783.50,yes,Edited CSV,,,,,,,none,1\n", '--values'); $y = $x['cases'] ?? []; $fv = array_map(fn($l) => str_getcsv($l, ',', '"', ''), file(glob("$vd/two/v*/figures.csv")[0] ?? '/none', FILE_IGNORE_NEW_LINES) ?: []); $fr = implode('', array_map('file_get_contents', [...glob("$vd/two/v*/report.html"), ...glob("$vd/two/v*/results.json")]));
 ok('accuracy tool: period, salary and EMI rows are measured, and a case passes only when all is right', $y && $y[0]['named_right'] === ['bank_shown' => true, 'account_last4' => true, 'ifsc_shown' => true, 'period_from' => true, 'period_to' => false, 'salary_rows' => true, 'emi_rows' => true] && $y[1]['named_right'] === ['salary_rows' => false, 'emi_rows' => false] && !$y[0]['pass'] && !$y[1]['pass'] && $y[0]['format'] === 'CSV');
+ok('accuracy tool: --values puts the true and the read value side by side, and only in figures.csv', in_array(['T-1', 'closing', '65065.18', '65065.18', 'yes'], $fv, true) && in_array(['T-1', 'period_to', '2026-07-01', '2026-06-30', 'no'], $fv, true) && in_array(['T-3', 'salary_rows', 'none', '1 9 17', 'no'], $fv, true) && !str_contains($fr, '65065.18') && !str_contains($fr, '2026-06-30') && !glob("$vd/v*/figures.csv"));
 [$o2] = $case("$old,bank_shown,account_last4,ifsc_shown\n$line,HDFC,00000000001234,HDFC123\n");
 ok('accuracy tool: a full account number or a misspelt bank is refused', str_contains($o2, 'exactly 4 digits') && str_contains($o2, 'bank_shown must be one of') && str_contains($o2, 'ifsc_shown must look like') && !str_contains($o2, '00001234'));
 if (Statement::run([$tess, '--version'])[0] !== 0) echo "NOT RUN  scan confidence in the accuracy tool: Tesseract is not installed\n";

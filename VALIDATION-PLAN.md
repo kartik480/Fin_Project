@@ -113,7 +113,7 @@ Kept only on the test PC.
 | Adds up: yes or no | | | | | |
 | Salary rows, EMI rows | | | | | |
 
-**A gap in the tool:** `tests/validate.php` reports each figure as right or wrong, but does not show the value the program read. "Right" means exactly the agreed value, so it can be copied. When it is wrong, the value is missing. See decision 4.
+The runner fills in "Program" and "Equal?" from `figures.csv`, which the option `--values` writes. It is private, like the evidence sheet.
 
 ### Separate results
 
@@ -135,12 +135,12 @@ C:\xampp\php\php.exe tests\validate.php --demo
 ```
 
 ```powershell
-C:\xampp\php\php.exe tests\validate.php
+C:\xampp\php\php.exe tests\validate.php --values
 ```
 
 1. The first line uses invented files and shows that the tool works. It ends with misses, because the demo holds a complete rebuild.
 2. The second measures the register. A password typed here is **visible on the screen**; nobody else should see it.
-3. The report is in `validation/results/`. It has no names, account numbers or descriptions, but does have case codes and bank names.
+3. The report is in `validation/results/`. `report.html` and `results.json` have no names, account numbers or descriptions, but do have case codes and bank names. **`figures.csv` holds figures: never share it.**
 4. Every case stays in the register, also refused and failed ones.
 5. Time depends on the PC. Measure it again on the real server.
 
@@ -165,9 +165,9 @@ C:\xampp\php\php.exe tests\validate.php
 | Consent list | Links codes to people. Kept by the collector, apart from the files |
 | Altered copies | Marked `altered` in the register. Never leave the test PC |
 | Passwords | Told by voice or typed by the owner. Never written in the register |
-| Sharing | Only the report and the fault list, after the runner has looked through them |
+| Sharing | Only `report.html`, `results.json` and the fault list, after the runner has looked through them |
 | Backup | None for the statements. If lost, ask for them again |
-| Deletion | On the consent date, or at once when consent is withdrawn: original, altered and anonymised copies, rows file, evidence sheet. Empty the recycle bin and the Windows temporary folder. Checker 1 deletes, checker 2 confirms, both note the date |
+| Deletion | On the consent date, or at once when consent is withdrawn: original, altered and anonymised copies, rows file, evidence sheet, `figures.csv`. Empty the recycle bin and the Windows temporary folder. Checker 1 deletes, checker 2 confirms, both note the date |
 | What stays | Reports and fault list |
 
 The program works on a throwaway copy with a random key and deletes it at the end. If the PC stops during a run, delete folders starting with `ft` in the Windows temporary folder.
@@ -231,9 +231,9 @@ A pass here is one condition for production. The real server, an outside securit
 1. **First bank?** Open. I recommend the bank your first lender sees most. If you do not know yet: HDFC.
 2. **Original files with consent, as well as anonymised ones?** Approved with this protocol. Each file still needs its own signed consent.
 3. **Are the targets in part E accepted?** Approved with this protocol. They no longer change.
-4. **Open: may I add one option to `tests/validate.php`** that writes the value read beside the true value, into a private file on the test PC? About 10 lines and one test. Website code is not touched. The smaller option: note only "right" or "wrong".
+4. **The option `--values` in `tests/validate.php`:** approved and added on 25 December 2026. The website code is the same as in `v0.9.0`; copy the program from the newest commit, because the tag does not have the option.
 5. **Who takes the roles in part D, and which PC is used?** Open.
 
 | Approved by | Date | Changes |
 |---|---|---|
-| Owner | 25 December 2026 | None. Decisions 1, 4 and 5 are still open |
+| Owner | 25 December 2026 | None. Decision 4 approved the same day. Decisions 1 and 5 are still open |

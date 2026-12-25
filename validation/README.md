@@ -49,7 +49,15 @@ C:\xampp\php\php.exe tests\validate.php --demo
 C:\xampp\php\php.exe tests\validate.php
 ```
 
-The first uses invented files, to try the tool. `php -d extension=gd -d extension=zip tests/phase1.php` runs a larger invented set in the style of HDFC, SBI and ICICI, in every format. The second uses your register. Each run makes a folder in `validation/results/` with `report.html` and `results.json`. They hold case codes, file fingerprints and results, but no names, account numbers or descriptions.
+The first uses invented files, to try the tool. `php -d extension=gd -d extension=zip tests/phase1.php` runs a larger invented set in the style of HDFC, SBI and ICICI, in every format. The second uses your register. Each run makes a folder in `validation/results/` with `report.html` and `results.json`. Without `--values`, they hold case codes, file fingerprints and results, but no names, account numbers or descriptions.
+
+### See the values the program read
+
+```
+C:\xampp\php\php.exe tests\validate.php --values
+```
+
+This also writes `figures.csv` in the same folder: your true value, the value the program read, and `yes` or `no` for equal. It covers the figures of the whole statement, not each row. **It is private:** it holds balances and totals. Keep it on the test PC, do not share it, and delete it with the statements. Excel hides zeros at the front of the last 4 digits.
 
 ## What is measured
 

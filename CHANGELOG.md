@@ -6,6 +6,7 @@ Newest first. Every step is also in Git. "Tested" means invented data, unless it
 
 | Date | Change | Tables | Tests |
 |---|---|---|---|
+| 25 December 2026 | Option `--values` in the test tool `tests/validate.php`: true value beside the value read, in a private file. Website code unchanged | None | 336 passed on SQLite, 340 on MariaDB, 0 failed. `tests/audit.php`: 0 unexpected results |
 | 25 December 2026 | Test protocol approved by the owner. No program code | None | Not needed |
 | 25 December 2026 | Full backup with documents and key, recovery guide, final test protocol, GitHub audit. No program code | None | Full recovery tried, see [RECOVERY.md](RECOVERY.md) |
 | 25 December 2026 | Validation plan, change log and execution status. No program code | None | Not needed |
