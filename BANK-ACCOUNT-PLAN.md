@@ -215,7 +215,8 @@ All 22 cases on your list, plus: no level is ever skipped, a timeout never pays 
 | State | What |
 |---|---|
 | Completed | Inspection, this plan, block 0 (backup) and block 1, on invented data |
-| Pending | Migrations 002 to 006 on `fintrust_india`: your approval. Blocks 2 to 5 for India |
+| Completed | Migrations 002 to 006 on `fintrust_india` |
+| Pending | Blocks 2 to 5 for India |
 | Blocked | Levels 3 to 5 with real data, sandbox, production: no contract or keys. Level 2 outside India: no permitted bank lists |
 | Untested | Blocks 2 to 7. Block 1 on MySQL 8 and on a real server |
 
