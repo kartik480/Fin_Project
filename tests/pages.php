@@ -73,4 +73,5 @@ $go($oper[1]); $go("$oper[1]/IN", ['is_active' => '0', 'name_partial_min' => '85
 ok('YEEDI pages: a country is switched and its limit kept within bounds', $x['is_active'] == 0 && $x['name_partial_min'] == 85 && str_contains($msg, 'between 50 and 100') && Db::one("SELECT * FROM countries WHERE code='IN'")['is_active'] == 1);
 $log = implode(' ', array_column(Db::all('SELECT action FROM audit_events WHERE tenant_id=?', [$opUser['tenant_id']]), 'action'));
 ok('YEEDI pages: every change is in the audit log', !array_filter(['provider_saved', 'provider_ask', 'provider_approve', 'provider_keys_saved', 'provider_method_saved', 'country_saved'], fn($x) => !str_contains($log, $x)) && audit_broken_at((int)$opUser['tenant_id']) === null);
+require __DIR__ . '/countries.php';
 $r = $ref1; // the tests that follow use it

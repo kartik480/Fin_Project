@@ -177,7 +177,6 @@ Each has an up and a down script, and is added to `database/schema.sql`.
 
 ### As built in block 4
 
-- **No selector for domestic or international.** The country list does that job; today it holds only India.
 - **A method is offered only when a provider is connected for it,** with its price. Otherwise only the format and bank check is offered.
 - **Bulk upload takes CSV, not Excel.** The whole file is checked first, and one wrong line saves nothing. The same file again never makes a check twice. A file of 500 lines took 11 seconds on this PC.
 - **Statement comparison** covers the last 4 digits, bank and IFSC. The name is always `not_checked`, because the statement reader does not read it.
@@ -185,6 +184,16 @@ Each has an up and a down script, and is added to `database/schema.sql`.
 - The address of a provider must belong to its own domain, so that nobody can redirect keys. The list of domains is in the adapter.
 - YEEDI's pages show counts, never a customer's record. Country rules and bank lists cannot be edited there: rules need a source and a test, and lists are loaded on the server.
 - **The website's database login can now change** `countries`, `providers` and `provider_methods`, and save keys. It still cannot read keys. Two-person approval is enforced by the program, not by the database.
+
+### As built for international countries
+
+- YEEDI's menu has **Domestic** (India) and **International**. An administrator switches each country on or off. Customers get an International tab only when at least one is on.
+- 34 countries are included, all switched off: 27 of the EU, UK, UAE, Saudi Arabia, US, Canada, Australia, Singapore. **They reach level 1 only,** because there is no permitted bank list and no provider.
+- **IBAN:** length and check digits. The layout inside is not tested, because SWIFT's registry could not be read. The lengths are from iban.com, data of 8 May 2026.
+- **United States:** 9 digits with check digit. **Canada:** `0`, institution, transit. **Australia:** BSB. **Singapore:** BIC. **United Kingdom:** sort code and 8 digits; the checksum of each bank (Vocalink) is not built.
+- **Not all sources are official.** BIC, US and BSB rules rest on Wikipedia, and the US account length on software guides. Each source is shown on the country's page. Replace these before a customer relies on them.
+- A new country, or another rule, needs a numbered database change, because a wrong rule would refuse right accounts.
+- Each provider's adapter names the countries it covers. Cashfree covers India.
 
 ## Security
 
@@ -255,7 +264,8 @@ All 22 cases on your list, plus: no level is ever skipped, a timeout never pays 
 |---|---|
 | Completed | Inspection, this plan, blocks 0 to 4, on invented data |
 | Completed | Migrations 002 to 008 on `fintrust_india` |
-| Pending | RBI's bank list. Block 5 for India |
+| Completed | Domestic and International pages, and format rules for 34 countries, on invented data |
+| Pending | Migration 009 on `fintrust_india`: your approval. RBI's bank list. Block 5 for India |
 | Blocked | Levels 3 to 5 with real data, sandbox, production: no contract or keys. Level 2 outside India: no permitted bank lists |
 | Untested | Blocks 5 to 7. Cashfree itself, also its sandbox. RBI's real list. Name matching on real names. Blocks 1 to 4 on MySQL 8 and on a real server |
 

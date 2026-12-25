@@ -4,6 +4,8 @@ declare(strict_types=1);
 /** What each provider's adapter offers. An adapter only builds requests and reads answers; Provider does the calling. */
 interface ProviderAdapter
 {
+    /** The countries whose accounts it can check. */
+    public static function countries(): array;
     /** Its domains. The worker sends keys nowhere else, even when the saved address was changed. */
     public static function domains(): array;
     /** The names of its keys. */
@@ -51,7 +53,7 @@ final class Provider
     public static function choose(string $country, string $method): array
     {
         foreach (Db::all('SELECT p.*, m.cost, m.currency FROM provider_methods m JOIN providers p ON p.id=m.provider_id WHERE m.country_code=? AND m.method=? AND m.is_active=1 ORDER BY m.id', [$country, $method]) as $p)
-            if (self::ready($p) && in_array($method, self::ADAPTERS[$p['code']]::methods(), true)) return $p;
+            if (self::ready($p) && in_array($method, self::ADAPTERS[$p['code']]::methods(), true) && in_array($country, self::ADAPTERS[$p['code']]::countries(), true)) return $p;
         throw new StatementError('No provider is connected for this method. The check stays as it is.');
     }
 
@@ -131,7 +133,7 @@ final class Provider
     public static function setMethod(array $user, string $code, string $country, string $method, bool $on, string $cost, string $currency): void
     {
         $p = Db::one('SELECT id FROM providers WHERE code=?', [$code]); $paise = Money::parse($cost);
-        if (!$p || !in_array($method, self::ADAPTERS[$code]::methods(), true) || !Db::one('SELECT code FROM countries WHERE code=?', [$country])) throw new StatementError('Choose a country and a method of this provider.');
+        if (!$p || !in_array($method, self::ADAPTERS[$code]::methods(), true) || !in_array($country, self::ADAPTERS[$code]::countries(), true)) throw new StatementError('Choose a country and a method of this provider.');
         if ($paise === null || $paise < 0 || !preg_match('/^[A-Z]{3}\z/', $currency)) throw new StatementError('Enter the price of one check, such as 2.50, and a currency, such as INR.');
         self::act($user, 'provider_method_saved', "$code $country $method", function () use ($p, $country, $method, $on, $paise, $currency) {
             $row = ['is_active' => (int)$on, 'cost' => Money::dec($paise), 'currency' => $currency]; $old = Db::one('SELECT id FROM provider_methods WHERE provider_id=? AND country_code=? AND method=?', [$p['id'], $country, $method]);
