@@ -525,6 +525,7 @@ ok('server command resets a locked-out user', $code === 0 && $me($B['officer']['
 require __DIR__ . '/malware.php';
 require __DIR__ . '/descriptions.php';
 require __DIR__ . '/numbers.php';
+require __DIR__ . '/accounts.php';
 proc_terminate($srv); proc_close($srv);
 
 ok('install uses the settings file it is given', str_contains(Statement::run([PHP_BINARY, __DIR__ . '/../bin/install.php'])[1], 'Already installed'));

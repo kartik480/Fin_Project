@@ -33,7 +33,12 @@ final class Auth
 
     private static function stamp(array $u): string { return hash('sha256', $u['password_hash'] . '|' . $u['totp_secret']); }
 
-    public static function can(string $what): bool { return in_array(self::user()['role'] ?? '', self::CAN[$what], true); }
+    /** "operate" is for YEEDI's own administrators: countries, providers and prices, never a customer's records. */
+    public static function can(string $what): bool
+    {
+        if ($what === 'operate') return self::can('manage') && (int)Db::one('SELECT is_operator FROM tenants WHERE id=?', [self::user()['tenant_id']])['is_operator'] === 1;
+        return in_array(self::user()['role'] ?? '', self::CAN[$what], true);
+    }
 
     /** $setup is true only on the pages that set up two-step sign-in. */
     public static function need(?string $what = null, bool $setup = false): array

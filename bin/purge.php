@@ -30,3 +30,4 @@ else foreach (Db::all('SELECT id,tenant_id,reference FROM verifications v WHERE 
 Db::q('DELETE FROM api_requests WHERE created_at<?', [gmdate('Y-m-d H:i:s', time() - 86400)]);
 Db::q('DELETE FROM login_attempts WHERE created_at<?', [gmdate('Y-m-d H:i:s', time() - 86400)]);
 echo "Deleted $n document(s). Removed the descriptions of $gone case(s).\n";
+echo 'Removed the number and names of ', AccountCheck::purge($days), " account check(s).\n";

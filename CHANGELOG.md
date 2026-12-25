@@ -6,6 +6,7 @@ Newest first. Every step is also in Git. "Tested" means invented data, unless it
 
 | Date | Change | Tables | Tests |
 |---|---|---|---|
+| 25 December 2026 | Bank account verification, block 1: levels, consent, review, sealed reports and YEEDI's own administrator. No page, API or provider yet. New `src/AccountCheck.php`; small additions in `src/Auth.php`, `src/bootstrap.php`, `bin/add-organisation.php`, `check-data.php`, `purge.php`, `erase-case.php`, `deploy/grants.sh` | `002_operator` to `006_provider_calls`: 1 column, 12 tables. **Not yet applied to `fintrust_india`**; until then `check-data.php`, `purge.php` and `erase-case.php` stop with an error there | 371 passed on SQLite, 376 on MariaDB, 0 failed. `tests/audit.php`: 0 unexpected results. Backup before it: `backups/20261225-before-accounts`, full recovery tried |
 | 25 December 2026 | Plan for bank account verification. No program code | None | Not needed |
 | 25 December 2026 | Option `--values` in the test tool `tests/validate.php`: true value beside the value read, in a private file. Website code unchanged | None | 336 passed on SQLite, 340 on MariaDB, 0 failed. `tests/audit.php`: 0 unexpected results |
 | 25 December 2026 | Test protocol approved by the owner. No program code | None | Not needed |

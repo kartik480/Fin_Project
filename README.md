@@ -98,14 +98,14 @@ C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 | `php tests/audit.php` | Checks 2 invented originals, 27 altered copies and 7 broken files |
 | `php tests/validate.php` | Measures accuracy on the real statements you list; see [validation/README.md](validation/README.md). Add `--demo` for invented files |
 | `php tests/load.php` | Measures how many uploads this machine handles, in about 22 minutes; see [LOAD-REPORT.md](LOAD-REPORT.md) |
-| `php bin/erase-case.php REFERENCE` | Erases one case for good, after asking |
-| `php bin/add-organisation.php` | Adds another customer organisation |
+| `php bin/erase-case.php REFERENCE` | Erases one case or account check for good, after asking |
+| `php bin/add-organisation.php` | Adds another customer organisation. With `--operator`: YEEDI's own, whose administrators will manage countries and providers |
 | `php bin/demo-requests.php` | Lists website enquiries |
 | `php bin/reset-two-step.php EMAIL` | Turns off two-step sign-in for a locked-out administrator |
 | `php bin/migrate.php status` | Shows database changes; `up` runs them, `down` undoes the newest. See [database/migrations](database/migrations/README.md) |
 | `php bin/check-data.php` | Proves that every document opens, and that no report or audit entry was changed |
 | `php bin/check-scanner.php` | Proves that the malware scanner answers and finds a harmless test text |
-| `php bin/purge.php` | Deletes documents past `retention_days` and descriptions past `description_days`; schedule it daily |
+| `php bin/purge.php` | Deletes documents past `retention_days` and descriptions past `description_days`; schedule it daily. Also removes numbers and names of account checks past `retention_days` |
 | `php bin/encrypt-descriptions.php` | Encrypts descriptions saved before migration 001. It can be stopped and started again |
 
 On Windows the tests use the Poppler in `tools/poppler`; set `POPPLER_DIR` to use another one. To run `tests/run.php` on MySQL, create an empty database and set `FINTRUST_TEST_DSN`, `FINTRUST_TEST_USER` and `FINTRUST_TEST_PASS`.

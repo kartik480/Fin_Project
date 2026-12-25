@@ -1,6 +1,6 @@
 # Plan: bank account verification, India and international
 
-Written on 25 December 2026, after inspecting the code. **Status: waiting for approval. Nothing is built.** No provider is connected, and none has been asked.
+Written on 25 December 2026, after inspecting the code. **Status: "India first" approved on 25 December 2026. Block 1 is built; see [Status](#status).** No provider is connected, and none has been asked.
 
 ## Short answer
 
@@ -214,12 +214,14 @@ All 22 cases on your list, plus: no level is ever skipped, a timeout never pays 
 
 | State | What |
 |---|---|
-| Completed | Inspection and this plan |
-| Pending | Blocks 0 to 5: your approval |
+| Completed | Inspection, this plan, block 0 (backup) and block 1, on invented data |
+| Pending | Migrations 002 to 006 on `fintrust_india`: your approval. Blocks 2 to 5 for India |
 | Blocked | Levels 3 to 5 with real data, sandbox, production: no contract or keys. Level 2 outside India: no permitted bank lists |
-| Untested | Everything in this plan |
+| Untested | Blocks 2 to 7. Block 1 on MySQL 8 and on a real server |
 
 ## Decisions needed
+
+Owner's answer to 1: **India first.** For 2 to 5 my recommendations are used until you say otherwise.
 
 1. **All countries at once, or India first?** I recommend India first, with the country framework built so that others are added as settings.
 2. **Whose provider contract?** YEEDI's for all customers, or each lender's own? This decides whose keys are stored. I recommend YEEDI's for the pilot, if the provider and your lawyer allow resale.

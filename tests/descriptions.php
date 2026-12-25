@@ -42,6 +42,8 @@ ok('encryption stopped half way loses nothing, and continues', $left > 0 && $lef
 ok('running it again changes nothing', $cmd('encrypt-descriptions')[0] === 0 && $texts($old) === $all && $cmd('encrypt-descriptions', 'x')[0] === 1);
 
 if (Db::isMysql()) { // SQLite cannot change a column like this
+    // Only the change for descriptions, because "down" always undoes the newest one.
+    mkdir("$dir-m1"); foreach (glob(__DIR__ . '/../database/migrations/001_*.sql') as $f) copy($f, "$dir-m1/" . basename($f)); putenv("FINTRUST_MIGRATIONS=$dir-m1");
     $cmd('migrate', 'mark'); $before = $raw($c);
     $no = $cmd('migrate', 'down'); $same = $raw($c) == $before && $texts($old) === $all;
     ok('the database change is not undone while descriptions are encrypted', $no[0] === 1 && $same);
@@ -50,7 +52,7 @@ if (Db::isMysql()) { // SQLite cannot change a column like this
     ok('undo, then down, gives the old table with every description', $back && $down[0] === 0 && !array_key_exists('narration_enc', $x) && array_column($raw($old), 'narration') === $all);
     $u2 = $cmd('migrate', 'up'); $half = $texts($old) === $all; $cmd('encrypt-descriptions');
     ok('up, then the command, encrypts them again', $u2[0] === 0 && $half && $texts($old) === $all && $texts($c) === $want && !$plain($c) && $readable() === []);
-    Db::pdo()->exec('DROP TABLE schema_migrations');
+    Db::pdo()->exec('DROP TABLE schema_migrations'); putenv('FINTRUST_MIGRATIONS'); array_map('unlink', glob("$dir-m1/*")); rmdir("$dir-m1");
 }
 
 // Findings and reports from before this change could quote the page

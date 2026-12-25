@@ -6,6 +6,7 @@ CREATE TABLE tenants (
   id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(160) NOT NULL,
   is_active SMALLINT NOT NULL DEFAULT 1,
+  is_operator SMALLINT NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -183,4 +184,217 @@ CREATE TABLE demo_requests (
   message VARCHAR(1000) NOT NULL,
   ip VARCHAR(45) NOT NULL,
   created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Bank account checks. Countries, banks and providers hold no customer data, so they have no tenant_id.
+
+CREATE TABLE countries (
+  code CHAR(2) NOT NULL PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  currency CHAR(3) NOT NULL,
+  name_partial_min SMALLINT NULL,
+  is_active SMALLINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE country_rules (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  country_code CHAR(2) NOT NULL,
+  kind VARCHAR(20) NOT NULL,
+  label VARCHAR(80) NOT NULL,
+  pattern VARCHAR(200) NOT NULL,
+  checksum VARCHAR(20) NULL,
+  is_required SMALLINT NOT NULL DEFAULT 1,
+  source VARCHAR(255) NOT NULL,
+  source_date DATE NOT NULL,
+  UNIQUE (country_code, kind),
+  CONSTRAINT fk_rule_country FOREIGN KEY (country_code) REFERENCES countries (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE bank_directory (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  country_code CHAR(2) NOT NULL,
+  kind VARCHAR(20) NOT NULL,
+  code VARCHAR(34) NOT NULL,
+  bank_name VARCHAR(160) NOT NULL,
+  branch_name VARCHAR(160) NULL,
+  source VARCHAR(255) NOT NULL,
+  source_date DATE NOT NULL,
+  UNIQUE (country_code, kind, code),
+  CONSTRAINT fk_bank_country FOREIGN KEY (country_code) REFERENCES countries (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE providers (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(30) NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'not_connected',
+  sandbox_url VARCHAR(255) NULL,
+  production_url VARCHAR(255) NULL,
+  timeout_seconds SMALLINT NOT NULL DEFAULT 30,
+  max_retries SMALLINT NOT NULL DEFAULT 0,
+  calls_per_minute INT NOT NULL DEFAULT 60,
+  contract_note VARCHAR(255) NULL,
+  production_asked_by BIGINT NULL,
+  production_approved_by BIGINT NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE (code),
+  CONSTRAINT ck_prov_status CHECK (status IN ('not_connected','sandbox','production','paused')),
+  CONSTRAINT fk_prov_asked FOREIGN KEY (production_asked_by) REFERENCES users (id),
+  CONSTRAINT fk_prov_approved FOREIGN KEY (production_approved_by) REFERENCES users (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE provider_methods (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  provider_id BIGINT NOT NULL,
+  country_code CHAR(2) NOT NULL,
+  method VARCHAR(30) NOT NULL,
+  is_active SMALLINT NOT NULL DEFAULT 0,
+  cost DECIMAL(18,2) NULL,
+  currency CHAR(3) NULL,
+  fallback_order SMALLINT NULL,
+  fallback_max_cost DECIMAL(18,2) NULL,
+  UNIQUE (provider_id, country_code, method),
+  CONSTRAINT ck_pm_method CHECK (method IN ('penny_drop','penniless','reverse_penny_drop','bank_api','open_banking')),
+  CONSTRAINT fk_pm_provider FOREIGN KEY (provider_id) REFERENCES providers (id),
+  CONSTRAINT fk_pm_country FOREIGN KEY (country_code) REFERENCES countries (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE provider_credentials (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  provider_id BIGINT NOT NULL,
+  environment VARCHAR(10) NOT NULL,
+  version_no INT NOT NULL,
+  secrets_enc TEXT NOT NULL,
+  last4 CHAR(4) NOT NULL,
+  is_active SMALLINT NOT NULL DEFAULT 1,
+  created_by BIGINT NOT NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE (provider_id, environment, version_no),
+  CONSTRAINT ck_cred_env CHECK (environment IN ('sandbox','production')),
+  CONSTRAINT fk_cred_provider FOREIGN KEY (provider_id) REFERENCES providers (id),
+  CONSTRAINT fk_cred_user FOREIGN KEY (created_by) REFERENCES users (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE account_checks (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  reference VARCHAR(40) NOT NULL,
+  customer_ref VARCHAR(80) NOT NULL,
+  verification_id BIGINT NULL,
+  country_code CHAR(2) NOT NULL,
+  identifier_kind VARCHAR(20) NULL,
+  identifier VARCHAR(34) NULL,
+  number_enc VARCHAR(255) NULL,
+  number_last4 CHAR(4) NOT NULL,
+  holder_enc VARCHAR(1200) NULL,
+  method VARCHAR(30) NULL,
+  provider_id BIGINT NULL,
+  status VARCHAR(30) NOT NULL,
+  level_no SMALLINT NOT NULL DEFAULT 0,
+  evidence_json TEXT NOT NULL,
+  bank_name VARCHAR(160) NULL,
+  branch_name VARCHAR(160) NULL,
+  account_status VARCHAR(80) NULL,
+  provider_ref VARCHAR(100) NULL,
+  created_by BIGINT NULL,
+  api_key_id BIGINT NULL,
+  idempotency_key VARCHAR(100) NULL,
+  review_decision VARCHAR(20) NULL,
+  review_note VARCHAR(500) NULL,
+  reviewer_id BIGINT NULL,
+  reviewed_at DATETIME NULL,
+  created_at DATETIME NOT NULL,
+  data_deleted_at DATETIME NULL,
+  UNIQUE (reference),
+  UNIQUE (tenant_id, id),
+  UNIQUE (tenant_id, idempotency_key),
+  CONSTRAINT ck_ac_status CHECK (status IN ('PENDING','CONSENT_REQUIRED','CONSENT_GRANTED','PROCESSING','FORMAT_VALIDATED','BANK_IDENTIFIED','ACCOUNT_VERIFIED','OWNERSHIP_VERIFIED','NAME_MATCHED','PARTIAL_MATCH','MISMATCH','FAILED','PROVIDER_UNAVAILABLE','EXPIRED','REVOKED','MANUAL_REVIEW')),
+  CONSTRAINT ck_ac_level CHECK (level_no BETWEEN 0 AND 5),
+  CONSTRAINT ck_ac_method CHECK (method IN ('penny_drop','penniless','reverse_penny_drop','bank_api','open_banking')),
+  CONSTRAINT ck_ac_review CHECK (review_decision IN ('accepted','rejected')),
+  CONSTRAINT fk_ac_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id),
+  CONSTRAINT fk_ac_ver FOREIGN KEY (tenant_id, verification_id) REFERENCES verifications (tenant_id, id),
+  CONSTRAINT fk_ac_country FOREIGN KEY (country_code) REFERENCES countries (code),
+  CONSTRAINT fk_ac_provider FOREIGN KEY (provider_id) REFERENCES providers (id),
+  CONSTRAINT fk_ac_user FOREIGN KEY (created_by) REFERENCES users (id),
+  CONSTRAINT fk_ac_reviewer FOREIGN KEY (reviewer_id) REFERENCES users (id),
+  CONSTRAINT fk_ac_key FOREIGN KEY (api_key_id) REFERENCES api_keys (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE INDEX ix_ac_list ON account_checks (tenant_id, status, created_at);
+
+CREATE TABLE account_consents (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  check_id BIGINT NOT NULL,
+  purpose VARCHAR(200) NOT NULL,
+  wording VARCHAR(1000) NOT NULL,
+  record_ref VARCHAR(255) NOT NULL,
+  recorded_by VARCHAR(190) NOT NULL,
+  given_at DATETIME NOT NULL,
+  expires_at DATETIME NOT NULL,
+  withdrawn_at DATETIME NULL,
+  CONSTRAINT fk_acon_check FOREIGN KEY (tenant_id, check_id) REFERENCES account_checks (tenant_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE account_names (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  check_id BIGINT NOT NULL,
+  returned_enc VARCHAR(1200) NULL,
+  given_normal_enc VARCHAR(1200) NULL,
+  returned_normal_enc VARCHAR(1200) NULL,
+  method VARCHAR(40) NOT NULL,
+  result VARCHAR(20) NOT NULL,
+  created_at DATETIME NOT NULL,
+  CONSTRAINT fk_aname_check FOREIGN KEY (tenant_id, check_id) REFERENCES account_checks (tenant_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE account_reports (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  check_id BIGINT NOT NULL,
+  version_no INT NOT NULL,
+  snapshot_enc LONGTEXT NOT NULL,
+  seal CHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE (check_id, version_no),
+  CONSTRAINT fk_arep_check FOREIGN KEY (tenant_id, check_id) REFERENCES account_checks (tenant_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE provider_calls (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  check_id BIGINT NOT NULL,
+  provider_id BIGINT NOT NULL,
+  environment VARCHAR(10) NOT NULL,
+  request_no VARCHAR(40) NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  http_status INT NULL,
+  error_code VARCHAR(80) NULL,
+  answer_enc LONGTEXT NULL,
+  cost DECIMAL(18,2) NULL,
+  currency CHAR(3) NULL,
+  created_at DATETIME NOT NULL,
+  sent_at DATETIME NULL,
+  answered_at DATETIME NULL,
+  UNIQUE (request_no),
+  CONSTRAINT ck_call_env CHECK (environment IN ('sandbox','production')),
+  CONSTRAINT ck_call_status CHECK (status IN ('waiting','sent','answered','failed','unknown')),
+  CONSTRAINT fk_call_provider FOREIGN KEY (provider_id) REFERENCES providers (id),
+  CONSTRAINT fk_call_check FOREIGN KEY (tenant_id, check_id) REFERENCES account_checks (tenant_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE INDEX ix_call_queue ON provider_calls (status, created_at);
+
+CREATE TABLE provider_webhooks (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  provider_id BIGINT NOT NULL,
+  tenant_id BIGINT NULL,
+  check_id BIGINT NULL,
+  event_hash CHAR(64) NOT NULL,
+  body_enc LONGTEXT NULL,
+  received_at DATETIME NOT NULL,
+  handled_at DATETIME NULL,
+  UNIQUE (provider_id, event_hash),
+  CONSTRAINT fk_hook_provider FOREIGN KEY (provider_id) REFERENCES providers (id),
+  CONSTRAINT fk_hook_check FOREIGN KEY (tenant_id, check_id) REFERENCES account_checks (tenant_id, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
