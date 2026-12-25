@@ -24,6 +24,9 @@ return [
     // Address of ClamAV's service (clamd), such as 'unix:///run/clamav/clamd.ctl' or 'tcp://127.0.0.1:3310'. Keep it on this machine:
     // files are sent to it unencrypted. Blank = no malware scan, which only a development PC may do; under Apache or Nginx uploads are then refused.
     'clamd_address'  => '',
+    // Bank account checks with a provider. '' = no provider is called. 'test' = only a test program on this PC. 'sandbox' = the provider's test system:
+    // never send real customers there. 'production' = real checks that cost money; it also needs a contract and a second person's approval.
+    'provider_mode'  => '',
     // true: a person decides every case. false: a PDF with no warning completes by itself.
     'review_all'     => true,
     // Addresses of your own load balancer or proxy, such as ['10.0.0.0/16']. Leave empty without one: others could then fake their address.

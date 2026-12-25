@@ -302,5 +302,10 @@ function routes(): array
             audit((int)$k['tenant_id'], 'api:' . $k['label'], 'verification_viewed', $ref);
             json_out(200, Verification::snapshot($v));
         }],
+        // Checked by its signature, in the worker, and not by an API key.
+        ['POST', '/api/v1/bank-verification/webhooks/([a-z]{2,30})', function (string $provider) {
+            $code = Provider::takeWebhook($provider, ['x-webhook-timestamp' => $_SERVER['HTTP_X_WEBHOOK_TIMESTAMP'] ?? '', 'x-webhook-signature' => $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] ?? ''], (string)file_get_contents('php://input', false, null, 0, 65537));
+            json_out($code, $code === 200 ? ['received' => true] : ['error' => 'not_accepted', 'message' => 'This message was not accepted.']);
+        }],
     ];
 }

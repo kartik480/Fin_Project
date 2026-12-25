@@ -12,8 +12,8 @@ db=${1:-fintrust_india}; who="'${2:-fintrust_app}'@'localhost'"
             statement_transactions) r="SELECT, INSERT, UPDATE (narration, narration_enc)" ;; # to remove old descriptions, never amounts
             countries|country_rules|bank_directory|providers|provider_methods) r="SELECT" ;;
             account_names) r="SELECT, INSERT, UPDATE (returned_enc, given_normal_enc, returned_normal_enc)" ;; # to remove old names, never results
-            provider_calls) r="SELECT (tenant_id, check_id), UPDATE (answer_enc)" ;; # only for bin/purge.php
-            provider_webhooks) r="SELECT (tenant_id, check_id), UPDATE (body_enc)" ;; # only for bin/purge.php
+            provider_calls) r="SELECT (id, tenant_id, check_id, environment), INSERT, UPDATE (answer_enc)" ;; # puts calls in the queue; update only for bin/purge.php
+            provider_webhooks) r="SELECT (id, tenant_id, check_id, provider_id, handled_at), INSERT, UPDATE (body_enc)" ;; # saves what came in; update only for bin/purge.php
             provider_credentials) continue ;; # the website never reads provider keys
             *) r="SELECT, INSERT" ;;
         esac

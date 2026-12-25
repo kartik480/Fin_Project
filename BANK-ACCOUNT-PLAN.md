@@ -1,6 +1,6 @@
 # Plan: bank account verification, India and international
 
-Written on 25 December 2026, after inspecting the code. **Status: "India first" approved on 25 December 2026. Blocks 1 and 2 are built; see [Status](#status).** No provider is connected, and none has been asked.
+Written on 25 December 2026, after inspecting the code. **Status: "India first" approved on 25 December 2026. Blocks 1 to 3 are built; see [Status](#status).** No provider is connected, and none has been asked.
 
 ## Short answer
 
@@ -165,6 +165,16 @@ Each has an up and a down script, and is added to `database/schema.sql`.
 
 **Money is protected like this:** one request number for each check, sent to the provider when it supports that. After a timeout the worker first **asks for the result** and never pays twice by itself. Another provider is used only when you switched that on for that method, with a limit on cost.
 
+### As built in block 3
+
+- **Cashfree's delayed call, not the instant one.** Only the delayed call takes a request number of ours. With it a repeat is refused, and after a timeout the worker can ask for the result. The instant call offers neither.
+- **A webhook only means "ask now".** Its contents are never used as a result. Cashfree's pages describe two different signatures; the one with the time stamp in the header is built. If Cashfree uses the other, its webhooks are refused and results still come, because the worker asks by itself.
+- **The worker checks the signature, not the website,** so that the website never holds provider keys. The website stores at most 500 unchecked messages for each provider.
+- **The holder's name is not sent to Cashfree.** We compare it ourselves.
+- `ACCOUNT_IS_VALID` counts as "exists" and `INVALID_ACCOUNT_FAIL` as "does not exist". Every other code, such as a blocked or NRE account, stays `not_checked`, with the code in the report. This grouping is ours; have Cashfree confirm it.
+- A result from a test system says "TEST ONLY" in its report.
+- There is **no automatic second provider**.
+
 ## Security
 
 | Subject | Rule |
@@ -232,11 +242,11 @@ All 22 cases on your list, plus: no level is ever skipped, a timeout never pays 
 
 | State | What |
 |---|---|
-| Completed | Inspection, this plan, blocks 0 to 2, on invented data |
+| Completed | Inspection, this plan, blocks 0 to 3, on invented data |
 | Completed | Migrations 002 to 007 on `fintrust_india` |
-| Pending | RBI's bank list. Blocks 3 to 5 for India |
+| Pending | Migration 008 on `fintrust_india`: your approval. RBI's bank list. Blocks 4 and 5 for India |
 | Blocked | Levels 3 to 5 with real data, sandbox, production: no contract or keys. Level 2 outside India: no permitted bank lists |
-| Untested | Blocks 3 to 7. RBI's real list. Name matching on real names. Blocks 1 and 2 on MySQL 8 and on a real server |
+| Untested | Blocks 4 to 7. Cashfree itself, also its sandbox. RBI's real list. Name matching on real names. Blocks 1 to 3 on MySQL 8 and on a real server |
 
 ## Decisions needed
 

@@ -8,6 +8,7 @@ final class AccountCheck
     public const METHODS = ['penny_drop' => 'Penny Drop', 'penniless' => 'Penniless', 'reverse_penny_drop' => 'Reverse Penny Drop', 'bank_api' => 'Bank API', 'open_banking' => 'Open Banking'];
     public const REVIEWABLE = ['PARTIAL_MATCH', 'MISMATCH', 'MANUAL_REVIEW'];
     public const LIMITS = 'A right format does not show that an account exists. An existing account does not show who owns it. This check says nothing about whether a bank statement or any transaction in it is genuine.';
+    public const TEST = 'TEST ONLY: the answer came from a test system, not from a bank.';
     /** What may be recorded. "holder" is the provider's own yes or no about the person; "name" is our comparison with the name it returned. */
     private const EVIDENCE = [
         'format' => ['passed', 'failed', 'not_checked'], 'bank' => ['passed', 'failed', 'not_checked'],
@@ -113,13 +114,23 @@ final class AccountCheck
         });
     }
 
+    /** Puts a check in the queue of bin/account-worker.php. False when consent has ended. */
+    public static function queue(array $who, string $ref): bool
+    {
+        $c = self::find((int)$who['tenant_id'], $ref) ?? throw new StatementError('No account check with that reference.');
+        if ($c['method'] === null) throw new StatementError('This check has no method that needs a provider.');
+        if ($c['level_no'] < 2) throw new StatementError('The bank is not identified yet, so a paid check could not raise the level.');
+        return self::start($who, $ref, Provider::newCall(Provider::choose($c['country_code'], $c['method'])));
+    }
+
     /** The only way to a provider. True for one caller only, so a check is never sent, or paid for, twice. */
-    public static function start(array $who, string $ref): bool
+    public static function start(array $who, string $ref, array $call = []): bool
     {
         $go = false;
-        self::change($who, $ref, function (array $c) use (&$go) {
+        self::change($who, $ref, function (array $c) use (&$go, $call) {
             if ($c['status'] !== 'CONSENT_GRANTED') return null;
             $k = self::consent($c); $go = $k && $k['withdrawn_at'] === null && $k['expires_at'] > now();
+            if ($go && $call) Db::insert('provider_calls', ['tenant_id' => $c['tenant_id'], 'check_id' => $c['id']] + $call);
             return $go ? [['status' => 'PROCESSING'], 'account_check_started', ''] : [['status' => 'EXPIRED'], 'account_consent_expired', ''];
         });
         return $go;
@@ -192,6 +203,7 @@ final class AccountCheck
         $e = json_decode($c['evidence_json'], true); $k = self::consent($c); $name = Db::one('SELECT method FROM account_names WHERE tenant_id=? AND check_id=? ORDER BY id DESC LIMIT 1', [$c['tenant_id'], $c['id']]); $level = (int)$c['level_no'];
         $provider = $c['provider_id'] ? Db::one('SELECT name FROM providers WHERE id=?', [$c['provider_id']])['name'] : null;
         $reviewer = $c['reviewer_id'] ? Db::one('SELECT name FROM users WHERE id=? AND tenant_id=?', [$c['reviewer_id'], $c['tenant_id']])['name'] : null;
+        $sandbox = (Db::one('SELECT environment FROM provider_calls WHERE tenant_id=? AND check_id=? ORDER BY id DESC LIMIT 1', [$c['tenant_id'], $c['id']])['environment'] ?? '') === 'sandbox';
         return [
             'reference' => $c['reference'], 'service' => 'bank_account', 'organisation' => Db::one('SELECT name FROM tenants WHERE id=?', [$c['tenant_id']])['name'], 'customer_ref' => $c['customer_ref'],
             'country' => $c['country_code'], 'bank_name' => $c['bank_name'], 'branch_name' => $c['branch_name'], 'bank_list' => $e['bank_list'] ?? null, 'identifier_kind' => $c['identifier_kind'], 'identifier' => $c['identifier'],
@@ -200,7 +212,7 @@ final class AccountCheck
             'account_status' => $c['account_status'], 'provider_ref' => $c['provider_ref'], 'created_at' => $c['created_at'] . ' UTC',
             'consent' => $k ? ['purpose' => $k['purpose'], 'record' => $k['record_ref'], 'given_at' => $k['given_at'] . ' UTC', 'expires_at' => $k['expires_at'] . ' UTC', 'withdrawn_at' => $k['withdrawn_at'] ? $k['withdrawn_at'] . ' UTC' : null] : null,
             'review' => $c['review_decision'] ? ['decision' => $c['review_decision'], 'reviewer' => $reviewer, 'note' => $c['review_note'], 'at' => $c['reviewed_at'] . ' UTC'] : null,
-            'limits' => self::LIMITS,
+            'test_only' => $sandbox, 'limits' => ($sandbox ? self::TEST . ' ' : '') . self::LIMITS,
         ];
     }
 

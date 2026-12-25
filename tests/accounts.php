@@ -62,6 +62,7 @@ ok('every step is in the audit log, without number or name', !array_filter(['acc
 ok('no table holds a readable account number or name', !preg_match('/998877665544|zubeda/i', $everything()));
 
 require __DIR__ . '/banks.php';
+require __DIR__ . '/providers.php';
 
 // YEEDI's own administrators
 $mayOperate = function (array $u): bool { Auth::start($u); return Auth::can('operate'); };
@@ -88,9 +89,9 @@ ok('erasing works for one account check, and erasing a statement takes its accou
 if (Db::isMysql()) { // Without account checks, the changes give exactly the tables of schema.sql, and each can be undone
     $shape = function (): array { $r = []; foreach (Db::all('SELECT table_name AS n FROM information_schema.tables WHERE table_schema=DATABASE() ORDER BY table_name') as ['n' => $t]) if ($t !== 'schema_migrations') $r[$t] = preg_replace('/ AUTO_INCREMENT=\d+/', '', array_values(Db::one("SHOW CREATE TABLE $t"))[1]); return $r; };
     $india = fn() => [Db::all('SELECT * FROM countries'), array_map(fn($r) => array_diff_key($r, ['id' => 1]), Db::all('SELECT * FROM country_rules ORDER BY kind'))]; $new = $shape(); $cmd('migrate', 'mark');
-    $rows = $india(); $no = $cmd('migrate', 'down'); ok('the rules for India are not removed while a check uses them', $no[0] === 1 && $india() == $rows);
+    $rows = $india(); $cmd('migrate', 'down'); $no = $cmd('migrate', 'down'); ok('the rules for India are not removed while a check uses them', $no[0] === 1 && $india() == $rows);
     Db::pdo()->beginTransaction(); foreach (Db::all('SELECT * FROM account_checks') as $x) { Db::lockTenant((int)$x['tenant_id']); AccountCheck::erase($x); } Db::pdo()->commit(); Db::q("DELETE FROM countries WHERE code='ZZ'"); $rows = $india(); $down = array_map(fn() => $cmd('migrate', 'down')[1], range(1, 6)); $old = $shape(); $kept = Db::one('SELECT COUNT(*) c FROM verifications')['c'];
     $up = $cmd('migrate', 'up'); $again = $shape();
-    ok('all six account changes go down and up again, and the other tables keep their rows', str_contains($down[5], 'Undone: 002_operator') && count($new) - count($old) === 12 && !str_contains($old['tenants'], 'is_operator') && $up[0] === 0 && $again === $new && $india() == $rows && count($rows[1]) === 2 && $kept > 0 && Db::one('SELECT COUNT(*) c FROM verifications')['c'] === $kept);
+    ok('all seven account changes go down and up again, and the other tables keep their rows', str_contains($down[5], 'Undone: 002_operator') && count($new) - count($old) === 12 && !str_contains($old['tenants'], 'is_operator') && $up[0] === 0 && $again === $new && $india() == $rows && count($rows[1]) === 2 && $kept > 0 && Db::one('SELECT COUNT(*) c FROM verifications')['c'] === $kept);
     Db::pdo()->exec('DROP TABLE schema_migrations');
 } else foreach (['provider_webhooks', 'provider_calls', 'account_reports', 'account_names', 'account_consents', 'account_checks', 'provider_credentials', 'provider_methods', 'providers', 'bank_directory', 'country_rules', 'countries'] as $t) Db::q("DELETE FROM $t");

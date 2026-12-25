@@ -377,6 +377,8 @@ CREATE TABLE provider_calls (
   created_at DATETIME NOT NULL,
   sent_at DATETIME NULL,
   answered_at DATETIME NULL,
+  next_at DATETIME NULL,
+  tries INT NOT NULL DEFAULT 0,
   UNIQUE (request_no),
   CONSTRAINT ck_call_env CHECK (environment IN ('sandbox','production')),
   CONSTRAINT ck_call_status CHECK (status IN ('waiting','sent','answered','failed','unknown')),
