@@ -2,6 +2,32 @@
 
 Written on 25 December 2026, after reading the whole project. **This is a plan. No program code, setting or table was changed.**
 
+## Execution status
+
+Direction approved on 25 December 2026. The step numbers here are those of the approval, not of the roadmap in part H. Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+
+| Step | Task | Status |
+|---|---|---|
+| 1 | Release tag `v0.9.0` | Completed, on this PC. Not pushed |
+| 1 | MySQL backup, restored and compared | Completed |
+| 1 | Current version documented | Completed: [CHANGELOG.md](CHANGELOG.md) |
+| 1 | Uploaded files and `app_key` in the backup; a copy on another disk | Pending: owner |
+| 2 | Validation test plan | Completed, **waiting for approval**: [VALIDATION-PLAN.md](VALIDATION-PLAN.md) |
+| 2 | Accuracy, reconciliation, false positives, time on real files | **Blocked:** no real files, no consent form |
+| 3 | Server guide and setup files | Written: [SERVER.md](SERVER.md). **Untested** on a real server |
+| 3 | Server, domain, HTTPS, firewall, monitoring | Blocked: hosting account and domain |
+| 4 | Lender tenant, branches, roles, access limits | Pending. Starts only after the validation plan is approved |
+| 5 | Test checklist, API guide, demonstration, open risks | Pending |
+
+**Approved decisions**
+
+- PHP and MySQL stay. All working modules stay.
+- A DSA uploads into the assigned lender's tenant, and sees only the permitted status and information.
+- YEEDI staff have no routine access to customer documents or figures. An exception needs approval, a time limit and an audit entry that cannot be changed unnoticed.
+- India-based hosting. First pilot with one NBFC or FinTech.
+- Penny drop, bank API and Account Aggregator stay three separate methods.
+- Consent, provider authorisation and the compliance controls that apply are mandatory.
+
 ## Short answer
 
 - **Keep the program.** PHP and MySQL can carry this plan. The statement checks, sign-in, audit log and reports can all be reused.
@@ -271,13 +297,11 @@ Together this is **about 24 to 35 hours of my work**, without the unknown lines.
 
 **Smaller option:** steps 2, 3 and 4 only. The pilot needs none of the new portals, because one lender with its staff already fits today's program.
 
-## Decisions needed
+## Decisions still needed
 
-1. Approve step 1, the organisation base?
-2. Agree that a DSA uploads into the lender's account and does not see the statement results?
-3. Agree that YEEDI staff cannot open customers' cases?
-4. Who will find the first lender and the first real, consented statements?
-5. Who will ask penny drop providers for prices and test access?
+1. The four decisions in [VALIDATION-PLAN.md](VALIDATION-PLAN.md).
+2. Who will find the first lender?
+3. Who will ask penny drop providers for prices and test access?
 
 ## Not checked
 
