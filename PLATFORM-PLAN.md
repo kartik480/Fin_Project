@@ -14,11 +14,11 @@ Direction approved on 25 December 2026. The step numbers here are those of the a
 | 1 | Uploaded files and `app_key` in the backup; full recovery tried on this PC | Completed: [RECOVERY.md](RECOVERY.md) |
 | 1 | Key in a password manager; backup on an encrypted external disk | Pending: owner |
 | 1 | GitHub audit | Completed: [CHANGELOG.md](CHANGELOG.md). Making it private: pending, owner |
-| 2 | Test protocol, data handling, responsibilities, acceptance criteria | Written, **waiting for approval**: [VALIDATION-PLAN.md](VALIDATION-PLAN.md) |
-| 2 | Accuracy, reconciliation, false positives, time on real files | **Blocked:** no approval, consent, confirmed disk encryption, access limits or real files |
+| 2 | Test protocol, data handling, responsibilities, acceptance criteria | **Approved** on 25 December 2026: [VALIDATION-PLAN.md](VALIDATION-PLAN.md) |
+| 2 | Accuracy, reconciliation, false positives, time on real files | **Blocked:** no consent, confirmed disk encryption, access limits or real files |
 | 3 | Server guide and setup files | Written: [SERVER.md](SERVER.md). **Untested** on a real server |
 | 3 | Server, domain, HTTPS, firewall, monitoring | Blocked: hosting account and domain |
-| 4 | Lender tenant, branches, roles, access limits | Pending. Starts only after the validation plan is approved |
+| 4 | Lender tenant, branches, roles, access limits | Pending. Not started. Waits for your separate go-ahead |
 | 5 | Test checklist, API guide, demonstration, open risks | Pending |
 
 **Approved decisions**
@@ -301,7 +301,7 @@ Together this is **about 24 to 35 hours of my work**, without the unknown lines.
 
 ## Decisions still needed
 
-1. The five decisions in [VALIDATION-PLAN.md](VALIDATION-PLAN.md).
+1. The three open decisions in [VALIDATION-PLAN.md](VALIDATION-PLAN.md).
 2. Who will find the first lender?
 3. Who will ask penny drop providers for prices and test access?
 

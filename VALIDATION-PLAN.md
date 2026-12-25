@@ -1,10 +1,10 @@
 # Test protocol: real statements of HDFC Bank, State Bank of India and ICICI Bank
 
-Final version for approval, 25 December 2026, for program `v0.9.0`.
+Final version, 25 December 2026, for program `v0.9.0`.
 
-**Status: not approved, not started. No real statement has been measured.** Accuracy and fraud detection are not proven, and the program is not ready for production.
+**Status: approved by the owner on 25 December 2026. Not started: start conditions 2 to 7 are open. No real statement has been measured.** Accuracy and fraud detection are not proven, and the program is not ready for production.
 
-| Part | For your approval |
+| Part | Content |
 |---|---|
 | [A](#a-start-conditions) | Start conditions |
 | [B](#b-test-protocol) | Test protocol |
@@ -21,7 +21,7 @@ No real file is copied to the test PC before **all** of these are confirmed in w
 
 | # | Condition | Confirmed by | Today |
 |---|---|---|---|
-| 1 | This protocol approved, with its targets | Owner | Open |
+| 1 | This protocol approved, with its targets | Owner | **Done**, 25 December 2026 |
 | 2 | Consent form checked by a lawyer | Owner | Open |
 | 3 | Signed consent for each file | Collector | Open |
 | 4 | Every disk of the test PC encrypted, **also `C:`**: the program uses the Windows temporary folder there | Owner | **Not confirmed.** Windows did not report protection on `C:` or `D:` of this PC |
@@ -228,12 +228,12 @@ A pass here is one condition for production. The real server, an outside securit
 
 ## F. Decisions and approval
 
-1. **First bank?** I recommend the bank your first lender sees most. If you do not know yet: HDFC.
-2. **Original files with consent, as well as anonymised ones?** I recommend yes.
-3. **Are the targets in part E accepted?**
-4. **May I add one option to `tests/validate.php`** that writes the value read beside the true value, into a private file on the test PC? About 10 lines and one test. Website code is not touched. The smaller option: note only "right" or "wrong".
-5. **Who takes the roles in part D, and which PC is used?**
+1. **First bank?** Open. I recommend the bank your first lender sees most. If you do not know yet: HDFC.
+2. **Original files with consent, as well as anonymised ones?** Approved with this protocol. Each file still needs its own signed consent.
+3. **Are the targets in part E accepted?** Approved with this protocol. They no longer change.
+4. **Open: may I add one option to `tests/validate.php`** that writes the value read beside the true value, into a private file on the test PC? About 10 lines and one test. Website code is not touched. The smaller option: note only "right" or "wrong".
+5. **Who takes the roles in part D, and which PC is used?** Open.
 
 | Approved by | Date | Changes |
 |---|---|---|
-| | | |
+| Owner | 25 December 2026 | None. Decisions 1, 4 and 5 are still open |
