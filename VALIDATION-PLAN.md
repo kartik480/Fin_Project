@@ -1,57 +1,78 @@
-# Test plan: real statements of HDFC Bank, State Bank of India and ICICI Bank
+# Test protocol: real statements of HDFC Bank, State Bank of India and ICICI Bank
 
-Written on 25 December 2026 for program version `v0.9.0`. **Status: waiting for approval and for files. No real statement has been measured,** and `validation/files/` is empty.
+Final version for approval, 25 December 2026, for program `v0.9.0`.
 
-How to fill in the register is in [validation/README.md](validation/README.md). This file says **which** files, **how many**, **who** does what, and **when a bank has passed**.
+**Status: not approved, not started. No real statement has been measured.** Accuracy and fraud detection are not proven, and the program is not ready for production.
 
-## One point to decide first: original or anonymised
+| Part | For your approval |
+|---|---|
+| [A](#a-start-conditions) | Start conditions |
+| [B](#b-test-protocol) | Test protocol |
+| [C](#c-data-handling) | Data handling |
+| [D](#d-responsibilities) | Responsibilities |
+| [E](#e-acceptance-criteria) | Acceptance criteria |
+| [F](#f-decisions-and-approval) | Decisions and approval |
 
-Anonymising a PDF means editing it and saving it again. That is exactly what the forgery checks look for, so an anonymised PDF can raise false alarms or hide real ones. One kind of file cannot answer both questions.
+How to fill in the register: [validation/README.md](validation/README.md).
 
-| Set | File | Measures | Who may open it |
+## A. Start conditions
+
+No real file is copied to the test PC before **all** of these are confirmed in writing.
+
+| # | Condition | Confirmed by | Today |
 |---|---|---|---|
-| **O: original** | Unchanged download, with written consent | Everything: figures, false alarms, forgery checks, time | Only your checker, on one encrypted PC. The program reads it; the developer does not |
-| **A: anonymised** | Names, numbers and descriptions replaced | Figures and layout only. **Never** false alarms or forgery | Your checker, and the developer when a layout must be fixed |
+| 1 | This protocol approved, with its targets | Owner | Open |
+| 2 | Consent form checked by a lawyer | Owner | Open |
+| 3 | Signed consent for each file | Collector | Open |
+| 4 | Every disk of the test PC encrypted, **also `C:`**: the program uses the Windows temporary folder there | Owner | **Not confirmed.** Windows did not report protection on `C:` or `D:` of this PC |
+| 5 | A separate Windows account for the test, with its own copy of the program. No other normal account can open that folder | Owner | Open |
+| 6 | The developer, including AI tools, has no access to that account | Owner | Open |
+| 7 | Persons named for part D | Owner | Open |
 
-**I recommend both.** With set A alone, false positives on real PDFs stay unmeasured, and the report must say so. When only the layout is needed, `mask-statement.bat` makes a masked text; a person must read it before sharing it.
+**About 5 and 6:** I work on this PC under your account and could technically open files there. Only a rule stops me, not a lock. A separate PC is best. A separate account is the smaller option, but an administrator can still get in.
 
-## Stages
+To see the encryption state: Windows Settings, Privacy & security, **Device encryption**. If it is missing there, this PC may need another way; ask before installing anything.
 
-| Stage | Files | Purpose | Ends when |
+## B. Test protocol
+
+### Stages
+
+| Stage | Files | Purpose | Next stage when |
 |---|---|---|---|
-| 1. Look | 3 genuine for each bank: **9** | Find layout faults | Each file is read exactly, or its fault is written down |
-| 2. Fix | The same 9 | Fix each fault, with an invented copy and a test | The 9 are read exactly, and all older tests still pass |
-| 3. Judge | 30 genuine and 30 altered for each bank: **180**, not seen by the developer | The result that counts | Every target is met, or the bank is not accepted |
-| 4. Scans and photos | 10 printed and scanned, 10 photographed, for each bank: **60** | Judged apart from PDFs | Decide whether to accept scans in the pilot |
+| **1. First look** | **3 genuine statements of the first bank** | Find reading faults | All 3 pass part E, or each fault is fixed with your approval and all 3 run again |
+| 2. Other banks | 3 genuine for each | The same | The same |
+| 3. Judge | For each bank 30 genuine and 30 altered PDFs, not seen by the developer | The result that counts | Part E decides |
+| 4. Scans, photos, Excel, CSV | Own groups, each with 30 and 30 | Decide whether to accept them | Part E decides |
 
-**A bank can pass alone.** Start with the bank your first lender sees most. Stage 1 with one bank needs only 3 files.
+Each bank passes or fails alone. **Three files can show faults. They cannot prove accuracy.**
 
-A pass on 30 files still allows a true error rate of about 11%. The report must say this too.
-
-## Test cases for each bank
-
-Use the bank's code in place of `BANK`: `HDFC`, `SBI` or `ICICI`. Give each file its own number.
-
-### Genuine
+### Stage 1: the three files
 
 | Case | File | Shows |
 |---|---|---|
-| BANK-001 | Savings account, 3 months, PDF from net banking **(stage 1)** | Basic layout |
-| BANK-002 | The same account, 6 to 12 months and many pages **(stage 1)** | Headings and sums over pages |
-| BANK-003 | PDF sent by email, with a password **(stage 1)** | A second layout; reading with a password |
-| BANK-004 | Salary and at least one EMI | Salary and EMI rows |
-| BANK-005 | Current or business account | Long descriptions, many rows |
-| BANK-006 | Overdraft, or a balance below zero | Minus signs and Dr/Cr |
-| BANK-007 | A returned cheque or mandate | Returns, reversals |
-| BANK-008 | Few transactions, or a month without any | Period check |
-| BANK-009 | Excel or CSV download of case 001 | Second format, and the true rows for case 001 |
-| BANK-010 to 030 | Other people, branches, years and account types | Variety. No more than 2 files from one person |
+| BANK-001 | Savings account, 3 months, PDF from net banking | Basic layout |
+| BANK-002 | The same account, 6 to 12 months, many pages | Headings and sums over pages |
+| BANK-003 | PDF sent by email, with a password | Second layout, reading with a password |
 
-Old binary `.xls` files are refused by the program. That is expected; write it down as "refused".
+`BANK` is `HDFC`, `SBI` or `ICICI`. For case 001 also fetch the bank's own CSV or Excel of the same period, to check every row.
 
-### Altered
+### Later genuine files
 
-Made from set O by someone other than the developer, who is not told the method until after the run. Each is used about 4 times.
+| Case | File |
+|---|---|
+| BANK-004 | Salary and at least one EMI |
+| BANK-005 | Current or business account, long descriptions |
+| BANK-006 | Overdraft, or a balance below zero |
+| BANK-007 | A returned cheque or mandate |
+| BANK-008 | Few transactions, or a month without any |
+| BANK-009 | Excel or CSV download |
+| BANK-010 and on | Other people, branches, years and account types. At most 2 files from one person |
+
+Old binary `.xls` files are refused by design. Record them as "refused".
+
+### Controlled altered files
+
+Made from consented originals by the alterer. The developer learns the method only after the run. Use each about 4 times.
 
 | Case | Change | Should be found by |
 |---|---|---|
@@ -62,76 +83,157 @@ Made from set O by someone other than the developer, who is not told the method 
 | BANK-A5 | A figure covered and retyped | Overlapping text |
 | BANK-A6 | A picture placed over a figure | Picture check |
 | BANK-A7 | Dates or period changed | Dates, period |
-| BANK-A8 | Rebuilt completely, everything adds up | **Expected to be missed.** Count it honestly |
+| BANK-A8 | Rebuilt completely, everything adds up | **Expected to be missed.** Never leave it out |
 
-Case A8 cannot be caught from the file alone. If it is a fair share of the set, "altered files caught" may stay below 90%. **Do not leave it out to improve the number.**
+### Originals and anonymised copies
 
-## True figures
+Anonymising edits and saves the PDF again, which is what the forgery checks look for. So:
 
-1. A person reads the figures **from the statement**, never from this program.
-2. A second person checks count, opening, closing and both totals. If they differ, both read again.
-3. For row checks, use the bank's own CSV or Excel of the same account and period.
-4. Everything is written before the first run and not changed afterwards. A mistake in the true figures is corrected with a note of who, when and why.
+- **Original files** measure everything.
+- **Anonymised copies** measure reading only. Never count them for false alarms or forgery, and keep them in their own group.
 
-## What is measured, and the targets
+### True figures
 
-The tool measures all of this today. **Please approve or change the targets now.** They must not change after a result is seen.
+1. Checker 1 reads the figures **from the statement**, never from this program.
+2. Checker 2 reads them again without seeing the first list. If they differ, both read again.
+3. Both sign and date the list **before** the first run.
+4. A mistake found later is corrected with who, when and why. The first value stays readable.
 
-| You asked for | Measure | Proposed target |
+### Evidence sheet, one for each file
+
+Kept only on the test PC.
+
+| Figure | Checker 1 | Checker 2 | Agreed | Program | Equal? |
+|---|---|---|---|---|---|
+| Bank, last 4 digits, IFSC | | | | | |
+| Period from, to | | | | | |
+| Number of transactions | | | | | |
+| Opening, closing | | | | | |
+| Total debits, total credits | | | | | |
+| Adds up: yes or no | | | | | |
+| Salary rows, EMI rows | | | | | |
+
+**A gap in the tool:** `tests/validate.php` reports each figure as right or wrong, but does not show the value the program read. "Right" means exactly the agreed value, so it can be copied. When it is wrong, the value is missing. See decision 4.
+
+### Separate results
+
+One register and one run for **each bank and document type**, for example `HDFC, PDF`. Save it as `validation/cases-HDFC-PDF.csv` and copy it to `cases.csv` for its run. Each run makes its own report, which already shows genuine and altered files apart. Never add groups together to reach a target.
+
+| Group | Genuine | Altered |
 |---|---|---|
-| Accuracy | Genuine files with count, opening, closing and both totals exact | 100% |
-| Accuracy | Rows with date, debit, credit and balance exact | at least 99.9% |
-| Accuracy | Bank, last 4 digits, IFSC, period, salary, EMI, description | Shown, no target |
-| Reconciliation | "Adds up" or "does not add up" judged correctly | 100% |
-| False positives | Genuine files with a false alarm | at most 5% |
-| False negatives | Altered files caught | at least 90% |
-| Readability | Genuine files refused | at most 5% |
-| Processing time | Time for each file | No target yet. Proposed: half within 3 seconds, 95% within 10 seconds, scans apart |
+| HDFC: PDF, scan, photo, Excel, CSV | Not measured | Not measured |
+| SBI: PDF, scan, photo, Excel, CSV | Not measured | Not measured |
+| ICICI: PDF, scan, photo, Excel, CSV | Not measured | Not measured |
+| Anonymised copies, for each bank | Not measured | Not used |
 
-Fraud-rule warnings such as "large credit before the end" are counted apart. They describe payments, not a reading fault.
+### Run
 
-Time depends on the machine, so it is measured again on the real server.
+On the test PC, in the test account:
 
-## Who does what
-
-| Role | Work | Who |
-|---|---|---|
-| Owner | Approves this plan, targets and the consent form | You |
-| Collector | Gets consent, saves files on the encrypted PC, keeps the consent list | You name a person |
-| Two checkers | Read the true figures | Two people, not the developer |
-| Alterer | Makes the altered copies | One person, not the developer |
-| Runner | Runs the tool and passes on the report | You or a checker |
-| Developer | Fixes faults from the report and set A. Opens no set O file | Me |
-
-## Consent and storage
-
-Written consent must name: the account owner, the purpose (testing the program), making altered copies, who may open the file, where it is kept, the deletion date, and how to withdraw. A lawyer should check the form. Customers' statements that a lender already holds are **not** covered by this.
-
-- One PC with disk encryption switched on. **I could not confirm that this PC has it**; the check needs administrator rights.
-- No chat, email or online PDF tools. No statement goes into Git: `validation/` is excluded except its instructions.
-- On the deletion date: remove the file, its altered copies and its backups, and note the date. The report stays, because it holds no names, account numbers or descriptions.
-
-## Run and report
+```powershell
+C:\xampp\php\php.exe tests\validate.php --demo
+```
 
 ```powershell
 C:\xampp\php\php.exe tests\validate.php
 ```
 
-It checks the register first and lists what is missing. The report is saved in `validation/results/`. Every case stays in the register, also refused and failed ones. Each report carries a fingerprint of the program code, so any code change needs a new run.
+1. The first line uses invented files and shows that the tool works. It ends with misses, because the demo holds a complete rebuild.
+2. The second measures the register. A password typed here is **visible on the screen**; nobody else should see it.
+3. The report is in `validation/results/`. It has no names, account numbers or descriptions, but does have case codes and bank names.
+4. Every case stays in the register, also refused and failed ones.
+5. Time depends on the PC. Measure it again on the real server.
 
-If a target is missed: write the fault down, fix it with an invented copy and a test, run everything again. Files used for fixing no longer count as unseen, so stage 3 then needs new ones.
+### When something fails
 
-## State of the tool, 25 December 2026
+1. Write it in the fault list: case code, figure, kind of fault. No statement contents.
+2. The developer proposes a fix, with an invented file that shows the same fault.
+3. After your approval it becomes a new version. `v0.9.0` stays as it is.
+4. All tests and all groups run again. A file used for fixing is no longer "unseen".
 
-| Check | Result |
+**Stop at once** if a file reaches a person or place that is not allowed, consent is withdrawn, or a file without consent is found. Tell the owner the same day.
+
+## C. Data handling
+
+| Step | Rule |
 |---|---|
-| `tests/validate.php --demo`, invented files | Runs: 2 of 2 genuine read exactly, 7 of 8 altered caught. The miss is the complete rebuild |
-| `tests/validate.php`, real register | "cases.csv has no cases" |
-| Invented statements in the three banks' style | [PHASE1-REPORT.md](PHASE1-REPORT.md). No evidence for real files |
+| Consent | Names the account owner, purpose (testing this program), altered copies, who may open the file, place, deletion date, and how to withdraw. If others are named in the statement, ask the lawyer how to treat them |
+| Not allowed | Statements a lender already holds, unless a lawyer confirms a basis for this use |
+| Receiving | By encrypted USB stick, or downloaded by the account owner on the test PC. No chat, email or online PDF tools |
+| Naming | Case code only, such as `HDFC-001.pdf`. No names or account numbers |
+| Place | Only `validation/files/` in the test account. Never in the website, `storage/`, Git or cloud folders such as OneDrive |
+| Consent list | Links codes to people. Kept by the collector, apart from the files |
+| Altered copies | Marked `altered` in the register. Never leave the test PC |
+| Passwords | Told by voice or typed by the owner. Never written in the register |
+| Sharing | Only the report and the fault list, after the runner has looked through them |
+| Backup | None for the statements. If lost, ask for them again |
+| Deletion | On the consent date, or at once when consent is withdrawn: original, altered and anonymised copies, rows file, evidence sheet. Empty the recycle bin and the Windows temporary folder. Checker 1 deletes, checker 2 confirms, both note the date |
+| What stays | Reports and fault list |
 
-## Decisions needed
+The program works on a throwaway copy with a random key and deletes it at the end. If the PC stops during a run, delete folders starting with `ft` in the Windows temporary folder.
 
-1. Original files with consent as well as anonymised ones?
-2. Are the targets accepted?
-3. Which bank first?
-4. Who are the collector, the two checkers and the alterer?
+## D. Responsibilities
+
+| Role | Does | May open statements | Name |
+|---|---|---|---|
+| Owner | Approves protocol, targets, consent form, fixes and the final result | No need | You |
+| Collector | Consent, receiving, consent list | Yes | To be named |
+| Checker 1 | True figures, deletion | Yes | To be named |
+| Checker 2 | Second reading, confirms deletion | Yes | To be named |
+| Alterer | Makes altered files, keeps the methods secret until after the run | Yes | To be named |
+| Runner | Runs the tool, fills in the evidence sheets, checks reports before sharing | Yes | To be named |
+| Developer | Fixes faults from the report and fault list | **No** | Me |
+
+**Smallest team: three people besides the developer.** Checker 1 can also be the collector, and checker 2 the runner. The alterer should do nothing else. Everyone signs that they keep the data secret.
+
+## E. Acceptance criteria
+
+Fixed before the first run and not changed afterwards.
+
+### Stage 1, for each of the 3 files
+
+| Check | Must be |
+|---|---|
+| Count, opening, closing, total debits, total credits | All exact, to the paisa |
+| Bank, last 4 digits, period | Right |
+| IFSC, salary and EMI rows | Recorded; a fault goes to the list |
+| Rows, where the bank's own CSV or Excel exists | All dates, debits, credits and balances exact |
+| "Adds up" | Judged correctly |
+| False alarm | None |
+| Refused | None |
+
+Result: "ready for stage 3" or "faults found". **Never "accurate" or "proven".**
+
+### Stage 3, for each bank and document type
+
+| Measure | Target | With 30 files this means |
+|---|---|---|
+| Genuine files with count, opening, closing and both totals exact | 100% | 30 of 30 |
+| Rows with date, debit, credit and balance exact | at least 99.9% | At most 1 wrong row in 1,000 |
+| "Adds up" judged correctly | 100% | All 60 files |
+| Genuine files with a false alarm (false positives) | at most 5% | At most 1 |
+| Altered files caught | at least 90% | At least 27 |
+| Genuine files refused | at most 5% | At most 1 |
+| Time, PDF | half within 3 s, 95% within 10 s | Proposed. The tool shows the time but gives no verdict |
+
+- **Accepted:** every target met, with at least 30 genuine and 30 altered unseen files.
+- **Not accepted:** any target missed. The program may still help a person for that bank, but no accuracy may be claimed.
+- **Not measured:** too few files. Say exactly that.
+
+About 4 of 30 altered files are complete rebuilds (A8), which are expected to be missed. At most 3 misses are allowed, so **the 90% target may well fail**. Report caught files for each method as well. Do not lower the target afterwards.
+
+**What may be said after a pass:** "On 30 genuine and 30 altered [bank] PDFs, version X met these targets", with the 95% range. Even 30 of 30 still allows a true error rate of about 11%. Never say that fraud detection is proven, or that a statement is genuine.
+
+A pass here is one condition for production. The real server, an outside security test, legal checks and the pilot remain.
+
+## F. Decisions and approval
+
+1. **First bank?** I recommend the bank your first lender sees most. If you do not know yet: HDFC.
+2. **Original files with consent, as well as anonymised ones?** I recommend yes.
+3. **Are the targets in part E accepted?**
+4. **May I add one option to `tests/validate.php`** that writes the value read beside the true value, into a private file on the test PC? About 10 lines and one test. Website code is not touched. The smaller option: note only "right" or "wrong".
+5. **Who takes the roles in part D, and which PC is used?**
+
+| Approved by | Date | Changes |
+|---|---|---|
+| | | |

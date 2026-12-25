@@ -6,7 +6,25 @@ Newest first. Every step is also in Git. "Tested" means invented data, unless it
 
 | Date | Change | Tables | Tests |
 |---|---|---|---|
+| 25 December 2026 | Full backup with documents and key, recovery guide, final test protocol, GitHub audit. No program code | None | Full recovery tried, see [RECOVERY.md](RECOVERY.md) |
 | 25 December 2026 | Validation plan, change log and execution status. No program code | None | Not needed |
+
+### GitHub audit, 25 December 2026
+
+Read only. Nothing was pushed. Covered: all 369 files and commits in the public history, text inside its PDF, Excel and ZIP files, and the 3 test logs.
+
+| Looked for | Result |
+|---|---|
+| The real `app_key` and database password | Not there |
+| Private keys, cloud, GitHub, payment and API keys | None found |
+| `config.php`, backups, uploads, real or masked statements | Never committed |
+| Account numbers, phone numbers, PAN | Only invented ones in tests and samples |
+| Owner's email address | **Public**, in all 23 commits |
+| Security weaknesses of the owner's PC and known limits of the checks | **Public**, in `AUDIT.md`, `PILOT-AUDIT.md`, `PHASE1-REPORT.md` |
+| Fraud rules and their limits | **Public**, in `src/` and `FRAUD-RULES.md`. They show a forger what to avoid |
+| Others who may have it | GitHub shows no forks, stars, clones or views. It cannot rule out copies |
+
+**Recommendation: make it private.** Text inside pictures was not read.
 
 ## v0.9.0, 25 December 2026: version freeze
 
@@ -45,9 +63,9 @@ The last three commits of this version are not on GitHub yet, so its tests on My
 | The same check after one audit entry was damaged on purpose | Found: "audit log broken at entry 1" |
 | Afterwards | Restored copy removed; the real database checked again, whole |
 
-Saved in `backups/20261225-v0.9.0/`: `fintrust_india.sql` and `code.bundle` (the whole Git history). Git ignores this folder.
+Saved in `backups/20261225-v0.9.0/`: `fintrust_india.sql`, `code.bundle` (the whole Git history), `storage/` and `SHA256SUMS`. The key is apart, in `backups/20261225-v0.9.0-key/`. Git ignores both folders.
 
-**Not in this backup:** the uploaded files in `storage/` and the key in `config.php`. The documents were opened from the live `storage/` folder, so a full restore on **another** PC is not proven. The backup is on the same disk as the project.
+The uploaded files and the key were added later the same day, and a full recovery from the backup alone was tried: [RECOVERY.md](RECOVERY.md). **Still open:** the backup is on the same disk as the project, and a restore on another PC is not proven.
 
 ### Going back to this version
 
