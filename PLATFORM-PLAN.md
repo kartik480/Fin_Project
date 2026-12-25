@@ -21,7 +21,7 @@ Direction approved on 25 December 2026. The step numbers here are those of the a
 | 4 | Lender tenant, branches, roles, access limits | Pending. Not started. Waits for your separate go-ahead |
 | 5 | Test checklist, API guide, demonstration, open risks | Pending |
 
-**Bank account verification, India and international:** inspected and planned in [BANK-ACCOUNT-PLAN.md](BANK-ACCOUNT-PLAN.md). India first, approved on 25 December 2026. Blocks 1 to 3 (levels, consent, review, seal, India rules, bank list import, name matching, worker, Cashfree adapter) are built and tested on invented data. No page or API yet, and no real provider was ever called.
+**Bank account verification, India and international:** inspected and planned in [BANK-ACCOUNT-PLAN.md](BANK-ACCOUNT-PLAN.md). India first, approved on 25 December 2026. Blocks 1 to 4 (levels, consent, review, seal, India rules, bank list import, name matching, worker, Cashfree adapter, pages, bulk upload) are built and tested on invented data. No API or PDF report yet, and no real provider was ever called.
 
 **Approved decisions**
 

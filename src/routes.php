@@ -19,6 +19,8 @@ function csv_out(string $name, array $head, iterable $rows): void
     foreach ($rows as $r) fputcsv($o, array_map(fn($c) => is_string($c) && preg_match('/^[=+@\t\r]|^-(?![\d.]+$)/', $c) ? "'$c" : $c, $r), ',', '"', '');
 }
 
+require __DIR__ . '/account_routes.php';
+
 function routes(): array
 {
     $page = fn(string $v, string $t) => fn() => view($v, ['title' => $t], 'public');
@@ -177,7 +179,8 @@ function routes(): array
         }],
         ['GET', '/app/review', function () {
             $u = Auth::need('review');
-            view('review', ['title' => 'Review queue', 'u' => $u, 'rows' => Db::all("SELECT v.*, u.name AS maker FROM verifications v LEFT JOIN users u ON u.id=v.created_by WHERE v.tenant_id=? AND v.status IN ('pending_review','escalated','info_requested') ORDER BY v.id LIMIT 200", [$u['tenant_id']])]);
+            view('review', ['title' => 'Review queue', 'u' => $u, 'rows' => Db::all("SELECT v.*, u.name AS maker FROM verifications v LEFT JOIN users u ON u.id=v.created_by WHERE v.tenant_id=? AND v.status IN ('pending_review','escalated','info_requested') ORDER BY v.id LIMIT 200", [$u['tenant_id']]),
+                'checks' => Db::all('SELECT c.*, u.name AS maker FROM account_checks c LEFT JOIN users u ON u.id=c.created_by WHERE c.tenant_id=? AND c.status IN (' . REVIEWABLE . ') AND c.review_decision IS NULL ORDER BY c.id LIMIT 200', [$u['tenant_id']])]);
         }],
 
         ['GET', '/app/number-check', function () { Auth::need(); view('number_check', ['title' => 'Number check', 'type' => '', 'result' => null, 'error' => null]); }],
@@ -194,6 +197,8 @@ function routes(): array
             else { $result = NumberCheck::check($type, $number); audit((int)$u['tenant_id'], $u['email'], 'number_format_checked', '', "type=$type result=" . ($result['wrong'] ? 'wrong' : 'right')); }
             view('number_check', ['title' => 'Number check'] + compact('type', 'result', 'error'));
         }],
+
+        ...account_routes(),
 
         // ---- Administration ----
         ['GET', '/app/users', function () { $u = Auth::need('manage'); view('users', ['title' => 'Users', 'u' => $u, 'rows' => Db::all('SELECT * FROM users WHERE tenant_id=? ORDER BY id', [$u['tenant_id']])]); }],

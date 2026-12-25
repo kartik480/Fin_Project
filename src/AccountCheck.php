@@ -8,12 +8,20 @@ final class AccountCheck
     public const METHODS = ['penny_drop' => 'Penny Drop', 'penniless' => 'Penniless', 'reverse_penny_drop' => 'Reverse Penny Drop', 'bank_api' => 'Bank API', 'open_banking' => 'Open Banking'];
     public const REVIEWABLE = ['PARTIAL_MATCH', 'MISMATCH', 'MANUAL_REVIEW'];
     public const LIMITS = 'A right format does not show that an account exists. An existing account does not show who owns it. This check says nothing about whether a bank statement or any transaction in it is genuine.';
+    public const BULK_MAX = 500;
+    public const STATUSES = ['PENDING', 'CONSENT_REQUIRED', 'CONSENT_GRANTED', 'PROCESSING', 'FORMAT_VALIDATED', 'BANK_IDENTIFIED', 'ACCOUNT_VERIFIED', 'OWNERSHIP_VERIFIED', 'NAME_MATCHED', 'PARTIAL_MATCH', 'MISMATCH', 'FAILED', 'PROVIDER_UNAVAILABLE', 'EXPIRED', 'REVOKED', 'MANUAL_REVIEW'];
     public const TEST = 'TEST ONLY: the answer came from a test system, not from a bank.';
     /** What may be recorded. "holder" is the provider's own yes or no about the person; "name" is our comparison with the name it returned. */
     private const EVIDENCE = [
         'format' => ['passed', 'failed', 'not_checked'], 'bank' => ['passed', 'failed', 'not_checked'],
         'account' => ['exists', 'not_found', 'unavailable'], 'holder' => [true, false], 'name' => ['exact', 'normalised', 'partial', 'mismatch', 'review'],
     ];
+
+    /** Colour of a status. Levels 1 and 2 are not green, because they do not show that an account exists. */
+    public static function tone(string $status): string
+    {
+        return match ($status) { 'ACCOUNT_VERIFIED', 'OWNERSHIP_VERIFIED', 'NAME_MATCHED' => 't-passed', 'MISMATCH', 'FAILED' => 't-failed', 'PARTIAL_MATCH', 'MANUAL_REVIEW', 'CONSENT_REQUIRED', 'EXPIRED' => 't-warning', default => 't-not_checked' };
+    }
 
     /** The highest level reached and the status. A level counts only when every level below it is reached. */
     public static function level(array $e): array
@@ -52,10 +60,10 @@ final class AccountCheck
         ];
     }
 
-    /** $who: tenant_id, created_by, api_key_id, actor, as in Verification. Returns the reference. */
-    public static function create(array $who, array $in, ?string $idem = null): string
+    /** The input in its saved form, or a StatementError that says what to correct. */
+    public static function clean(int $tenant, array $in): array
     {
-        $tenant = (int)$who['tenant_id']; $case = null;
+        $case = null;
         $number = strtoupper(preg_replace('/[\s-]/', '', $in['number'] ?? '')); $code = strtoupper(preg_replace('/[\s-]/', '', $in['identifier'] ?? ''));
         $holder = trim($in['holder'] ?? ''); $customer = trim($in['customer_ref'] ?? ''); $method = ($in['method'] ?? '') ?: null;
         if ($customer === '' || mb_strlen($customer) > 80) throw new StatementError('Enter your customer or loan reference, at most 80 characters.');
@@ -66,19 +74,24 @@ final class AccountCheck
         if ($holder === '' || mb_strlen($holder) > 160) throw new StatementError('Enter the account holder’s name, at most 160 characters.');
         if ($method !== null && !isset(self::METHODS[$method])) throw new StatementError('Choose one of the listed methods.');
         if (($in['case'] ?? '') !== '' && !$case = Verification::find($tenant, $in['case'])) throw new StatementError('No statement with that reference.');
+        return ['customer_ref' => $customer, 'verification_id' => $case['id'] ?? null, 'country_code' => strtoupper($in['country']), 'identifier_kind' => $code === '' ? null : clip($in['identifier_kind'] ?? '', 20), 'identifier' => $code === '' ? null : $code, 'method' => $method, 'number' => $number, 'holder' => $holder];
+    }
 
+    /** $who: tenant_id, created_by, api_key_id, actor, as in Verification. Returns the reference. */
+    public static function create(array $who, array $in, ?string $idem = null): string
+    {
+        $tenant = (int)$who['tenant_id']; $x = self::clean($tenant, $in); ['number' => $number, 'holder' => $holder, 'method' => $method] = $x; unset($x['number'], $x['holder']);
         $ref = 'FT-AC-' . gmdate('Ymd') . '-' . strtoupper(bin2hex(random_bytes(5)));
         $db = Db::pdo();
         $db->beginTransaction();
         try {
             Db::lockTenant($tenant);
             Db::insert('account_checks', [
-                'tenant_id' => $tenant, 'reference' => $ref, 'customer_ref' => $customer, 'verification_id' => $case['id'] ?? null, 'country_code' => strtoupper($in['country']),
-                'identifier_kind' => $code === '' ? null : clip($in['identifier_kind'] ?? '', 20), 'identifier' => $code === '' ? null : $code,
+                'tenant_id' => $tenant, 'reference' => $ref,
                 'number_enc' => self::lock($number, "number:$ref"), 'number_last4' => strlen($number) > 6 ? substr($number, -4) : '****', 'holder_enc' => self::lock($holder, "holder:$ref"),
-                'method' => $method, 'status' => $method ? 'CONSENT_REQUIRED' : 'PENDING', 'evidence_json' => '{}',
+                'status' => $method ? 'CONSENT_REQUIRED' : 'PENDING', 'evidence_json' => '{}',
                 'created_by' => $who['created_by'], 'api_key_id' => $who['api_key_id'], 'idempotency_key' => $idem, 'created_at' => now(),
-            ]);
+            ] + $x);
             audit($tenant, $who['actor'], 'account_check_created', $ref, 'method=' . ($method ?? 'none'));
             $db->commit();
         } catch (Throwable $t) { $db->rollBack(); throw $t; }
@@ -93,11 +106,16 @@ final class AccountCheck
 
     public static function consent(array $c): ?array { return Db::one('SELECT * FROM account_consents WHERE tenant_id=? AND check_id=? ORDER BY id DESC LIMIT 1', [$c['tenant_id'], $c['id']]); }
 
-    public static function grantConsent(array $who, string $ref, string $purpose, string $wording, string $record, int $days): void
+    public static function checkConsent(string $purpose, string $wording, string $record, int $days): void
     {
         foreach (['purpose' => [$purpose, 200], 'wording' => [$wording, 1000], 'record, such as a form number' => [$record, 255]] as $what => [$x, $max]) if (trim($x) === '' || mb_strlen($x) > $max) throw new StatementError("Enter the consent $what, at most $max characters.");
         if (Verification::looksLikeId("$purpose $record")) throw new StatementError('Leave Aadhaar and PAN numbers out of the consent record.');
         if ($days < 1 || $days > 365) throw new StatementError('Consent must last between 1 and 365 days.');
+    }
+
+    public static function grantConsent(array $who, string $ref, string $purpose, string $wording, string $record, int $days): void
+    {
+        self::checkConsent($purpose, $wording, $record, $days);
         self::change($who, $ref, function (array $c) use ($who, $purpose, $wording, $record, $days) {
             if (!in_array($c['status'], ['CONSENT_REQUIRED', 'EXPIRED'], true)) throw new StatementError('This check is not waiting for consent.');
             Db::insert('account_consents', ['tenant_id' => $c['tenant_id'], 'check_id' => $c['id'], 'purpose' => $purpose, 'wording' => $wording, 'record_ref' => $record, 'recorded_by' => $who['actor'], 'given_at' => now(), 'expires_at' => gmdate('Y-m-d H:i:s', time() + $days * 86400)]);
@@ -121,6 +139,67 @@ final class AccountCheck
         if ($c['method'] === null) throw new StatementError('This check has no method that needs a provider.');
         if ($c['level_no'] < 2) throw new StatementError('The bank is not identified yet, so a paid check could not raise the level.');
         return self::start($who, $ref, Provider::newCall(Provider::choose($c['country_code'], $c['method'])));
+    }
+
+    /**
+     * Makes one check for each line of a CSV file, all or nothing as far as the input goes. Returns the name of the batch.
+     * The same file again continues where it stopped and never makes a check twice.
+     */
+    public static function bulk(array $who, string $csv, string $country, string $method, string $purpose, string $wording, int $days): string
+    {
+        $tenant = (int)$who['tenant_id']; $csv = preg_replace('/^\xEF\xBB\xBF/', '', $csv); $f = fopen('php://temp', 'r+'); fwrite($f, $csv); rewind($f);
+        if (!mb_check_encoding($csv, 'UTF-8')) throw new StatementError('Save the file as CSV UTF-8, so that names stay right.');
+        $kind = Db::one("SELECT kind FROM country_rules WHERE country_code=? AND kind<>'account_number' ORDER BY id LIMIT 1", [$country])['kind'] ?? throw new StatementError('Choose a country from the list.');
+        $want = ['customer_ref', $kind, 'account_number', 'holder', 'consent_record']; $head = array_map(fn($x) => strtolower(trim((string)$x)), fgetcsv($f, 0, ',', '"', '') ?: []);
+        if (array_diff($want, $head)) throw new StatementError('The first line must name these columns: ' . implode(',', $want));
+        $lines = $wrong = []; $n = 1;
+        while (($c = fgetcsv($f, 0, ',', '"', '')) !== false) {
+            $n++; if (trim(implode('', $c)) === '') continue;
+            if (count($lines) >= self::BULK_MAX) throw new StatementError('A file may hold at most ' . self::BULK_MAX . ' lines.');
+            $v = array_combine($want, array_map(fn($k) => trim((string)($c[array_search($k, $head, true)] ?? '')), $want));
+            $in = ['customer_ref' => $v['customer_ref'], 'country' => $country, 'identifier_kind' => $kind, 'identifier' => $v[$kind], 'number' => $v['account_number'], 'holder' => $v['holder'], 'method' => $method];
+            try {
+                $x = self::clean($tenant, $in); if ($method !== '') self::checkConsent($purpose, $wording, $v['consent_record'], $days);
+                $b = BankId::check($country, $kind, $x['identifier'], $x['number']); if ($b['evidence']['format'] === 'failed') throw new StatementError(implode(' ', $b['wrong']));
+            } catch (StatementError $e) { $wrong[] = "Line $n: " . $e->getMessage(); }
+            $lines[$n] = [$in, $v['consent_record']];
+        }
+        if ($wrong) throw new StatementError('Nothing was saved. ' . implode(' ', array_slice($wrong, 0, 10)) . (count($wrong) > 10 ? ' And ' . (count($wrong) - 10) . ' more.' : ''));
+        if (!$lines) throw new StatementError('The file has no lines to check.');
+        $batch = substr(hash_hmac('sha256', "$country|$method|$csv", Vault::key('account-bulk')), 0, 20); $made = 0;
+        foreach ($lines as $n => [$in, $record]) {
+            if (Db::one('SELECT id FROM account_checks WHERE tenant_id=? AND idempotency_key=?', [$tenant, "bulk:$batch:$n"])) continue;
+            $ref = self::create($who, $in, "bulk:$batch:$n"); $made++; self::identify($who, $ref);
+            if ($method !== '' && self::find($tenant, $ref)['status'] === 'CONSENT_REQUIRED') { self::grantConsent($who, $ref, $purpose, $wording, $record, $days); self::tryQueue($who, $ref); }
+        }
+        if (!$made) throw new StatementError('This file was uploaded before. No new check was made.');
+        audit($tenant, $who['actor'], 'account_bulk_uploaded', $batch, "lines=" . count($lines) . " new=$made method=" . ($method ?: 'none'));
+        return $batch;
+    }
+
+    /** Queues a check when that is possible now, and otherwise returns why not. */
+    public static function tryQueue(array $who, string $ref): ?string
+    {
+        try { return self::queue($who, $ref) ? null : 'The consent has ended, or the check was sent already.'; } catch (StatementError $e) { return $e->getMessage(); }
+    }
+
+    /** What was typed beside what the linked statement shows: [what, typed, on the statement, same | different | not_checked]. A statement can be false, so "same" proves nothing about it. */
+    public static function comparison(array $c): array
+    {
+        if ($c['verification_id'] === null) return [];
+        $v = Db::one('SELECT account_mask, bank_name FROM verifications WHERE tenant_id=? AND id=?', [$c['tenant_id'], $c['verification_id']]);
+        $found = Db::one("SELECT evidence FROM findings WHERE tenant_id=? AND verification_id=? AND reason_code='BANK_NAMED' LIMIT 1", [$c['tenant_id'], $c['verification_id']])['evidence'] ?? '';
+        $ifsc = preg_match('/IFSC code ([A-Z]{4}0[A-Z0-9]{6})/', $found, $m) ? $m[1] : null; $last = preg_match('/(\d{4})$/', (string)$v['account_mask'], $m) ? $m[1] : null;
+        $bank = $c['identifier_kind'] === 'ifsc' ? Statement::BANKS[substr((string)$c['identifier'], 0, 4)] ?? null : null;
+        $row = fn(string $what, ?string $typed, ?string $seen) => [$what, $typed, $seen, $typed === null || $seen === null || str_contains($typed, '*') ? 'not_checked' : ($typed === $seen ? 'same' : 'different')];
+        return [$row('Last 4 digits of the account number', $c['number_last4'], $last), $row('Bank', $bank, $v['bank_name']), $row('IFSC', $c['identifier_kind'] === 'ifsc' ? $c['identifier'] : null, $ifsc), ['Account holder’s name', null, null, 'not_checked']];
+    }
+
+    /** The name the provider returned, for the person who decides. */
+    public static function returnedName(array $c): ?string
+    {
+        $r = Db::one('SELECT returned_enc FROM account_names WHERE tenant_id=? AND check_id=? ORDER BY id DESC LIMIT 1', [$c['tenant_id'], $c['id']])['returned_enc'] ?? null;
+        return $r === null ? null : self::unlock($r, "returned:{$c['reference']}");
     }
 
     /** The only way to a provider. True for one caller only, so a check is never sent, or paid for, twice. */
@@ -209,7 +288,7 @@ final class AccountCheck
             'country' => $c['country_code'], 'bank_name' => $c['bank_name'], 'branch_name' => $c['branch_name'], 'bank_list' => $e['bank_list'] ?? null, 'identifier_kind' => $c['identifier_kind'], 'identifier' => $c['identifier'],
             'account' => 'XXXX' . $c['number_last4'], 'holder_given' => self::holder($c), 'method' => $c['method'], 'provider' => $provider,
             'status' => $c['status'], 'level' => $level, 'level_name' => self::LEVELS[$level] ?? null, 'steps' => self::steps($e), 'name_result' => $e['name'] ?? 'not_checked', 'name_method' => $name['method'] ?? null,
-            'account_status' => $c['account_status'], 'provider_ref' => $c['provider_ref'], 'created_at' => $c['created_at'] . ' UTC',
+            'statement_comparison' => array_map(fn($r) => array_combine(['what', 'typed', 'on_statement', 'result'], $r), self::comparison($c)), 'account_status' => $c['account_status'], 'provider_ref' => $c['provider_ref'], 'created_at' => $c['created_at'] . ' UTC',
             'consent' => $k ? ['purpose' => $k['purpose'], 'record' => $k['record_ref'], 'given_at' => $k['given_at'] . ' UTC', 'expires_at' => $k['expires_at'] . ' UTC', 'withdrawn_at' => $k['withdrawn_at'] ? $k['withdrawn_at'] . ' UTC' : null] : null,
             'review' => $c['review_decision'] ? ['decision' => $c['review_decision'], 'reviewer' => $reviewer, 'note' => $c['review_note'], 'at' => $c['reviewed_at'] . ' UTC'] : null,
             'test_only' => $sandbox, 'limits' => ($sandbox ? self::TEST . ' ' : '') . self::LIMITS,

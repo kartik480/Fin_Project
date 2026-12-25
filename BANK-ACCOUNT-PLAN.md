@@ -1,6 +1,6 @@
 # Plan: bank account verification, India and international
 
-Written on 25 December 2026, after inspecting the code. **Status: "India first" approved on 25 December 2026. Blocks 1 to 3 are built; see [Status](#status).** No provider is connected, and none has been asked.
+Written on 25 December 2026, after inspecting the code. **Status: "India first" approved on 25 December 2026. Blocks 1 to 4 are built; see [Status](#status).** No provider is connected, and none has been asked.
 
 ## Short answer
 
@@ -175,6 +175,17 @@ Each has an up and a down script, and is added to `database/schema.sql`.
 - A result from a test system says "TEST ONLY" in its report.
 - There is **no automatic second provider**.
 
+### As built in block 4
+
+- **No selector for domestic or international.** The country list does that job; today it holds only India.
+- **A method is offered only when a provider is connected for it,** with its price. Otherwise only the format and bank check is offered.
+- **Bulk upload takes CSV, not Excel.** The whole file is checked first, and one wrong line saves nothing. The same file again never makes a check twice. A file of 500 lines took 11 seconds on this PC.
+- **Statement comparison** covers the last 4 digits, bank and IFSC. The name is always `not_checked`, because the statement reader does not read it.
+- **Production needs two administrators of YEEDI.** Another production address or contract record ends the approval.
+- The address of a provider must belong to its own domain, so that nobody can redirect keys. The list of domains is in the adapter.
+- YEEDI's pages show counts, never a customer's record. Country rules and bank lists cannot be edited there: rules need a source and a test, and lists are loaded on the server.
+- **The website's database login can now change** `countries`, `providers` and `provider_methods`, and save keys. It still cannot read keys. Two-person approval is enforced by the program, not by the database.
+
 ## Security
 
 | Subject | Rule |
@@ -242,11 +253,11 @@ All 22 cases on your list, plus: no level is ever skipped, a timeout never pays 
 
 | State | What |
 |---|---|
-| Completed | Inspection, this plan, blocks 0 to 3, on invented data |
+| Completed | Inspection, this plan, blocks 0 to 4, on invented data |
 | Completed | Migrations 002 to 008 on `fintrust_india` |
-| Pending | RBI's bank list. Blocks 4 and 5 for India |
+| Pending | RBI's bank list. Block 5 for India |
 | Blocked | Levels 3 to 5 with real data, sandbox, production: no contract or keys. Level 2 outside India: no permitted bank lists |
-| Untested | Blocks 4 to 7. Cashfree itself, also its sandbox. RBI's real list. Name matching on real names. Blocks 1 to 3 on MySQL 8 and on a real server |
+| Untested | Blocks 5 to 7. Cashfree itself, also its sandbox. RBI's real list. Name matching on real names. Blocks 1 to 4 on MySQL 8 and on a real server |
 
 ## Decisions needed
 

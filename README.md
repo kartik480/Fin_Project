@@ -99,7 +99,7 @@ C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 | `php tests/validate.php` | Measures accuracy on the real statements you list; see [validation/README.md](validation/README.md). Add `--demo` for invented files |
 | `php tests/load.php` | Measures how many uploads this machine handles, in about 22 minutes; see [LOAD-REPORT.md](LOAD-REPORT.md) |
 | `php bin/erase-case.php REFERENCE` | Erases one case or account check for good, after asking |
-| `php bin/add-organisation.php` | Adds another customer organisation. With `--operator`: YEEDI's own, whose administrators will manage countries and providers |
+| `php bin/add-organisation.php` | Adds another customer organisation. With `--operator`: YEEDI's own, whose administrators manage countries, providers and prices |
 | `php bin/import-banks.php IN ifsc FILE.csv "Reserve Bank of India" DATE` | Replaces India's bank list with a newer one from a CSV file |
 | `php bin/account-worker.php` | Sends waiting account checks to the provider and fetches results. Does nothing while `provider_mode` is empty |
 | `php bin/demo-requests.php` | Lists website enquiries |

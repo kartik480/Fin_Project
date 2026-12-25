@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 final class Cashfree implements ProviderAdapter
 {
+    public static function domains(): array { return ['cashfree.com']; }
     public static function keyNames(): array { return ['client_id', 'client_secret']; }
     public static function methods(): array { return ['penny_drop']; }
 

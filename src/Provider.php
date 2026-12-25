@@ -4,6 +4,8 @@ declare(strict_types=1);
 /** What each provider's adapter offers. An adapter only builds requests and reads answers; Provider does the calling. */
 interface ProviderAdapter
 {
+    /** Its domains. The worker sends keys nowhere else, even when the saved address was changed. */
+    public static function domains(): array;
     /** The names of its keys. */
     public static function keyNames(): array;
     /** Methods of AccountCheck::METHODS that it can do. */
@@ -56,20 +58,94 @@ final class Provider
     /** Keys are written once and never shown again. A new version replaces the old, whose keys are removed. */
     public static function saveKeys(array $user, string $code, string $environment, array $keys): void
     {
-        if ($user['role'] !== 'admin' || !Db::one('SELECT id FROM tenants WHERE id=? AND is_operator=1', [$user['tenant_id']])) throw new StatementError('Only an administrator of YEEDI’s own organisation can do this.');
+        self::operator($user);
         $p = Db::one('SELECT id FROM providers WHERE code=?', [$code]);
         if (!$p || !isset(self::ADAPTERS[$code]) || !in_array($environment, ['sandbox', 'production'], true)) throw new StatementError('Choose a provider and an environment.');
         $names = self::ADAPTERS[$code]::keyNames(); $save = [];
         foreach ($names as $n) if (!is_string($keys[$n] ?? null) || !preg_match('/^[\x21-\x7E]{12,500}\z/', $keys[$n])) throw new StatementError('Enter ' . str_replace('_', ' ', $n) . ': 12 to 500 characters without spaces.'); else $save[$n] = $keys[$n];
-        $db = Db::pdo(); $db->beginTransaction();
-        try {
-            Db::lockTenant((int)$user['tenant_id']);
+        self::act($user, 'provider_keys_saved', "$code $environment", function () use ($p, $environment, $save, $names, $user) {
             $v = (int)Db::one('SELECT COALESCE(MAX(version_no),0)+1 n FROM provider_credentials WHERE provider_id=? AND environment=?', [$p['id'], $environment])['n'];
             Db::q("UPDATE provider_credentials SET is_active=0, secrets_enc='' WHERE provider_id=? AND environment=?", [$p['id'], $environment]);
             Db::insert('provider_credentials', ['provider_id' => $p['id'], 'environment' => $environment, 'version_no' => $v, 'secrets_enc' => base64_encode(Vault::encrypt(json_encode($save), 'provider-keys', "{$p['id']}:$environment:$v")), 'last4' => substr($save[end($names)], -4), 'created_by' => $user['id'], 'created_at' => now()]);
-            audit((int)$user['tenant_id'], $user['email'], 'provider_keys_saved', "$code $environment", "version=$v");
-            $db->commit();
-        } catch (Throwable $t) { $db->rollBack(); throw $t; }
+            return "version=$v";
+        });
+    }
+
+    private static function operator(array $user): void
+    {
+        if ($user['role'] !== 'admin' || !Db::one('SELECT id FROM tenants WHERE id=? AND is_operator=1', [$user['tenant_id']])) throw new StatementError('Only an administrator of YEEDI’s own organisation can do this.');
+    }
+
+    /** One change by YEEDI's administrator, saved together with its audit entry. $f returns the detail. */
+    public static function act(array $user, string $action, string $target, callable $f): void
+    {
+        self::operator($user); $db = Db::pdo(); $db->beginTransaction();
+        try { Db::lockTenant((int)$user['tenant_id']); $detail = $f(); audit((int)$user['tenant_id'], $user['email'], $action, $target, $detail); $db->commit(); }
+        catch (Throwable $t) { $db->rollBack(); throw $t; }
+    }
+
+    private static function ownDomain(string $code, string $url): bool
+    {
+        $h = strtolower((string)parse_url($url, PHP_URL_HOST));
+        foreach (self::ADAPTERS[$code]::domains() as $d) if ($h === $d || str_ends_with($h, ".$d")) return true;
+        return false;
+    }
+
+    /** Saves addresses and limits. Another address or contract ends an approval for production. */
+    public static function save(array $user, string $code, array $x): void
+    {
+        self::operator($user); if (!isset(self::ADAPTERS[$code])) throw new StatementError('Choose a provider from the list.');
+        $name = $x['name'] ?? ''; $note = trim($x['contract_note'] ?? '');
+        foreach (['sandbox_url' => 'test', 'production_url' => 'production'] as $k => $what) if (($x[$k] ?? '') !== '' && (!preg_match('~^https://[a-z0-9.-]+(/[\w./-]*)?\z~i', $x[$k]) || !self::ownDomain($code, $x[$k]))) throw new StatementError("The $what address must start with https:// and belong to " . implode(' or ', self::ADAPTERS[$code]::domains()) . '.');
+        foreach (['timeout_seconds' => [5, 120], 'max_retries' => [0, 5], 'calls_per_minute' => [1, 10000]] as $k => [$lo, $hi]) if (!ctype_digit((string)($x[$k] ?? '')) || $x[$k] < $lo || $x[$k] > $hi) throw new StatementError(words($k) . " must be between $lo and $hi.");
+        if ($name === '' || mb_strlen($name) > 80 || mb_strlen($note) > 255) throw new StatementError('Enter a name of at most 80 characters and a contract record of at most 255.');
+        $row = ['name' => $name, 'sandbox_url' => $x['sandbox_url'] ?: null, 'production_url' => $x['production_url'] ?: null, 'timeout_seconds' => (int)$x['timeout_seconds'], 'max_retries' => (int)$x['max_retries'], 'calls_per_minute' => (int)$x['calls_per_minute'], 'contract_note' => $note ?: null];
+        self::act($user, 'provider_saved', $code, function () use ($code, $row) {
+            $old = Db::one('SELECT * FROM providers WHERE code=?', [$code]);
+            if (!$old) { Db::insert('providers', ['code' => $code, 'created_at' => now()] + $row); return 'new'; }
+            $ends = $old['production_url'] !== $row['production_url'] || $old['contract_note'] !== $row['contract_note'];
+            if ($ends) $row += ['production_asked_by' => null, 'production_approved_by' => null] + ($old['status'] === 'production' ? ['status' => 'paused'] : []);
+            Db::q('UPDATE providers SET ' . implode(',', array_map(fn($k) => "$k=?", array_keys($row))) . ' WHERE id=?', [...array_values($row), $old['id']]);
+            return $ends ? 'production approval ended' : '';
+        });
+    }
+
+    /** sandbox, paused, ask (for production) or approve. Two different people are needed for production. */
+    public static function setStatus(array $user, string $code, string $do): void
+    {
+        self::act($user, "provider_$do", $code, function () use ($user, $code, $do) {
+            $p = Db::one('SELECT * FROM providers WHERE code=?', [$code]) ?? throw new StatementError('Save the provider first.');
+            $set = match ($do) {
+                'sandbox' => $p['sandbox_url'] !== null ? ['status' => 'sandbox'] : throw new StatementError('Enter the test address first.'),
+                'paused' => ['status' => 'paused'],
+                'ask' => $p['production_url'] !== null && $p['contract_note'] !== null ? ['production_asked_by' => $user['id'], 'production_approved_by' => null] : throw new StatementError('Production needs its address and a contract record.'),
+                'approve' => $p['production_asked_by'] !== null && $p['production_asked_by'] != $user['id'] ? ['production_approved_by' => $user['id'], 'status' => 'production'] : throw new StatementError('Another administrator must ask for production first. Nobody approves their own request.'),
+                default => throw new StatementError('Choose one of the listed steps.'),
+            };
+            Db::q('UPDATE providers SET ' . implode(',', array_map(fn($k) => "$k=?", array_keys($set))) . ' WHERE id=?', [...array_values($set), $p['id']]);
+            return '';
+        });
+    }
+
+    /** Switches a method on or off in a country and sets its price. */
+    public static function setMethod(array $user, string $code, string $country, string $method, bool $on, string $cost, string $currency): void
+    {
+        $p = Db::one('SELECT id FROM providers WHERE code=?', [$code]); $paise = Money::parse($cost);
+        if (!$p || !in_array($method, self::ADAPTERS[$code]::methods(), true) || !Db::one('SELECT code FROM countries WHERE code=?', [$country])) throw new StatementError('Choose a country and a method of this provider.');
+        if ($paise === null || $paise < 0 || !preg_match('/^[A-Z]{3}\z/', $currency)) throw new StatementError('Enter the price of one check, such as 2.50, and a currency, such as INR.');
+        self::act($user, 'provider_method_saved', "$code $country $method", function () use ($p, $country, $method, $on, $paise, $currency) {
+            $row = ['is_active' => (int)$on, 'cost' => Money::dec($paise), 'currency' => $currency]; $old = Db::one('SELECT id FROM provider_methods WHERE provider_id=? AND country_code=? AND method=?', [$p['id'], $country, $method]);
+            if ($old) Db::q('UPDATE provider_methods SET is_active=?, cost=?, currency=? WHERE id=?', [...array_values($row), $old['id']]); else Db::insert('provider_methods', ['provider_id' => $p['id'], 'country_code' => $country, 'method' => $method] + $row);
+            return ($on ? 'on' : 'off') . " price={$row['cost']} $currency";
+        });
+    }
+
+    /** What a customer can choose now: [method => price]. */
+    public static function offer(string $country): array
+    {
+        $r = [];
+        foreach (AccountCheck::METHODS as $m => $_) try { $p = self::choose($country, $m); $r[$m] = $p['cost'] === null ? 'price not set' : $p['currency'] . ' ' . Money::dec(Money::parse((string)$p['cost'])); } catch (StatementError) {}
+        return $r;
     }
 
     private static function keys(int $provider): ?array
@@ -83,6 +159,7 @@ final class Provider
     {
         $u = rtrim((string)$p[self::environment() . '_url'], '/'); $test = self::mode() === 'test';
         if (!preg_match($test ? '~^http://127\.0\.0\.1:\d+(/[\w./-]*)?\z~' : '~^https://[a-z0-9-]+(\.[a-z0-9-]+)+(/[\w./-]*)?\z~i', $u)) throw new RuntimeException("The address of {$p['code']} is not allowed in this mode.");
+        if (!$test && !self::ownDomain($p['code'], $u)) throw new RuntimeException("The address of {$p['code']} is not one of its own.");
         return $u;
     }
 

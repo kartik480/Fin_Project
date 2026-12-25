@@ -10,11 +10,12 @@ db=${1:-fintrust_india}; who="'${2:-fintrust_app}'@'localhost'"
             api_requests|login_attempts|recovery_codes) r="SELECT, INSERT, DELETE" ;;
             schema_migrations) r="SELECT" ;;
             statement_transactions) r="SELECT, INSERT, UPDATE (narration, narration_enc)" ;; # to remove old descriptions, never amounts
-            countries|country_rules|bank_directory|providers|provider_methods) r="SELECT" ;;
+            country_rules|bank_directory) r="SELECT" ;;
+            countries|providers|provider_methods) r="SELECT, INSERT, UPDATE" ;; # YEEDI's administrator
             account_names) r="SELECT, INSERT, UPDATE (returned_enc, given_normal_enc, returned_normal_enc)" ;; # to remove old names, never results
-            provider_calls) r="SELECT (id, tenant_id, check_id, environment), INSERT, UPDATE (answer_enc)" ;; # puts calls in the queue; update only for bin/purge.php
+            provider_calls) r="SELECT (id, tenant_id, check_id, provider_id, environment, status, error_code, cost, currency, created_at, sent_at, answered_at), INSERT, UPDATE (answer_enc)" ;; # puts calls in the queue; update only for bin/purge.php
             provider_webhooks) r="SELECT (id, tenant_id, check_id, provider_id, handled_at), INSERT, UPDATE (body_enc)" ;; # saves what came in; update only for bin/purge.php
-            provider_credentials) continue ;; # the website never reads provider keys
+            provider_credentials) r="SELECT (id, provider_id, environment, version_no, last4, is_active, created_at), INSERT, UPDATE (secrets_enc, is_active)" ;; # the website can save provider keys but never read them
             *) r="SELECT, INSERT" ;;
         esac
         echo "GRANT $r ON \`$db\`.\`$t\` TO $who;"
