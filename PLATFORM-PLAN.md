@@ -21,6 +21,8 @@ Direction approved on 25 December 2026. The step numbers here are those of the a
 | 4 | Lender tenant, branches, roles, access limits | Pending. Not started. Waits for your separate go-ahead |
 | 5 | Test checklist, API guide, demonstration, open risks | Pending |
 
+**Bank account verification, India and international:** inspected and planned in [BANK-ACCOUNT-PLAN.md](BANK-ACCOUNT-PLAN.md). Waiting for approval, nothing built.
+
 **Approved decisions**
 
 - PHP and MySQL stay. All working modules stay.
