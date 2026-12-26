@@ -26,6 +26,16 @@ Internet -> Nginx (HTTPS) -> PHP, as its own account -> MySQL, on a local socket
 
 **One server is enough for a pilot.** Uploaded files, sessions and temporary files are on its disk, so a second server needs program changes first.
 
+## Only the public pages, on ordinary hosting
+
+Until there is a server, the public pages can run on ordinary hosting. No PHP, database, sign-in or upload is in them, and each page says so.
+
+```powershell
+C:\xampp\php\php.exe -d extension=zip bin\export-site.php backups\deploy\website.zip contact@yourcompany.in
+```
+
+Unpack the zip in the hosting's web folder, usually `public_html`. Never upload `config.php` or `fintrust.tar` there. When the server is ready, point the domain's A records to it.
+
 ## What you need first
 
 | Item | Suggestion |
