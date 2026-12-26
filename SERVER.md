@@ -31,7 +31,7 @@ Internet -> Nginx (HTTPS) -> PHP, as its own account -> MySQL, on a local socket
 | Item | Suggestion |
 |---|---|
 | Server in India | Ubuntu 26.04 LTS, 4 processors, 8 GB memory (see [Malware scanner](#malware-scanner)), 80 GB encrypted disk. New and empty |
-| Domain name | A name such as `statements.yourcompany.in` that points to the server |
+| Domain name | Points to the server: an A record for the name, and for `www` too if it is a main name such as `yeedifintrust.com` |
 | A second computer | Holds the private backup key. Never the server |
 | A safe place for `app_key` | A password manager or a secrets service. Not next to the backups |
 | Two people | One to upload, another to decide |
@@ -69,7 +69,7 @@ sudo tar -xf /tmp/fintrust.tar -C /srv/fintrust/app
 ## Step 3. Set it up
 
 ```bash
-sudo bash /srv/fintrust/app/deploy/setup.sh statements.yourcompany.in
+sudo bash /srv/fintrust/app/deploy/setup.sh yeedifintrust.com
 ```
 
 It installs the programs, downloads ClamAV's virus list, makes the accounts, database, key and settings, and gets the certificate. Certbot asks for your email address and shows its terms; reading and accepting them is your decision. The script stops at the first error and does not run twice. It also stops when the malware scanner does not find a harmless test text. If it stops half way, start again with a new empty server.

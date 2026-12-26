@@ -48,7 +48,7 @@ ok('page: no word that promises more than a format check', !preg_match('/verifie
 // Nothing may stay behind: whole database, session file, server log, and the pages themselves
 $names = array_column(Db::all(Db::pdo()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? "SELECT name AS n FROM sqlite_master WHERE type='table'" : 'SELECT table_name AS n FROM information_schema.tables WHERE table_schema=DATABASE()'), 'n'); $dump = '';
 foreach ($names as $t) foreach (Db::all("SELECT * FROM $t") as $row) $dump .= implode("\n", $row) . "\n";
-$sess = @file_get_contents((ltrim(strrchr(';' . get_cfg_var('session.save_path'), ';'), ';') ?: sys_get_temp_dir()) . '/sess_' . explode('=', $cookie)[1]); $log = file_get_contents("$dir/srv.log") . @file_get_contents((string)get_cfg_var('error_log')); // connections and errors
+$sess = @file_get_contents((ltrim(strrchr(';' . get_cfg_var('session.save_path'), ';'), ';') ?: sys_get_temp_dir()) . '/sess_' . explode('=', $cookie)[1]); $log = file_get_contents("$dir/srv.log") . (($f = (string)get_cfg_var('error_log')) === '' ? '' : @file_get_contents($f)); // connections and errors
 $left = array_filter(['database' => $dump, 'session' => (string)$sess, 'log' => $log, 'pages' => $pages], fn($hay) => array_filter([...$good, ...$bad3, 'ZZZPX9999', '999988887777', '9999 8888 7777', '9999-8888-7777', 'QWERT12345'], fn($x) => stripos($hay, $x) !== false));
 ok('after the checks no number is in the database, session, server log or pages', !$left && str_contains($dump, 'type=GSTIN result=right') && str_contains((string)$sess, 'csrf') && str_contains($log, 'Accepted'));
 Auth::disableTwoStep($me($o['id']), 'test');

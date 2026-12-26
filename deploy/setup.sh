@@ -12,7 +12,7 @@ stop() { echo "$1" >&2; exit 1; }
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -yq nginx php-fpm php-cli php-mysql php-mbstring php-xml php-sqlite3 mysql-server poppler-utils tesseract-ocr clamav-daemon clamav-freshclam certbot gpg cron chrony curl unattended-upgrades
+apt-get install -yq nginx php-fpm php-cli php-mysql php-mbstring php-xml php-sqlite3 php-curl mysql-server poppler-utils tesseract-ocr clamav-daemon clamav-freshclam certbot gpg cron chrony curl unattended-upgrades
 v=$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')
 
 # The website account owns its data and nothing else. The program itself belongs to root, so the website cannot change it.
@@ -61,7 +61,8 @@ install -m 644 "$here/php-service.conf" "/etc/systemd/system/php$v-fpm.service.d
 
 # Certificate, then the web server
 if [ ! -f "/etc/letsencrypt/live/$domain/fullchain.pem" ]; then
-    certbot certonly --standalone -d "$domain" --pre-hook "systemctl stop nginx" --post-hook "systemctl start nginx"
+    names=(-d "$domain"); [[ $domain == *.*.* ]] || names+=(-d "www.$domain") # yeedi.com also gets www.yeedi.com
+    certbot certonly --standalone "${names[@]}" --pre-hook "systemctl stop nginx" --post-hook "systemctl start nginx"
 fi
 sed "s/DOMAIN/$domain/g" "$here/nginx.conf" > /etc/nginx/sites-available/fintrust
 ln -s /etc/nginx/sites-available/fintrust /etc/nginx/sites-enabled/fintrust
