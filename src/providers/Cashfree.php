@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Cashfree Bank Account Verification v2, from its public documents, read on 25 December 2026. Never tried against Cashfree itself.
+ * Cashfree Bank Account Verification v2, from its public documents, read on 25 December 2026. Tried on 28 December 2026 on its test system with two of its published test accounts, never in production.
  * It uses the delayed call ("async"), because only that one takes a request number of ours. With it a repeat is refused, and a lost answer can be asked for.
  * The holder's name is not sent: we compare it ourselves.
  */
